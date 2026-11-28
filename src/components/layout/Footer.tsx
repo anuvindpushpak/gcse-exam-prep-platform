@@ -62,7 +62,7 @@ export function Footer() {
             <ul className="space-y-2.5 text-sm text-[#57554F]">
               <li>
                 <Link
-                  href="/#product-catalogue"
+                  href="/products"
                   className="hover:text-[#141413] transition-colors"
                 >
                   Products

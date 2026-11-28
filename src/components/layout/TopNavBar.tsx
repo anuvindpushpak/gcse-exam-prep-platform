@@ -46,26 +46,26 @@ export function TopNavBar({
     activeUser?.id === "user-parent-sarah";
 
   const visitorNavLinks = [
-    { href: "/#product-catalogue", matchPrefix: "/gcse-maths", label: "Products" },
+    { href: "/products", matchPrefix: "/products", label: "Products" },
     { href: "/exam", matchPrefix: "/exam", label: "Exam Room" },
     { href: "/contact", matchPrefix: "/contact", label: "Contact" },
   ];
 
   const studentNavLinks = [
-    { href: "/#product-catalogue", matchPrefix: "/gcse-maths", label: "Products" },
+    { href: "/products", matchPrefix: "/products", label: "Products" },
     { href: "/dashboard", matchPrefix: "/dashboard", label: "Student Hub" },
     { href: "/exam", matchPrefix: "/exam", label: "Exam Room" },
     { href: "/contact", matchPrefix: "/contact", label: "Contact" },
   ];
 
   const parentNavLinks = [
-    { href: "/#product-catalogue", matchPrefix: "/gcse-maths", label: "Products" },
+    { href: "/products", matchPrefix: "/products", label: "Products" },
     { href: "/parent", matchPrefix: "/parent", label: "Guardian Dashboard" },
     { href: "/contact", matchPrefix: "/contact", label: "Contact" },
   ];
 
   const adminNavLinks = [
-    { href: "/#product-catalogue", matchPrefix: "/gcse-maths", label: "Products" },
+    { href: "/products", matchPrefix: "/products", label: "Products" },
     { href: "/dashboard", matchPrefix: "/dashboard", label: "Student Hub" },
     { href: "/exam", matchPrefix: "/exam", label: "Exam Room" },
     { href: "/parent", matchPrefix: "/parent", label: "Guardian Dashboard" },
@@ -121,7 +121,7 @@ export function TopNavBar({
           {navLinks.map((item) => {
             const isActive =
               item.label === "Products"
-                ? pathname === "/" ||
+                ? pathname?.startsWith("/products") ||
                   pathname?.startsWith("/gcse-maths") ||
                   pathname?.startsWith("/topics")
                 : pathname?.startsWith(item.matchPrefix);
