@@ -23,6 +23,7 @@ interface CheckoutModalProps {
   studentName: string;
   parentInviteCode?: string;
   hasFullPack: boolean;
+  hasHigherPack?: boolean;
   hasWeeklyMembership: boolean;
   onPurchaseSuccess: (
     productId: string,
@@ -43,6 +44,7 @@ export function CheckoutModal({
   studentName,
   parentInviteCode = "PARENT-LEO-2027",
   hasFullPack,
+  hasHigherPack = false,
   hasWeeklyMembership,
   onPurchaseSuccess,
 }: CheckoutModalProps) {
@@ -166,6 +168,7 @@ export function CheckoutModal({
               const isSelected = prod.id === selectedProduct.id;
               const isOwned =
                 (prod.id === "prod-gcse-maths-grade4-pack" && hasFullPack) ||
+                (prod.id === "prod-gcse-maths-higher-pack" && hasHigherPack) ||
                 (prod.id === "prod-weekly-maths-membership" &&
                   hasWeeklyMembership);
 

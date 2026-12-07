@@ -80,11 +80,13 @@ export const GLOBAL_EXAM_CATALOGUE: ExamCatalogueEntry[] = [
     subject: "Mathematics",
     level: "Higher Tier · Grades 6–9",
     valueOutcome:
-      "Reach Grades 6–9 through advanced algebra, trigonometry, vectors & formal proof.",
+      "Reach Grades 6–9 through advanced algebra, trigonometry, bounds & conditional probability.",
     description:
-      "Extends our symbolic step-grading engine to higher-tier problem solving, multi-line algebraic proof, and full Paper 1H, 2H, and 3H examination simulations.",
-    availabilityStatus: "Planned Release",
-    isAvailable: false,
+      "Extends our symbolic step-grading engine to higher-tier problem solving, quadratics, exact trigonometry, and full Paper 1H and 2H examination simulations.",
+    availabilityStatus: "Available Now",
+    isAvailable: true,
+    productHref: "/gcse-maths-higher",
+    diagnosticHref: "/exam/edexcel-higher-grades-6-9-diagnostic",
   },
   {
     id: "uk-gcse-english-lang",

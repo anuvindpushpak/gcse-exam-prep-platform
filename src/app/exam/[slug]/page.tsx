@@ -142,9 +142,10 @@ function ExaminationSimulatorInner({ slug }: { slug: string }) {
   const isLocked =
     (template.requiresEntitlement === "FULL_PACK" &&
       !entitlements.hasFullPack) ||
+    (template.requiresEntitlement === "HIGHER_PACK" &&
+      !entitlements.hasHigherPack) ||
     (template.requiresEntitlement === "WEEKLY_MEMBERSHIP" &&
-      !entitlements.hasWeeklyMembership &&
-      !entitlements.hasFullPack);
+      !entitlements.hasWeeklyMembership);
 
   if (isLocked && !submittedAttempt) {
     return (

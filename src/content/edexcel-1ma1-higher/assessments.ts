@@ -1,0 +1,78 @@
+import { AssessmentTemplate } from "@/types/platform";
+
+export const EDEXCEL_HIGHER_ASSESSMENTS: AssessmentTemplate[] = [
+  {
+    id: "diag-edexcel-higher",
+    specId: "spec-edexcel-1ma1",
+    slug: "edexcel-higher-grades-6-9-diagnostic",
+    title: "Edexcel GCSE Maths Higher — Grades 6–9 Baseline Diagnostic",
+    subtitle:
+      "Assesses Surds, Quadratics, Trigonometry, Proportion, Conditional Probability & Histograms.",
+    mode: "DIAGNOSTIC",
+    calculatorPolicy: "MIXED",
+    timeLimitMinutes: 35,
+    totalMarks: 24,
+    passMarkGrade4: 14, // ~58% Grade 6/7 target
+    requiresEntitlement: "DIAGNOSTIC_FREE",
+    questionIds: [
+      "q-h-num-1",
+      "q-h-num-2",
+      "q-h-alg-1",
+      "q-h-alg-2",
+      "q-h-rat-1",
+      "q-h-rat-2",
+      "q-h-geom-1",
+      "q-h-geom-2",
+      "q-h-prob-1",
+      "q-h-prob-2",
+      "q-h-stat-1",
+      "q-h-stat-2",
+    ],
+  },
+  {
+    id: "mock-edexcel-p1-higher",
+    specId: "spec-edexcel-1ma1",
+    slug: "edexcel-higher-mock-paper-1-non-calculator",
+    title: "Higher Mock Paper 1H (Non-Calculator)",
+    subtitle:
+      "Higher Tier 1MA1/1H simulation covering indices, quadratics, exact trig & conditional probability.",
+    mode: "MOCK_EXAM",
+    calculatorPolicy: "NON_CALCULATOR",
+    timeLimitMinutes: 45,
+    totalMarks: 12,
+    passMarkGrade4: 8,
+    requiresEntitlement: "HIGHER_PACK",
+    paperNumber: 1,
+    questionIds: [
+      "q-h-num-1",
+      "q-h-alg-1",
+      "q-h-alg-2",
+      "q-h-geom-2",
+      "q-h-prob-1",
+      "q-h-prob-2",
+      "q-h-stat-2",
+    ],
+  },
+  {
+    id: "mock-edexcel-p2-higher",
+    specId: "spec-edexcel-1ma1",
+    slug: "edexcel-higher-mock-paper-2-calculator",
+    title: "Higher Mock Paper 2H (Calculator Allowed)",
+    subtitle:
+      "Higher Tier 1MA1/2H simulation covering bounds, x² proportion, compound depreciation, trig & histograms.",
+    mode: "MOCK_EXAM",
+    calculatorPolicy: "CALCULATOR_ALLOWED",
+    timeLimitMinutes: 45,
+    totalMarks: 11,
+    passMarkGrade4: 7,
+    requiresEntitlement: "HIGHER_PACK",
+    paperNumber: 2,
+    questionIds: [
+      "q-h-num-2",
+      "q-h-rat-1",
+      "q-h-rat-2",
+      "q-h-geom-1",
+      "q-h-stat-1",
+    ],
+  },
+];

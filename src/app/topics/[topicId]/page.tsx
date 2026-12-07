@@ -52,7 +52,10 @@ export default function TopicLearningAndPracticePage({
   );
 
   const isTopicUnlocked =
-    Boolean(currentTopic?.isFreeSample) || entitlements.hasFullPack;
+    Boolean(currentTopic?.isFreeSample) ||
+    (currentTopic?.tier === "HIGHER"
+      ? Boolean(entitlements.hasHigherPack)
+      : entitlements.hasFullPack);
 
   // Interactive Practice State (One Question at a Time for Calm Focus)
   const [activeTab, setActiveTab] = useState<"LEARN" | "PRACTISE">("LEARN");
@@ -158,12 +161,18 @@ export default function TopicLearningAndPracticePage({
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-12 sm:py-16 space-y-10">
-      {/* Quiet Syllabus Domain Selector */}
+      {/* Quiet Syllabus Domain Selector (Filtered to Current Tier) */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-[#E8E4DB]">
-        {topics.map((t, i) => {
-          const active = t.id === currentTopic.id;
-          const unlocked = t.isFreeSample || entitlements.hasFullPack;
-          return (
+        {topics
+          .filter((t) => t.tier === (currentTopic?.tier || "FOUNDATION"))
+          .map((t, i) => {
+            const active = t.id === currentTopic.id;
+            const unlocked =
+              t.isFreeSample ||
+              (t.tier === "HIGHER"
+                ? Boolean(entitlements.hasHigherPack)
+                : entitlements.hasFullPack);
+            return (
             <Link
               key={t.id}
               href={`/topics/${t.id}`}

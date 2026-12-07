@@ -474,6 +474,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
           }
           parentInviteCode={data.targetStudent?.parentInviteCode}
           hasFullPack={data.entitlements.hasFullPack}
+          hasHigherPack={Boolean(data.entitlements.hasHigherPack)}
           hasWeeklyMembership={data.entitlements.hasWeeklyMembership}
           onPurchaseSuccess={purchaseProduct}
         />

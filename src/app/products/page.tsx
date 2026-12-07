@@ -294,12 +294,14 @@ function ProductsTrustShowcaseContent() {
                         <span>Available Now</span>
                       </span>
                       <span className="rounded-full border border-[#E8E4DB] bg-white px-3 py-1 text-xs font-medium text-[#3D3B37]">
-                        £39.99 one-time · Less than 1 hour of private tutoring
+                        {activeExam.id === "uk-gcse-maths-higher"
+                          ? "£44.99 one-time · Complete Grades 6–9 Higher Tier"
+                          : "£39.99 one-time · Less than 1 hour of private tutoring"}
                       </span>
                     </div>
 
                     <h3 className="font-serif text-3xl sm:text-4xl font-medium text-[#141413]">
-                      {activeExam.examName} — Foundation Tier
+                      {activeExam.examName} — {activeExam.level.split("·")[0].trim()}
                     </h3>
 
                     <p className="text-base font-medium text-[#0F4C3A]">
@@ -313,7 +315,10 @@ function ProductsTrustShowcaseContent() {
 
                   <div className="lg:col-span-5 flex flex-col gap-3">
                     <Link
-                      href="/exam/diag-edexcel-foundation"
+                      href={
+                        activeExam.diagnosticHref ||
+                        "/exam/diag-edexcel-foundation"
+                      }
                       className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[#0F4C3A] px-6 py-4 text-sm font-semibold text-white shadow-sm hover:bg-[#0B382B] transition-all"
                     >
                       <span>Start Free 12-Question Diagnostic</span>
@@ -322,20 +327,29 @@ function ProductsTrustShowcaseContent() {
 
                     <div className="grid grid-cols-2 gap-3">
                       <Link
-                        href="/gcse-maths"
+                        href={activeExam.productHref || "/gcse-maths"}
                         className="inline-flex items-center justify-center rounded-full border border-[#141413] bg-white px-4 py-3 text-xs font-semibold text-[#141413] hover:bg-[#141413] hover:text-white transition-all"
                       >
-                        Full Syllabus & FAQ
+                        Full Syllabus & Details
                       </Link>
                       <button
                         type="button"
                         onClick={() =>
-                          openCheckout("prod-gcse-maths-grade4-pack")
+                          openCheckout(
+                            activeExam.id === "uk-gcse-maths-higher"
+                              ? "prod-gcse-maths-higher-pack"
+                              : "prod-gcse-maths-grade4-pack"
+                          )
                         }
                         className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#0F4C3A] bg-[#E6F0EC] px-4 py-3 text-xs font-semibold text-[#0F4C3A] hover:bg-[#0F4C3A] hover:text-white transition-all"
                       >
                         <Sparkles className="h-3.5 w-3.5" />
-                        <span>Enrol · £39.99</span>
+                        <span>
+                          Enrol ·{" "}
+                          {activeExam.id === "uk-gcse-maths-higher"
+                            ? "£44.99"
+                            : "£39.99"}
+                        </span>
                       </button>
                     </div>
                   </div>

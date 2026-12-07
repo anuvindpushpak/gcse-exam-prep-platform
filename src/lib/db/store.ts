@@ -8,6 +8,13 @@ import {
   EXAM_BOARD_SPECIFICATIONS,
   PRODUCT_CATALOG,
 } from "@/content/edexcel-1ma1-foundation/specification";
+import { EDEXCEL_HIGHER_ASSESSMENTS } from "@/content/edexcel-1ma1-higher/assessments";
+import { EDEXCEL_HIGHER_LEARNING_RESOURCES } from "@/content/edexcel-1ma1-higher/learning-resources";
+import { EDEXCEL_HIGHER_QUESTIONS } from "@/content/edexcel-1ma1-higher/questions";
+import {
+  EDEXCEL_HIGHER_TOPICS,
+  HIGHER_PRODUCT_ITEM,
+} from "@/content/edexcel-1ma1-higher/topics";
 import {
   classifyMasteryStatus,
   estimateFoundationGrade,
@@ -134,12 +141,18 @@ function createInitialSeedState(): PlatformDatabaseState {
     users,
     activeUserId: "",
     specifications: EXAM_BOARD_SPECIFICATIONS,
-    topics: EDEXCEL_FOUNDATION_TOPICS,
-    learningResources: EDEXCEL_LEARNING_RESOURCES,
-    questions: EDEXCEL_FOUNDATION_QUESTIONS,
-    assessmentTemplates: EDEXCEL_ASSESSMENT_TEMPLATES,
+    topics: [...EDEXCEL_FOUNDATION_TOPICS, ...EDEXCEL_HIGHER_TOPICS],
+    learningResources: [
+      ...EDEXCEL_LEARNING_RESOURCES,
+      ...EDEXCEL_HIGHER_LEARNING_RESOURCES,
+    ],
+    questions: [...EDEXCEL_FOUNDATION_QUESTIONS, ...EDEXCEL_HIGHER_QUESTIONS],
+    assessmentTemplates: [
+      ...EDEXCEL_ASSESSMENT_TEMPLATES,
+      ...EDEXCEL_HIGHER_ASSESSMENTS,
+    ],
     attempts: [],
-    products: PRODUCT_CATALOG,
+    products: [...PRODUCT_CATALOG, HIGHER_PRODUCT_ITEM],
     purchases: [],
     coupons: DEFAULT_COUPONS.map((c) => ({ ...c })),
     enquiries: [],
@@ -210,6 +223,9 @@ export function getStudentEntitlements(
   const hasFullPack = studentPurchases.some(
     (p) => p.productId === "prod-gcse-maths-grade4-pack"
   );
+  const hasHigherPack = studentPurchases.some(
+    (p) => p.productId === "prod-gcse-maths-higher-pack"
+  );
 
   const weeklyRecords = state.purchases
     .filter(
@@ -247,6 +263,7 @@ export function getStudentEntitlements(
   return {
     hasFreeDiagnostic: true,
     hasFullPack,
+    hasHigherPack,
     hasWeeklyMembership,
     weeklySubscriptionStatus,
     weeklyPeriodEnd,
