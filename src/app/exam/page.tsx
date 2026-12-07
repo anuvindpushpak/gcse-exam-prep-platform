@@ -34,9 +34,7 @@ export default function ExamRoomSelectionPage() {
   const [activeTab, setActiveTab] = useState<ExamViewTab>("ALL");
 
   const hasFullPack = isAuthenticated && entitlements.hasFullPack;
-  const hasWeeklyAccess =
-    isAuthenticated &&
-    (entitlements.hasFullPack || entitlements.hasWeeklyMembership);
+  const hasWeeklyAccess = isAuthenticated && entitlements.hasWeeklyMembership;
 
   const diagnosticTemplate =
     assessmentTemplates.find((t) => t.mode === "DIAGNOSTIC") ||

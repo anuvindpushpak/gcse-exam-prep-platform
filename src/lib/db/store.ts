@@ -1180,8 +1180,7 @@ export function ensureWeeklySprintsForStudent(studentId: string): void {
     (p) =>
       p.beneficiaryStudentId === studentId &&
       p.status === "COMPLETED" &&
-      (p.productId === "prod-weekly-maths-membership" ||
-        p.productId === "prod-gcse-maths-grade4-pack")
+      p.productId === "prod-weekly-maths-membership"
   );
   if (activeSubs.length === 0) return;
 

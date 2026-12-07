@@ -610,8 +610,7 @@ export default function StudentDashboardPage() {
                 </div>
                 {(activeUser?.id === "user-student-leo" ||
                   activeUser?.role === "ADMIN") &&
-                  (entitlements.hasWeeklyMembership ||
-                    entitlements.hasFullPack) && (
+                  entitlements.hasWeeklyMembership && (
                     <button
                       type="button"
                       disabled={simulatingMonday}
@@ -633,9 +632,7 @@ export default function StudentDashboardPage() {
               </div>
               <div className="space-y-4">
                 {weeklyChallenges.map((wc) => {
-                  const isLocked =
-                    !entitlements.hasWeeklyMembership &&
-                    !entitlements.hasFullPack;
+                  const isLocked = !entitlements.hasWeeklyMembership;
                   const sprintAttempt = attempts
                     .filter((a) => a.templateId === wc.id)
                     .slice(-1)[0];
