@@ -34,6 +34,9 @@ export default function ExamRoomSelectionPage() {
   const [activeTab, setActiveTab] = useState<ExamViewTab>("ALL");
 
   const hasFullPack = isAuthenticated && entitlements.hasFullPack;
+  const hasWeeklyAccess =
+    isAuthenticated &&
+    (entitlements.hasFullPack || entitlements.hasWeeklyMembership);
 
   const diagnosticTemplate =
     assessmentTemplates.find((t) => t.mode === "DIAGNOSTIC") ||
@@ -62,10 +65,19 @@ export default function ExamRoomSelectionPage() {
     const list = [];
     if (diagnosticTemplate) list.push(diagnosticTemplate);
     if (hasFullPack) {
-      list.push(...mockTemplates, ...weeklyTemplates);
+      list.push(...mockTemplates);
+    }
+    if (hasWeeklyAccess) {
+      list.push(...weeklyTemplates);
     }
     return list;
-  }, [diagnosticTemplate, mockTemplates, weeklyTemplates, hasFullPack]);
+  }, [
+    diagnosticTemplate,
+    mockTemplates,
+    weeklyTemplates,
+    hasFullPack,
+    hasWeeklyAccess,
+  ]);
 
   return (
     <div className="bg-[#FAF9F5] text-[#141413]">
@@ -274,8 +286,8 @@ export default function ExamRoomSelectionPage() {
               </div>
             )}
 
-            {/* If Signed In with Full Pack, Show Unlocked Mocks & Sprints Grid Right Here */}
-            {hasFullPack && unlockedTemplates.length > 1 && (
+            {/* If Signed In with Full Pack or Weekly Membership, Show Unlocked Mocks & Sprints Grid Right Here */}
+            {(hasFullPack || hasWeeklyAccess) && unlockedTemplates.length > 1 && (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {unlockedTemplates
                   .filter((t) => t.id !== diagnosticTemplate?.id)

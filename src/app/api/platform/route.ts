@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   createOrUpdateCoupon,
+  ensureWeeklySprintsForStudent,
   generateValidatedAiQuestionDraft,
+  getNextMondayIso,
   getStudentEntitlements,
   linkStudentToParent,
   readDb,
@@ -13,6 +15,7 @@ import {
   signOutUser,
   submitAndGradeAssessment,
   switchActiveUser,
+  triggerNextMondaySprintForStudent,
   updateQuestionLifecycleStatus,
   validateCouponCode,
   verifyEmailConfirmationCode,
@@ -50,7 +53,7 @@ function resolveSessionUserId(req?: NextRequest, explicitUserId?: string): strin
 }
 
 function buildFullPayload(sessionUserId: string) {
-  const db = readDb();
+  let db = readDb();
   const activeUser = sessionUserId
     ? db.users.find((u) => u.id === sessionUserId)
     : undefined;
@@ -60,6 +63,12 @@ function buildFullPayload(sessionUserId: string) {
       ? activeUser.id
       : activeUser.linkedStudentIds?.[0] || "user-student-leo"
     : "user-student-leo";
+
+  // Automatically generate any due Monday Weekly Sprints for subscribed students
+  if (activeUser) {
+    ensureWeeklySprintsForStudent(targetStudentId);
+    db = readDb();
+  }
 
   // Non-logged-in visitors never get access to paid product entitlements
   const entitlements: StudentEntitlementState = activeUser
@@ -83,6 +92,11 @@ function buildFullPayload(sessionUserId: string) {
     entitlements
   );
 
+  // Include shared templates plus this subscriber's auto-generated Monday sprints
+  const visibleTemplates = db.assessmentTemplates.filter(
+    (t) => !t.ownerStudentId || t.ownerStudentId === targetStudentId
+  );
+
   return {
     activeUser,
     targetStudent: db.users.find((u) => u.id === targetStudentId),
@@ -91,7 +105,8 @@ function buildFullPayload(sessionUserId: string) {
     topics: db.topics,
     learningResources: db.learningResources,
     questions: db.questions,
-    assessmentTemplates: db.assessmentTemplates,
+    assessmentTemplates: visibleTemplates,
+    nextMondayDropDate: getNextMondayIso(new Date()),
     attempts: db.attempts.filter((a) => a.studentId === targetStudentId),
     products: db.products,
     coupons: db.coupons,
@@ -470,6 +485,23 @@ export async function POST(req: NextRequest) {
           body.status as ContentLifecycleStatus
         );
         return NextResponse.json(buildFullPayload(currentSessionUserId));
+      }
+
+      case "SIMULATE_NEXT_MONDAY_SPRINT": {
+        const db = readDb();
+        const activeUser = currentSessionUserId
+          ? db.users.find((u) => u.id === currentSessionUserId)
+          : undefined;
+        const targetId =
+          body.studentId ||
+          (activeUser?.role === "STUDENT"
+            ? activeUser.id
+            : activeUser?.linkedStudentIds?.[0] || "user-student-leo");
+        const generatedSprint = triggerNextMondaySprintForStudent(targetId);
+        return NextResponse.json({
+          ...buildFullPayload(currentSessionUserId),
+          latestGeneratedSprint: generatedSprint,
+        });
       }
 
       case "RESET_DEMO": {

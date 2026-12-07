@@ -22,15 +22,18 @@ export default function StudentDashboardPage() {
     topics,
     questions,
     assessmentTemplates,
+    nextMondayDropDate,
     attempts,
     entitlements,
     intelligenceProfile,
     openCheckout,
     openAuth,
     simulateDiagnostic,
+    simulateNextMondaySprint,
   } = usePlatform();
 
   const [simulating, setSimulating] = useState(false);
+  const [simulatingMonday, setSimulatingMonday] = useState(false);
   const [activeSection, setActiveSection] = useState<
     "PATHWAY" | "MASTERY" | "EXAMS" | "MISTAKES"
   >("PATHWAY");
@@ -587,14 +590,55 @@ export default function StudentDashboardPage() {
 
             {/* Weekly Sprints */}
             <div className="lg:col-span-5 space-y-4">
-              <h2 className="font-serif text-2xl font-medium text-[#141413]">
-                Weekly Practice Sprints
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-serif text-2xl font-medium text-[#141413]">
+                    Weekly Practice Sprints
+                  </h2>
+                  {nextMondayDropDate && (
+                    <p className="text-[11px] text-[#6E6B64] mt-0.5">
+                      New exam auto-generated every Monday · Next drop:{" "}
+                      <strong className="text-[#0F4C3A]">
+                        {new Date(`${nextMondayDropDate}T09:00:00Z`).toLocaleDateString("en-GB", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </strong>
+                    </p>
+                  )}
+                </div>
+                {(activeUser?.id === "user-student-leo" ||
+                  activeUser?.role === "ADMIN") &&
+                  (entitlements.hasWeeklyMembership ||
+                    entitlements.hasFullPack) && (
+                    <button
+                      type="button"
+                      disabled={simulatingMonday}
+                      onClick={async () => {
+                        setSimulatingMonday(true);
+                        try {
+                          await simulateNextMondaySprint();
+                        } finally {
+                          setSimulatingMonday(false);
+                        }
+                      }}
+                      className="rounded-full border border-[#D5CFC2] bg-[#FAF9F5] px-3 py-1.5 text-[11px] font-semibold text-[#3D3B37] hover:border-[#0F4C3A]"
+                    >
+                      {simulatingMonday
+                        ? "Generating..."
+                        : "+ Simulate Monday Drop"}
+                    </button>
+                  )}
+              </div>
               <div className="space-y-4">
                 {weeklyChallenges.map((wc) => {
                   const isLocked =
                     !entitlements.hasWeeklyMembership &&
                     !entitlements.hasFullPack;
+                  const sprintAttempt = attempts
+                    .filter((a) => a.templateId === wc.id)
+                    .slice(-1)[0];
                   return (
                     <div
                       key={wc.id}
@@ -604,9 +648,16 @@ export default function StudentDashboardPage() {
                         <span className="font-medium text-[#0F4C3A]">
                           {wc.releaseWeekLabel}
                         </span>
-                        <span>
-                          {wc.timeLimitMinutes} mins · {wc.totalMarks} marks
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span>
+                            {wc.timeLimitMinutes} mins · {wc.totalMarks} marks
+                          </span>
+                          {sprintAttempt && (
+                            <span className="rounded-full bg-[#E6F0EC] px-2 py-0.5 text-[10px] font-semibold text-[#0F4C3A]">
+                              {sprintAttempt.percentageScore}%
+                            </span>
+                          )}
+                        </div>
                       </div>
                       <h3 className="font-serif text-lg font-medium text-[#141413]">
                         {wc.title}
@@ -631,7 +682,9 @@ export default function StudentDashboardPage() {
                             href={`/exam/${wc.id}`}
                             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F4C3A] hover:underline"
                           >
-                            <span>Begin Sprint</span>
+                            <span>
+                              {sprintAttempt ? "Retake Sprint" : "Begin Sprint"}
+                            </span>
                             <ArrowRight className="h-3.5 w-3.5" />
                           </Link>
                         )}

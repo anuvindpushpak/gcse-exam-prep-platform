@@ -1035,3 +1035,192 @@ export function recordContactEnquiry(params: {
   return enquiry;
 }
 
+const WEEKLY_TOPIC_ROTATION = [
+  "topic-num",
+  "topic-fdp",
+  "topic-ratio",
+  "topic-alg",
+  "topic-geom",
+  "topic-stat",
+];
+
+function toIsoDate(d: Date): string {
+  return d.toISOString().slice(0, 10);
+}
+
+function formatReadableMonday(isoDate: string): string {
+  const dt = new Date(`${isoDate}T09:00:00Z`);
+  return dt.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+/**
+ * Returns the next Monday after `fromDate` (if `fromDate` is already Monday,
+ * returns the Monday 7 days later).
+ */
+export function getNextMondayIso(fromDate: Date = new Date()): string {
+  const d = new Date(
+    Date.UTC(fromDate.getUTCFullYear(), fromDate.getUTCMonth(), fromDate.getUTCDate())
+  );
+  const day = d.getUTCDay(); // 0=Sun, 1=Mon, ...
+  const daysUntilNextMonday = day === 1 ? 7 : (8 - day) % 7 || 7;
+  d.setUTCDate(d.getUTCDate() + daysUntilNextMonday);
+  return toIsoDate(d);
+}
+
+/**
+ * Computes every Monday drop date from the day a user subscribed up to `now`:
+ * - Includes the subscription date's starter sprint immediately on Day 1
+ * - Plus every Monday strictly after the subscription date up to today
+ */
+function getDueSprintDatesSince(subscribedAtIso: string, now: Date): string[] {
+  const subDate = new Date(subscribedAtIso);
+  const startUtc = new Date(
+    Date.UTC(subDate.getUTCFullYear(), subDate.getUTCMonth(), subDate.getUTCDate())
+  );
+  const todayUtc = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+  );
+
+  const dates: string[] = [toIsoDate(startUtc)];
+
+  // Find the first Monday strictly after startUtc
+  const day = startUtc.getUTCDay();
+  const offsetToMonday = day === 1 ? 7 : (8 - day) % 7 || 7;
+  const cursor = new Date(startUtc);
+  cursor.setUTCDate(cursor.getUTCDate() + offsetToMonday);
+
+  // Cap at 52 weeks as a safety bound
+  let guard = 0;
+  while (cursor <= todayUtc && guard < 52) {
+    dates.push(toIsoDate(cursor));
+    cursor.setUTCDate(cursor.getUTCDate() + 7);
+    guard += 1;
+  }
+
+  return dates;
+}
+
+/**
+ * Generates a fresh, symbolically verified 5-question Weekly Exam Sprint
+ * for a subscriber and stores it in `db.assessmentTemplates`.
+ */
+export function createWeeklySprintForDate(
+  studentId: string,
+  releaseIso: string,
+  sprintNumber: number
+): AssessmentTemplate {
+  const db = readDb();
+  const sprintId = `weekly-auto-${studentId}-${releaseIso}`;
+  const existing = db.assessmentTemplates.find((t) => t.id === sprintId);
+  if (existing) return existing;
+
+  const isNonCalc = sprintNumber % 2 === 1;
+  const policy: "NON_CALCULATOR" | "CALCULATOR_ALLOWED" = isNonCalc
+    ? "NON_CALCULATOR"
+    : "CALCULATOR_ALLOWED";
+
+  const selectedTopics: string[] = [];
+  for (let i = 0; i < 5; i++) {
+    const idx = (sprintNumber + i) % WEEKLY_TOPIC_ROTATION.length;
+    selectedTopics.push(WEEKLY_TOPIC_ROTATION[idx]);
+  }
+
+  const questionIds: string[] = [];
+  let totalMarks = 0;
+
+  for (const topicId of selectedTopics) {
+    const generated = generateValidatedAiQuestionDraft({
+      topicId,
+      calculatorPolicy: policy,
+      targetGrade: 4,
+      autoPublishForPractice: true,
+    });
+    questionIds.push(generated.id);
+    totalMarks += generated.totalMarks;
+  }
+
+  const freshDb = readDb();
+  const readableDate = formatReadableMonday(releaseIso);
+  const template: AssessmentTemplate = {
+    id: sprintId,
+    specId: "spec-edexcel-1ma1",
+    slug: sprintId,
+    title: `Monday Weekly Sprint #${sprintNumber}: ${
+      isNonCalc ? "Non-Calculator Core" : "Calculator Problem Solving"
+    }`,
+    subtitle: `20-minute personalised weekly exam generated for Monday ${readableDate}. Take it anytime.`,
+    mode: "WEEKLY_CHALLENGE",
+    calculatorPolicy: policy,
+    timeLimitMinutes: 20,
+    totalMarks,
+    passMarkGrade4: Math.max(1, Math.round(totalMarks * 0.62)),
+    requiresEntitlement: "WEEKLY_MEMBERSHIP",
+    releaseWeekLabel: `Monday · ${readableDate}`,
+    ownerStudentId: studentId,
+    releasedAt: `${releaseIso}T06:00:00Z`,
+    questionIds,
+  };
+
+  freshDb.assessmentTemplates.unshift(template);
+  writeDb(freshDb);
+  return template;
+}
+
+/**
+ * Automatically ensures that a subscribed student has a generated Weekly Sprint
+ * for the day they subscribed plus every Monday that has elapsed since then.
+ */
+export function ensureWeeklySprintsForStudent(studentId: string): void {
+  const db = readDb();
+  const activeSubs = db.purchases.filter(
+    (p) =>
+      p.beneficiaryStudentId === studentId &&
+      p.status === "COMPLETED" &&
+      (p.productId === "prod-weekly-maths-membership" ||
+        p.productId === "prod-gcse-maths-grade4-pack")
+  );
+  if (activeSubs.length === 0) return;
+
+  // Use the earliest qualifying subscription/enrolment date
+  const earliest = [...activeSubs].sort((a, b) =>
+    a.createdAt.localeCompare(b.createdAt)
+  )[0];
+
+  const dueDates = getDueSprintDatesSince(earliest.createdAt, new Date());
+  dueDates.forEach((isoDate, index) => {
+    const currentDb = readDb();
+    const expectedId = `weekly-auto-${studentId}-${isoDate}`;
+    if (!currentDb.assessmentTemplates.some((t) => t.id === expectedId)) {
+      createWeeklySprintForDate(studentId, isoDate, index + 1);
+    }
+  });
+}
+
+/**
+ * Simulates the next Monday's automatic sprint drop for testing/demo verification.
+ */
+export function triggerNextMondaySprintForStudent(
+  studentId: string
+): AssessmentTemplate {
+  const db = readDb();
+  const existingOwned = db.assessmentTemplates.filter(
+    (t) => t.mode === "WEEKLY_CHALLENGE" && t.ownerStudentId === studentId
+  );
+  const nextNumber = existingOwned.length + 1;
+
+  let nextDate = new Date();
+  if (existingOwned.length > 0) {
+    const latestIso = existingOwned
+      .map((t) => t.releasedAt?.slice(0, 10) || toIsoDate(new Date()))
+      .sort()
+      .slice(-1)[0];
+    nextDate = new Date(`${latestIso}T09:00:00Z`);
+  }
+  const nextMondayIso = getNextMondayIso(nextDate);
+  return createWeeklySprintForDate(studentId, nextMondayIso, nextNumber);
+}
+

@@ -228,6 +228,8 @@ export interface AssessmentTemplate {
   questionIds: string[];
   paperNumber?: number; // e.g., Paper 1 (Non-Calc), Paper 2 (Calc), Paper 3 (Calc)
   releaseWeekLabel?: string; // For Weekly Practice Membership
+  ownerStudentId?: string; // Scoped to a specific subscriber when auto-generated on Mondays
+  releasedAt?: string; // ISO date when this sprint became available
 }
 
 export interface GradedStepResult {

@@ -34,6 +34,7 @@ export interface PlatformContextValue {
   learningResources: LearningResource[];
   questions: QuestionItem[];
   assessmentTemplates: AssessmentTemplate[];
+  nextMondayDropDate?: string;
   attempts: AssessmentAttempt[];
   products: ProductCatalogItem[];
   coupons: CouponRule[];
@@ -86,6 +87,7 @@ export interface PlatformContextValue {
   signOut: () => Promise<void>;
   switchUser: (userId: string, selectedBoard?: ExamBoardCode) => Promise<void>;
   simulateDiagnostic: () => Promise<AssessmentAttempt | undefined>;
+  simulateNextMondaySprint: () => Promise<AssessmentTemplate | undefined>;
   submitAssessment: (params: {
     templateId: string;
     timeSpentSeconds: number;
@@ -134,6 +136,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     learningResources: LearningResource[];
     questions: QuestionItem[];
     assessmentTemplates: AssessmentTemplate[];
+    nextMondayDropDate?: string;
     attempts: AssessmentAttempt[];
     products: ProductCatalogItem[];
     coupons: CouponRule[];
@@ -323,6 +326,11 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     return json.latestSubmittedAttempt as AssessmentAttempt | undefined;
   };
 
+  const simulateNextMondaySprint = async () => {
+    const json = await postAction({ action: "SIMULATE_NEXT_MONDAY_SPRINT" });
+    return json.latestGeneratedSprint as AssessmentTemplate | undefined;
+  };
+
   const submitAssessment = async (params: {
     templateId: string;
     timeSpentSeconds: number;
@@ -413,6 +421,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
         signOut,
         switchUser,
         simulateDiagnostic,
+        simulateNextMondaySprint,
         submitAssessment,
         purchaseProduct,
         generateAiDraft,
