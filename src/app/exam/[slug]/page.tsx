@@ -145,7 +145,9 @@ function ExaminationSimulatorInner({ slug }: { slug: string }) {
     (template.requiresEntitlement === "HIGHER_PACK" &&
       !entitlements.hasHigherPack) ||
     (template.requiresEntitlement === "WEEKLY_MEMBERSHIP" &&
-      !entitlements.hasWeeklyMembership);
+      !entitlements.hasWeeklyMembership) ||
+    (template.requiresEntitlement === "WEEKLY_HIGHER_MEMBERSHIP" &&
+      !entitlements.hasHigherWeeklyMembership);
 
   if (isLocked && !submittedAttempt) {
     return (

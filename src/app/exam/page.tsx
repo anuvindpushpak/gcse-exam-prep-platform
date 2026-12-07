@@ -36,6 +36,9 @@ export default function ExamRoomSelectionPage() {
   const hasFullPack = isAuthenticated && entitlements.hasFullPack;
   const hasHigherPack = Boolean(isAuthenticated && entitlements.hasHigherPack);
   const hasWeeklyAccess = isAuthenticated && entitlements.hasWeeklyMembership;
+  const hasHigherWeeklyAccess = Boolean(
+    isAuthenticated && entitlements.hasHigherWeeklyMembership
+  );
 
   const diagnosticTemplate =
     assessmentTemplates.find((t) => t.id === "diag-edexcel-foundation") ||
@@ -80,8 +83,14 @@ export default function ExamRoomSelectionPage() {
         list.push(m);
       }
     }
-    if (hasWeeklyAccess) {
-      list.push(...weeklyTemplates);
+    for (const w of weeklyTemplates) {
+      if (
+        (w.requiresEntitlement === "WEEKLY_MEMBERSHIP" && hasWeeklyAccess) ||
+        (w.requiresEntitlement === "WEEKLY_HIGHER_MEMBERSHIP" &&
+          hasHigherWeeklyAccess)
+      ) {
+        list.push(w);
+      }
     }
     return list;
   }, [
@@ -91,6 +100,7 @@ export default function ExamRoomSelectionPage() {
     hasFullPack,
     hasHigherPack,
     hasWeeklyAccess,
+    hasHigherWeeklyAccess,
   ]);
 
   return (

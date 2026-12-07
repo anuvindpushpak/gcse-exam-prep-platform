@@ -25,6 +25,7 @@ interface CheckoutModalProps {
   hasFullPack: boolean;
   hasHigherPack?: boolean;
   hasWeeklyMembership: boolean;
+  hasHigherWeeklyMembership?: boolean;
   onPurchaseSuccess: (
     productId: string,
     buyerEmail: string,
@@ -46,6 +47,7 @@ export function CheckoutModal({
   hasFullPack,
   hasHigherPack = false,
   hasWeeklyMembership,
+  hasHigherWeeklyMembership = false,
   onPurchaseSuccess,
 }: CheckoutModalProps) {
   const [selectedId, setSelectedId] = useState(initialProductId);
@@ -170,7 +172,9 @@ export function CheckoutModal({
                 (prod.id === "prod-gcse-maths-grade4-pack" && hasFullPack) ||
                 (prod.id === "prod-gcse-maths-higher-pack" && hasHigherPack) ||
                 (prod.id === "prod-weekly-maths-membership" &&
-                  hasWeeklyMembership);
+                  hasWeeklyMembership) ||
+                (prod.id === "prod-weekly-maths-higher-membership" &&
+                  hasHigherWeeklyMembership);
 
               return (
                 <div

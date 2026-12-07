@@ -14,6 +14,7 @@ import { EDEXCEL_HIGHER_QUESTIONS } from "@/content/edexcel-1ma1-higher/question
 import {
   EDEXCEL_HIGHER_TOPICS,
   HIGHER_PRODUCT_ITEM,
+  HIGHER_WEEKLY_PRODUCT_ITEM,
 } from "@/content/edexcel-1ma1-higher/topics";
 import {
   classifyMasteryStatus,
@@ -152,7 +153,11 @@ function createInitialSeedState(): PlatformDatabaseState {
       ...EDEXCEL_HIGHER_ASSESSMENTS,
     ],
     attempts: [],
-    products: [...PRODUCT_CATALOG, HIGHER_PRODUCT_ITEM],
+    products: [
+      ...PRODUCT_CATALOG,
+      HIGHER_PRODUCT_ITEM,
+      HIGHER_WEEKLY_PRODUCT_ITEM,
+    ],
     purchases: [],
     coupons: DEFAULT_COUPONS.map((c) => ({ ...c })),
     enquiries: [],
@@ -211,6 +216,40 @@ function addOneMonthIso(fromIso: string): string {
   return d.toISOString();
 }
 
+function resolveWeeklySubState(
+  purchases: PurchaseRecord[],
+  studentId: string,
+  productId: string,
+  now: Date
+): {
+  hasAccess: boolean;
+  status: "ACTIVE" | "CANCELLED_IN_GRACE" | "EXPIRED" | "NONE";
+  periodEnd?: string;
+} {
+  const records = purchases
+    .filter(
+      (p) => p.beneficiaryStudentId === studentId && p.productId === productId
+    )
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  const latest = records[0];
+  if (!latest) {
+    return { hasAccess: false, status: "NONE" };
+  }
+
+  const periodEnd =
+    latest.currentPeriodEnd || addOneMonthIso(latest.createdAt);
+  const withinPaidMonth = now <= new Date(periodEnd);
+
+  if (latest.status === "COMPLETED") {
+    return { hasAccess: true, status: "ACTIVE", periodEnd };
+  }
+  if (latest.status === "CANCELLED" && withinPaidMonth) {
+    return { hasAccess: true, status: "CANCELLED_IN_GRACE", periodEnd };
+  }
+  return { hasAccess: false, status: "EXPIRED", periodEnd };
+}
+
 export function getStudentEntitlements(
   state: PlatformDatabaseState,
   studentId: string
@@ -227,46 +266,29 @@ export function getStudentEntitlements(
     (p) => p.productId === "prod-gcse-maths-higher-pack"
   );
 
-  const weeklyRecords = state.purchases
-    .filter(
-      (p) =>
-        p.beneficiaryStudentId === studentId &&
-        p.productId === "prod-weekly-maths-membership"
-    )
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-
-  const latestWeekly = weeklyRecords[0];
-  let hasWeeklyMembership = false;
-  let weeklySubscriptionStatus: StudentEntitlementState["weeklySubscriptionStatus"] =
-    "NONE";
-  let weeklyPeriodEnd: string | undefined;
-
-  if (latestWeekly) {
-    const periodEndIso =
-      latestWeekly.currentPeriodEnd || addOneMonthIso(latestWeekly.createdAt);
-    weeklyPeriodEnd = periodEndIso;
-    const withinPaidMonth = now <= new Date(periodEndIso);
-
-    if (latestWeekly.status === "COMPLETED") {
-      hasWeeklyMembership = true;
-      weeklySubscriptionStatus = "ACTIVE";
-    } else if (latestWeekly.status === "CANCELLED" && withinPaidMonth) {
-      // Cancelled, but user keeps access until the end of the month of last payment
-      hasWeeklyMembership = true;
-      weeklySubscriptionStatus = "CANCELLED_IN_GRACE";
-    } else {
-      hasWeeklyMembership = false;
-      weeklySubscriptionStatus = "EXPIRED";
-    }
-  }
+  const foundationWeekly = resolveWeeklySubState(
+    state.purchases,
+    studentId,
+    "prod-weekly-maths-membership",
+    now
+  );
+  const higherWeekly = resolveWeeklySubState(
+    state.purchases,
+    studentId,
+    "prod-weekly-maths-higher-membership",
+    now
+  );
 
   return {
     hasFreeDiagnostic: true,
     hasFullPack,
     hasHigherPack,
-    hasWeeklyMembership,
-    weeklySubscriptionStatus,
-    weeklyPeriodEnd,
+    hasWeeklyMembership: foundationWeekly.hasAccess,
+    weeklySubscriptionStatus: foundationWeekly.status,
+    weeklyPeriodEnd: foundationWeekly.periodEnd,
+    hasHigherWeeklyMembership: higherWeekly.hasAccess,
+    higherWeeklySubscriptionStatus: higherWeekly.status,
+    higherWeeklyPeriodEnd: higherWeekly.periodEnd,
     purchasedProducts: studentPurchases,
   };
 }
@@ -490,8 +512,11 @@ export function recordProductPurchase(params: {
       p.productId === params.productId &&
       p.status === "COMPLETED"
   );
+  const isWeekly =
+    params.productId === "prod-weekly-maths-membership" ||
+    params.productId === "prod-weekly-maths-higher-membership";
   if (existing) {
-    if (params.productId === "prod-weekly-maths-membership") {
+    if (isWeekly) {
       const nowIso = new Date().toISOString();
       existing.lastPaymentAt = nowIso;
       existing.currentPeriodEnd = addOneMonthIso(nowIso);
@@ -502,7 +527,6 @@ export function recordProductPurchase(params: {
   }
 
   const nowIso = new Date().toISOString();
-  const isWeekly = params.productId === "prod-weekly-maths-membership";
 
   const coupon = validateCouponCode(params.couponCode);
   const discountPercent = coupon ? coupon.discountPercent : 0;
@@ -1298,44 +1322,155 @@ export function createWeeklySprintForDate(
  * Automatically ensures that a subscribed student has a generated Weekly Sprint
  * for the day they subscribed plus every Monday that has elapsed since then.
  */
+const HIGHER_WEEKLY_QUESTION_POOL = [
+  "q-h-num-1",
+  "q-h-num-2",
+  "q-h-alg-1",
+  "q-h-alg-2",
+  "q-h-rat-1",
+  "q-h-rat-2",
+  "q-h-geom-1",
+  "q-h-geom-2",
+  "q-h-prob-1",
+  "q-h-prob-2",
+  "q-h-stat-1",
+  "q-h-stat-2",
+];
+
+/**
+ * Generates a fresh Higher Tier Weekly Exam Sprint for Monday subscribers.
+ */
+export function createHigherWeeklySprintForDate(
+  studentId: string,
+  releaseIso: string,
+  sprintNumber: number
+): AssessmentTemplate {
+  const db = readDb();
+  const sprintId = `weekly-higher-auto-${studentId}-${releaseIso}`;
+  const existing = db.assessmentTemplates.find((t) => t.id === sprintId);
+  if (existing) return existing;
+
+  const isNonCalc = sprintNumber % 2 === 1;
+  const policy: "NON_CALCULATOR" | "CALCULATOR_ALLOWED" = isNonCalc
+    ? "NON_CALCULATOR"
+    : "CALCULATOR_ALLOWED";
+
+  const questionMap = new Map(db.questions.map((q) => [q.id, q]));
+  const picked: string[] = [];
+  let totalMarks = 0;
+
+  for (let i = 0; i < 4; i++) {
+    const qId =
+      HIGHER_WEEKLY_QUESTION_POOL[
+        (sprintNumber * 2 + i) % HIGHER_WEEKLY_QUESTION_POOL.length
+      ];
+    const q = questionMap.get(qId);
+    if (q) {
+      picked.push(q.id);
+      totalMarks += q.totalMarks;
+    }
+  }
+
+  const readableDate = formatReadableMonday(releaseIso);
+  const template: AssessmentTemplate = {
+    id: sprintId,
+    specId: "spec-edexcel-1ma1",
+    slug: sprintId,
+    title: `Higher Monday Sprint #${sprintNumber}: ${
+      isNonCalc ? "Non-Calculator Core (6–9)" : "Calculator Problem Solving (6–9)"
+    }`,
+    subtitle: `20-minute Higher Tier weekly exam generated for Monday ${readableDate}. Take it anytime.`,
+    mode: "WEEKLY_CHALLENGE",
+    calculatorPolicy: policy,
+    timeLimitMinutes: 20,
+    totalMarks,
+    passMarkGrade4: Math.max(1, Math.round(totalMarks * 0.62)),
+    requiresEntitlement: "WEEKLY_HIGHER_MEMBERSHIP",
+    releaseWeekLabel: `Higher · Monday ${readableDate}`,
+    ownerStudentId: studentId,
+    releasedAt: `${releaseIso}T06:00:00Z`,
+    questionIds: picked,
+  };
+
+  db.assessmentTemplates.unshift(template);
+  writeDb(db);
+  return template;
+}
+
+/**
+ * Automatically ensures that a subscribed student has generated Weekly Sprints
+ * (Foundation and/or Higher) for the day they subscribed plus every Monday elapsed.
+ */
 export function ensureWeeklySprintsForStudent(studentId: string): void {
   const db = readDb();
   const entitlements = getStudentEntitlements(db, studentId);
-  if (!entitlements.hasWeeklyMembership) return;
-
-  const activeOrGraceSubs = db.purchases.filter(
-    (p) =>
-      p.beneficiaryStudentId === studentId &&
-      p.productId === "prod-weekly-maths-membership" &&
-      (p.status === "COMPLETED" ||
-        (p.status === "CANCELLED" &&
-          new Date() <=
-            new Date(p.currentPeriodEnd || addOneMonthIso(p.createdAt))))
-  );
-  if (activeOrGraceSubs.length === 0) return;
-
-  // Use the earliest qualifying subscription/enrolment date, capped at periodEnd if cancelled
-  const earliest = [...activeOrGraceSubs].sort((a, b) =>
-    a.createdAt.localeCompare(b.createdAt)
-  )[0];
-  const latest = [...activeOrGraceSubs].sort((a, b) =>
-    b.createdAt.localeCompare(a.createdAt)
-  )[0];
-
   const now = new Date();
-  const cutoffDate =
-    latest.status === "CANCELLED" && latest.currentPeriodEnd
-      ? new Date(Math.min(now.getTime(), new Date(latest.currentPeriodEnd).getTime()))
-      : now;
 
-  const dueDates = getDueSprintDatesSince(earliest.createdAt, cutoffDate);
-  dueDates.forEach((isoDate, index) => {
-    const currentDb = readDb();
-    const expectedId = `weekly-auto-${studentId}-${isoDate}`;
-    if (!currentDb.assessmentTemplates.some((t) => t.id === expectedId)) {
-      createWeeklySprintForDate(studentId, isoDate, index + 1);
+  if (entitlements.hasWeeklyMembership) {
+    const subs = db.purchases.filter(
+      (p) =>
+        p.beneficiaryStudentId === studentId &&
+        p.productId === "prod-weekly-maths-membership" &&
+        (p.status === "COMPLETED" ||
+          (p.status === "CANCELLED" &&
+            now <= new Date(p.currentPeriodEnd || addOneMonthIso(p.createdAt))))
+    );
+    if (subs.length > 0) {
+      const earliest = [...subs].sort((a, b) =>
+        a.createdAt.localeCompare(b.createdAt)
+      )[0];
+      const latest = [...subs].sort((a, b) =>
+        b.createdAt.localeCompare(a.createdAt)
+      )[0];
+      const cutoffDate =
+        latest.status === "CANCELLED" && latest.currentPeriodEnd
+          ? new Date(
+              Math.min(now.getTime(), new Date(latest.currentPeriodEnd).getTime())
+            )
+          : now;
+      const dueDates = getDueSprintDatesSince(earliest.createdAt, cutoffDate);
+      dueDates.forEach((isoDate, index) => {
+        const currentDb = readDb();
+        const expectedId = `weekly-auto-${studentId}-${isoDate}`;
+        if (!currentDb.assessmentTemplates.some((t) => t.id === expectedId)) {
+          createWeeklySprintForDate(studentId, isoDate, index + 1);
+        }
+      });
     }
-  });
+  }
+
+  if (entitlements.hasHigherWeeklyMembership) {
+    const hSubs = db.purchases.filter(
+      (p) =>
+        p.beneficiaryStudentId === studentId &&
+        p.productId === "prod-weekly-maths-higher-membership" &&
+        (p.status === "COMPLETED" ||
+          (p.status === "CANCELLED" &&
+            now <= new Date(p.currentPeriodEnd || addOneMonthIso(p.createdAt))))
+    );
+    if (hSubs.length > 0) {
+      const earliest = [...hSubs].sort((a, b) =>
+        a.createdAt.localeCompare(b.createdAt)
+      )[0];
+      const latest = [...hSubs].sort((a, b) =>
+        b.createdAt.localeCompare(a.createdAt)
+      )[0];
+      const cutoffDate =
+        latest.status === "CANCELLED" && latest.currentPeriodEnd
+          ? new Date(
+              Math.min(now.getTime(), new Date(latest.currentPeriodEnd).getTime())
+            )
+          : now;
+      const dueDates = getDueSprintDatesSince(earliest.createdAt, cutoffDate);
+      dueDates.forEach((isoDate, index) => {
+        const currentDb = readDb();
+        const expectedId = `weekly-higher-auto-${studentId}-${isoDate}`;
+        if (!currentDb.assessmentTemplates.some((t) => t.id === expectedId)) {
+          createHigherWeeklySprintForDate(studentId, isoDate, index + 1);
+        }
+      });
+    }
+  }
 }
 
 /**

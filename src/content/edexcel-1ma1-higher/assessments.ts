@@ -75,4 +75,20 @@ export const EDEXCEL_HIGHER_ASSESSMENTS: AssessmentTemplate[] = [
       "q-h-stat-1",
     ],
   },
+  {
+    id: "weekly-higher-challenge-w1",
+    specId: "spec-edexcel-1ma1",
+    slug: "weekly-higher-challenge-w1",
+    title: "Higher Weekly Sprint #1: Indices, Quadratics & Conditional Probability",
+    subtitle:
+      "20-minute Non-Calculator Higher Tier sprint targeting Grades 7–9.",
+    mode: "WEEKLY_CHALLENGE",
+    calculatorPolicy: "NON_CALCULATOR",
+    timeLimitMinutes: 20,
+    totalMarks: 9,
+    passMarkGrade4: 6,
+    requiresEntitlement: "WEEKLY_HIGHER_MEMBERSHIP",
+    releaseWeekLabel: "Higher Sprint · Starter Week",
+    questionIds: ["q-h-num-1", "q-h-alg-1", "q-h-alg-2", "q-h-prob-1"],
+  },
 ];

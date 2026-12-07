@@ -686,7 +686,11 @@ export default function StudentDashboardPage() {
               </div>
               <div className="space-y-4">
                 {weeklyChallenges.map((wc) => {
-                  const isLocked = !entitlements.hasWeeklyMembership;
+                  const isHigherSprint =
+                    wc.requiresEntitlement === "WEEKLY_HIGHER_MEMBERSHIP";
+                  const isLocked = isHigherSprint
+                    ? !entitlements.hasHigherWeeklyMembership
+                    : !entitlements.hasWeeklyMembership;
                   const sprintAttempt = attempts
                     .filter((a) => a.templateId === wc.id)
                     .slice(-1)[0];
@@ -721,12 +725,20 @@ export default function StudentDashboardPage() {
                           <button
                             type="button"
                             onClick={() =>
-                              openCheckout("prod-weekly-maths-membership")
+                              openCheckout(
+                                isHigherSprint
+                                  ? "prod-weekly-maths-higher-membership"
+                                  : "prod-weekly-maths-membership"
+                              )
                             }
                             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F4C3A] hover:underline"
                           >
                             <Lock className="h-3.5 w-3.5" />
-                            <span>Unlock Weekly Membership · £7.99/mo</span>
+                            <span>
+                              {isHigherSprint
+                                ? "Unlock Higher Weekly Membership · £7.99/mo"
+                                : "Unlock Weekly Membership · £7.99/mo"}
+                            </span>
                           </button>
                         ) : (
                           <Link

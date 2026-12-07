@@ -109,3 +109,25 @@ export const HIGHER_PRODUCT_ITEM: ProductCatalogItem = {
     "Linked Parent/Guardian Progress & Readiness Dashboard",
   ],
 };
+
+export const HIGHER_WEEKLY_PRODUCT_ITEM: ProductCatalogItem = {
+  id: "prod-weekly-maths-higher-membership",
+  slug: "weekly-gcse-maths-higher-exam-practice-membership",
+  name: "Weekly GCSE Maths Higher Exam Practice Membership",
+  tagline: "Fresh Higher Tier weekly sprints generated every Monday for Grades 6–9",
+  description:
+    "Ongoing weekly accountability membership delivering newly generated 20-minute Higher Tier exam sprints every Monday across Surds, Quadratics, Trigonometry, Proportion, and Probability.",
+  type: "SUBSCRIPTION",
+  pricePence: 799,
+  priceFormatted: "£7.99",
+  billingLabel: "per month · Cancel anytime",
+  entitlementScope: "WEEKLY_HIGHER_MEMBERSHIP",
+  badge: "Grades 6–9 Weekly",
+  features: [
+    "New Higher Tier Weekly Exam Sprint generated every Monday",
+    "Alternating Non-Calculator (1H) & Calculator (2H) 20-minute sprints",
+    "Symbolic M1 + A1 step-marked feedback on every question",
+    "Take any released weekly sprint anytime while subscribed",
+    "Cancel anytime — access remains open until the end of your paid month",
+  ],
+};
