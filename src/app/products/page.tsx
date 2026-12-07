@@ -1,15 +1,16 @@
 "use client";
 
-import React, { Suspense, useEffect, useMemo, useState } from "react";
+import React, { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   Bell,
   CheckCircle2,
-  GitBranch,
+  FileCheck2,
   Globe2,
   Lock,
+  ShieldCheck,
   Sparkles,
   X,
 } from "lucide-react";
@@ -21,52 +22,89 @@ import {
   RegionId,
 } from "@/content/catalogue";
 
-function ProductsMindMapContent() {
+function ProductsTrustShowcaseContent() {
   const searchParams = useSearchParams();
-  const { submitContactEnquiry } = usePlatform();
+  const { submitContactEnquiry, openCheckout } = usePlatform();
 
   const initialRegionParam = searchParams.get("region") as RegionId | null;
-  const validParamRegion =
+  const validParamRegion: RegionId =
     initialRegionParam &&
     ["UK", "INDIA", "USA", "GLOBAL"].includes(initialRegionParam)
       ? initialRegionParam
-      : null;
+      : "UK";
 
-  const [selectedRegion, setSelectedRegion] = useState<RegionId | null>(
-    validParamRegion
+  const [selectedRegion, setSelectedRegion] =
+    useState<RegionId>(validParamRegion);
+
+  const regionExams = useMemo(
+    () => GLOBAL_EXAM_CATALOGUE.filter((e) => e.region === selectedRegion),
+    [selectedRegion]
   );
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [selectedExamId, setSelectedExamId] = useState<string | null>(null);
 
-  const regionCategories = useMemo(() => {
-    if (!selectedRegion) return [];
-    const items = GLOBAL_EXAM_CATALOGUE.filter(
-      (e) => e.region === selectedRegion
-    );
-    return Array.from(new Set(items.map((e) => e.category)));
-  }, [selectedRegion]);
+  const [selectedExamId, setSelectedExamId] = useState<string>(
+    regionExams[0]?.id || "uk-gcse-maths-foundation"
+  );
 
-  const categoryExams = useMemo(() => {
-    if (!selectedRegion || !selectedCategory) return [];
-    return GLOBAL_EXAM_CATALOGUE.filter(
-      (e) => e.region === selectedRegion && e.category === selectedCategory
-    );
-  }, [selectedRegion, selectedCategory]);
-
-  const activeExam = useMemo(() => {
-    if (!selectedExamId) return null;
-    return categoryExams.find((e) => e.id === selectedExamId) || null;
-  }, [categoryExams, selectedExamId]);
+  const activeExam =
+    regionExams.find((e) => e.id === selectedExamId) ||
+    regionExams[0] ||
+    GLOBAL_EXAM_CATALOGUE[0];
 
   const handleSelectRegion = (reg: RegionId) => {
     setSelectedRegion(reg);
-    setSelectedCategory(null);
-    setSelectedExamId(null);
+    const firstInRegion = GLOBAL_EXAM_CATALOGUE.find((e) => e.region === reg);
+    if (firstInRegion) {
+      setSelectedExamId(firstInRegion.id);
+    }
   };
 
-  const handleSelectCategory = (cat: string) => {
-    setSelectedCategory(cat);
-    setSelectedExamId(null);
+  // Interactive M1 + A1 Method Grading Mini-Demo State
+  const [demoWorking, setDemoWorking] = useState("");
+  const [demoFinal, setDemoFinal] = useState("");
+  const [demoResult, setDemoResult] = useState<{
+    marks: number;
+    code: string;
+    feedback: string;
+  } | null>(null);
+
+  const evaluateDemoQuestion = (workingVal: string, finalVal: string) => {
+    const cleanFinal = finalVal.replace(/[£\s]/g, "").trim();
+    const cleanWork = workingVal.replace(/[£\s]/g, "").trim();
+    const hasMethod =
+      cleanWork === "20" ||
+      cleanWork.includes("180/9") ||
+      cleanWork.includes("180÷9") ||
+      cleanWork.includes("=20");
+
+    if (cleanFinal === "100") {
+      setDemoResult({
+        marks: 2,
+        code: "M1 A1 (2/2)",
+        feedback:
+          "Full marks! Correct 1-part method (M1) and accurate larger share £100 (A1).",
+      });
+    } else if (hasMethod && cleanFinal === "80") {
+      setDemoResult({
+        marks: 1,
+        code: "M1 A0 (1/2)",
+        feedback:
+          "1 Method Mark awarded (M1): You correctly found 1 part = £20, then calculated the smaller share (£80) instead of the larger share (5 × £20 = £100).",
+      });
+    } else if (hasMethod) {
+      setDemoResult({
+        marks: 1,
+        code: "M1 A0 (1/2)",
+        feedback:
+          "1 Method Mark awarded (M1) for finding 1 part = £20. Multiply 5 × £20 for the final A1 accuracy mark.",
+      });
+    } else {
+      setDemoResult({
+        marks: 0,
+        code: "M0 A0 (0/2)",
+        feedback:
+          "Hint: Total parts = 4 + 5 = 9. Divide £180 by 9 to earn your M1 method mark.",
+      });
+    }
   };
 
   // Waitlist modal state for upcoming products
@@ -100,12 +138,9 @@ function ProductsMindMapContent() {
     }
   };
 
-  const liveProducts = GLOBAL_EXAM_CATALOGUE.filter((e) => e.isAvailable);
-  const upcomingProducts = GLOBAL_EXAM_CATALOGUE.filter((e) => !e.isAvailable);
-
   return (
     <div className="bg-[#FAF9F5] text-[#141413]">
-      {/* Section 1: Easy Steps to Value */}
+      {/* Section 1: Three Simple Steps */}
       <section className="mx-auto max-w-6xl px-6 pt-14 pb-16 sm:pt-20 sm:pb-20 space-y-12">
         <div className="max-w-3xl space-y-4">
           <div className="inline-flex items-center gap-2.5 rounded-full border border-[#E8E4DB] bg-white px-4 py-1.5 text-xs font-medium text-[#3D3B37] shadow-sm">
@@ -113,38 +148,32 @@ function ProductsMindMapContent() {
             <span>Products & Global Curriculum Architecture</span>
           </div>
           <h1 className="font-serif text-4xl sm:text-5xl font-medium tracking-tight text-[#141413] leading-[1.12]">
-            Four simple steps from{" "}
+            Three simple steps from{" "}
             <span className="italic font-normal text-[#0F4C3A]">
               first diagnostic to exam confidence.
             </span>
           </h1>
           <p className="text-base sm:text-lg text-[#57554F] leading-relaxed">
-            Whether you are preparing for UK GCSEs, Indian competitive exams, or
-            US graduate admissions, every Examora product follows the same
-            friction-free path to measurable results.
+            Every Examora preparation system follows the same disciplined,
+            friction-free pathway to measurable exam-day readiness.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
             {
               step: "01",
-              title: "Take Free Diagnostic",
+              title: "Take free diagnostic.",
               body: "Complete a short baseline assessment in the Exam Room to pinpoint exact topic strengths and mark gaps.",
             },
             {
               step: "02",
-              title: "Subscribe to exam preparation",
-              body: "Unlock your full preparation pack with concise study guides, step-marked drills, and full mock papers.",
-            },
-            {
-              step: "03",
-              title: "Practice in exam setup",
+              title: "Practice in exam setup.",
               body: "Solve realistic non-calculator and calculator papers under timed conditions with M1 + A1 method credit.",
             },
             {
-              step: "04",
-              title: "Track live progress",
+              step: "03",
+              title: "Track live progress.",
               body: "Monitor readiness scores, clear your Mistake Journal, and share live progress via your Parent Link Code.",
             },
           ].map((item) => (
@@ -166,309 +195,381 @@ function ProductsMindMapContent() {
         </div>
       </section>
 
-      {/* Section 2: Progressive Interactive Product Catalog */}
-      <section className="border-y border-[#E8E4DB] bg-white py-20 sm:py-24">
+      {/* Section 2: Product catalog — Trust-Led Showcase */}
+      <section className="border-t border-[#E8E4DB] bg-white py-20 sm:py-24">
         <div className="mx-auto max-w-6xl px-6 space-y-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="max-w-2xl space-y-2">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="max-w-2xl space-y-2.5">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#E8E4DB] bg-[#FAF9F5] px-4 py-1.5 text-xs font-medium text-[#3D3B37]">
-                <GitBranch className="h-3.5 w-3.5 text-[#0F4C3A]" />
+                <Globe2 className="h-3.5 w-3.5 text-[#0F4C3A]" />
                 <span>Product catalog</span>
               </div>
               <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#141413]">
-                Find the right preparation system.
+                Built to earn trust before you subscribe.
               </h2>
               <p className="text-sm sm:text-base text-[#57554F]">
-                Start by choosing a country below—each subsequent layer opens
-                step-by-step as you narrow down your exam.
+                Select a region and examination below to inspect specification
+                calibration, try our step-by-step marking engine, or enrol.
               </p>
+            </div>
+
+            {/* Region Selector Pills */}
+            <div className="flex flex-wrap gap-2">
+              {REGION_METADATA.map((reg) => {
+                const active = selectedRegion === reg.id;
+                return (
+                  <button
+                    key={reg.id}
+                    type="button"
+                    onClick={() => handleSelectRegion(reg.id)}
+                    className={`rounded-full px-4 py-2 text-xs font-semibold transition-all ${
+                      active
+                        ? "bg-[#0F4C3A] text-white shadow-sm"
+                        : "border border-[#E8E4DB] bg-[#FAF9F5] text-[#3D3B37] hover:border-[#0F4C3A]"
+                    }`}
+                  >
+                    {reg.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* Progressive Guided Layers */}
-          <div className="rounded-[2rem] border border-[#E8E4DB] bg-[#FAF9F5] p-6 sm:p-8 shadow-sm space-y-8">
-            {/* Layer 1: Country / Region (Always Visible, No Live Badges) */}
-            <div className="space-y-3">
-              <div className="text-[11px] font-semibold uppercase tracking-widest text-[#6E6B64]">
-                1. Choose Country / Region
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {REGION_METADATA.map((reg) => {
-                  const active = selectedRegion === reg.id;
-                  return (
-                    <button
-                      key={reg.id}
-                      type="button"
-                      onClick={() => handleSelectRegion(reg.id)}
-                      className={`flex items-center gap-2.5 rounded-2xl border px-4 py-3.5 text-left text-xs font-semibold transition-all ${
-                        active
-                          ? "border-[#0F4C3A] bg-[#0F4C3A] text-white shadow-sm"
-                          : "border-[#E8E4DB] bg-white text-[#141413] hover:border-[#0F4C3A]"
-                      }`}
-                    >
-                      <Globe2 className="h-4 w-4 shrink-0 opacity-80" />
-                      <span>{reg.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Layer 2: Exam Category (Appears ONLY after Country is selected) */}
-            {selectedRegion && (
-              <div className="border-t border-[#E8E4DB] pt-6 space-y-3">
-                <div className="text-[11px] font-semibold uppercase tracking-widest text-[#6E6B64]">
-                  2. Choose Exam Category
-                </div>
-                <div className="flex flex-wrap gap-2.5">
-                  {regionCategories.map((cat) => {
-                    const active = selectedCategory === cat;
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => handleSelectCategory(cat)}
-                        className={`rounded-full border px-5 py-2.5 text-xs font-semibold transition-all ${
-                          active
-                            ? "border-[#141413] bg-[#141413] text-white shadow-sm"
-                            : "border-[#E8E4DB] bg-white text-[#3D3B37] hover:border-[#141413]"
-                        }`}
-                      >
-                        {cat}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Layer 3: Subject & Level (Appears ONLY after Category is selected, No Live Badges) */}
-            {selectedRegion && selectedCategory && (
-              <div className="border-t border-[#E8E4DB] pt-6 space-y-3">
-                <div className="text-[11px] font-semibold uppercase tracking-widest text-[#6E6B64]">
-                  3. Choose Subject & Level
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {categoryExams.map((exam) => {
-                    const active = selectedExamId === exam.id;
-                    return (
-                      <button
-                        key={exam.id}
-                        type="button"
-                        onClick={() => setSelectedExamId(exam.id)}
-                        className={`rounded-2xl border p-4 text-left transition-all ${
-                          active
-                            ? "border-[#0F4C3A] bg-[#E6F0EC] ring-1 ring-[#0F4C3A]"
-                            : "border-[#E8E4DB] bg-white hover:border-[#0F4C3A]"
-                        }`}
-                      >
-                        <div className="text-sm font-serif font-medium text-[#141413]">
-                          {exam.examName}
-                        </div>
-                        <div className="text-xs text-[#57554F] mt-1">
-                          {exam.subject} · {exam.level}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Layer 4: Product Card (Appears ONLY after Subject & Level is selected — Live Status shown here only) */}
-            {activeExam && (
-              <div className="border-t border-[#E8E4DB] pt-6 space-y-3">
-                <div className="text-[11px] font-semibold uppercase tracking-widest text-[#6E6B64]">
-                  4. Selected Product
-                </div>
-                <div
-                  className={`rounded-3xl border p-7 sm:p-8 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6 ${
-                    activeExam.isAvailable
-                      ? "border-2 border-[#0F4C3A] bg-white"
-                      : "border-[#E8E4DB] bg-white"
+          {/* Exam Selector Bar within Selected Region */}
+          <div className="flex flex-wrap gap-2.5 border-b border-[#E8E4DB] pb-6">
+            {regionExams.map((exam) => {
+              const active = activeExam.id === exam.id;
+              return (
+                <button
+                  key={exam.id}
+                  type="button"
+                  onClick={() => setSelectedExamId(exam.id)}
+                  className={`rounded-full px-4 py-2 text-xs font-semibold transition-all ${
+                    active
+                      ? "bg-[#141413] text-white shadow-sm"
+                      : "border border-[#E8E4DB] bg-[#FAF9F5] text-[#57554F] hover:border-[#141413] hover:text-[#141413]"
                   }`}
                 >
-                  <div className="space-y-3 max-w-2xl">
+                  {exam.examName} ({exam.level.split("·")[0].trim()})
+                </button>
+              );
+            })}
+          </div>
+
+          {/* LIVE FLAGSHIP TRUST SHOWCASE */}
+          {activeExam.isAvailable ? (
+            <div className="space-y-8">
+              {/* Top Flagship Value + Commercial Anchor Card */}
+              <div className="rounded-[2.25rem] border-2 border-[#0F4C3A] bg-[#FAF9F5] p-8 sm:p-10 shadow-sm">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                  <div className="lg:col-span-7 space-y-4">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider ${
-                          activeExam.isAvailable
-                            ? "bg-[#0F4C3A] text-white"
-                            : "bg-[#FAF9F5] border border-[#E8E4DB] text-[#57554F]"
-                        }`}
-                      >
-                        {activeExam.availabilityStatus}
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F4C3A] px-3.5 py-1 text-xs font-semibold text-white">
+                        <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                        <span>Available Now</span>
                       </span>
-                      <span className="text-xs font-medium text-[#0F4C3A]">
-                        {activeExam.countryLabel} · {activeExam.category} ·{" "}
-                        {activeExam.level}
+                      <span className="rounded-full border border-[#E8E4DB] bg-white px-3 py-1 text-xs font-medium text-[#3D3B37]">
+                        £39.99 one-time · Less than 1 hour of private tutoring
                       </span>
                     </div>
 
-                    <h3 className="font-serif text-2xl sm:text-3xl font-medium text-[#141413]">
-                      {activeExam.examName} — {activeExam.subject}
+                    <h3 className="font-serif text-3xl sm:text-4xl font-medium text-[#141413]">
+                      {activeExam.examName} — Foundation Tier
                     </h3>
+
+                    <p className="text-base font-medium text-[#0F4C3A]">
+                      {activeExam.valueOutcome}
+                    </p>
 
                     <p className="text-sm text-[#57554F] leading-relaxed">
                       {activeExam.description}
                     </p>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
-                    {activeExam.isAvailable ? (
-                      <>
-                        <Link
-                          href={activeExam.productHref || "/gcse-maths"}
-                          className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0F4C3A] px-6 py-3.5 text-xs font-semibold text-white hover:bg-[#0B382B] transition-colors"
-                        >
-                          <span>Open Product Page</span>
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </Link>
-                        <Link
-                          href={
-                            activeExam.diagnosticHref ||
-                            "/exam/diag-edexcel-foundation"
-                          }
-                          className="inline-flex items-center justify-center rounded-full border border-[#141413] px-6 py-3 text-xs font-semibold text-[#141413] hover:bg-[#141413] hover:text-white transition-colors"
-                        >
-                          Start Free Diagnostic
-                        </Link>
-                      </>
-                    ) : waitlistConfirmedIds.includes(activeExam.id) ? (
-                      <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F4C3A]">
-                        <CheckCircle2 className="h-4 w-4" />
-                        <span>Early Access Requested</span>
-                      </div>
-                    ) : (
+                  <div className="lg:col-span-5 flex flex-col gap-3">
+                    <Link
+                      href="/exam/diag-edexcel-foundation"
+                      className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[#0F4C3A] px-6 py-4 text-sm font-semibold text-white shadow-sm hover:bg-[#0B382B] transition-all"
+                    >
+                      <span>Start Free 12-Question Diagnostic</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <Link
+                        href="/gcse-maths"
+                        className="inline-flex items-center justify-center rounded-full border border-[#141413] bg-white px-4 py-3 text-xs font-semibold text-[#141413] hover:bg-[#141413] hover:text-white transition-all"
+                      >
+                        Full Syllabus & FAQ
+                      </Link>
                       <button
                         type="button"
-                        onClick={() => setWaitlistExam(activeExam)}
-                        className="inline-flex items-center justify-center gap-2 rounded-full border border-[#D5CFC2] bg-[#FAF9F5] px-6 py-3 text-xs font-semibold text-[#141413] hover:border-[#0F4C3A] hover:text-[#0F4C3A] transition-colors"
+                        onClick={() =>
+                          openCheckout("prod-gcse-maths-grade4-pack")
+                        }
+                        className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#0F4C3A] bg-[#E6F0EC] px-4 py-3 text-xs font-semibold text-[#0F4C3A] hover:bg-[#0F4C3A] hover:text-white transition-all"
                       >
-                        <Bell className="h-3.5 w-3.5" />
-                        <span>Notify Me at Launch</span>
+                        <Sparkles className="h-3.5 w-3.5" />
+                        <span>Enrol · £39.99</span>
                       </button>
-                    )}
+                    </div>
                   </div>
                 </div>
               </div>
-            )}
-          </div>
-        </div>
-      </section>
 
-      {/* Section 3: Clear Distinction — Available Now vs Coming Soon */}
-      <section className="mx-auto max-w-6xl px-6 py-20 sm:py-24 space-y-16">
-        {/* Available Now */}
-        <div className="space-y-6">
-          <div className="flex items-center gap-3">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#0F4C3A]" />
-            <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#141413]">
-              Available Now — Ready for Immediate Enrolment
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6">
-            {liveProducts.map((item) => (
-              <div
-                key={item.id}
-                className="rounded-[2rem] border-2 border-[#0F4C3A] bg-white p-8 sm:p-10 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-8"
-              >
-                <div className="space-y-3 max-w-2xl">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-[#0F4C3A] px-3 py-1 text-xs font-semibold text-white">
-                      Available Now
+              {/* Middle Grid: Board Calibration + Live M1/A1 Grading Preview */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                {/* Left 5 cols: Official Exam Board Calibration */}
+                <div className="lg:col-span-5 rounded-3xl border border-[#E8E4DB] bg-[#FAF9F5] p-7 space-y-5">
+                  <div>
+                    <span className="text-[11px] font-semibold uppercase tracking-widest text-[#0F4C3A]">
+                      Exam Board Calibration
                     </span>
-                    <span className="text-xs font-medium text-[#57554F]">
-                      {item.countryLabel} · {item.category} · {item.level}
-                    </span>
+                    <h4 className="font-serif text-xl font-medium text-[#141413] mt-1">
+                      Tuned to real Grade 4 pass boundaries.
+                    </h4>
                   </div>
-                  <h3 className="font-serif text-2xl sm:text-3xl font-medium text-[#141413]">
-                    {item.examName} — {item.level}
-                  </h3>
-                  <p className="text-sm sm:text-base text-[#57554F]">
-                    {item.valueOutcome}
-                  </p>
-                </div>
 
-                <div className="flex flex-wrap items-center gap-3 shrink-0">
-                  <Link
-                    href={item.productHref || "/gcse-maths"}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#0F4C3A] px-6 py-3.5 text-sm font-semibold text-white hover:bg-[#0B382B] transition-colors"
-                  >
-                    <span>Explore Product</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <Link
-                    href={item.diagnosticHref || "/exam"}
-                    className="inline-flex items-center gap-2 rounded-full border border-[#141413] px-6 py-3.5 text-sm font-semibold text-[#141413] hover:bg-[#141413] hover:text-white transition-colors"
-                  >
-                    <span>Free Diagnostic</span>
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Coming Soon */}
-        <div className="space-y-6">
-          <div className="flex items-center gap-3">
-            <Lock className="h-4 w-4 text-[#6E6B64]" />
-            <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#141413]">
-              Upcoming Roadmap — In Curation & Planned Releases
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {upcomingProducts.map((item) => {
-              const isWaitlisted = waitlistConfirmedIds.includes(item.id);
-              return (
-                <div
-                  key={item.id}
-                  className="rounded-3xl border border-[#E8E4DB] bg-white/80 p-7 flex flex-col justify-between space-y-5"
-                >
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-[#0F4C3A]">
-                        {item.countryLabel} · {item.category}
-                      </span>
-                      <span className="rounded-full bg-[#FAF9F5] border border-[#E8E4DB] px-2.5 py-0.5 text-[10px] font-medium text-[#57554F]">
-                        {item.availabilityStatus}
-                      </span>
-                    </div>
-                    <h3 className="font-serif text-xl font-medium text-[#141413]">
-                      {item.examName}
-                    </h3>
-                    <div className="text-xs font-medium text-[#6E6B64]">
-                      {item.subject} · {item.level}
-                    </div>
-                    <p className="text-xs text-[#57554F] leading-relaxed">
-                      {item.valueOutcome}
-                    </p>
-                  </div>
-
-                  <div className="pt-4 border-t border-[#E8E4DB]">
-                    {isWaitlisted ? (
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F4C3A]">
-                        <CheckCircle2 className="h-4 w-4" />
-                        <span>Early Access Requested</span>
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setWaitlistExam(item)}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#141413] hover:text-[#0F4C3A] transition-colors"
+                    {[
+                      {
+                        board: "Pearson Edexcel",
+                        code: "1MA1",
+                        benchmark: "62%",
+                        papers: "Paper 1F (Non-Calc) + 2F & 3F (Calc)",
+                      },
+                      {
+                        board: "AQA",
+                        code: "8300",
+                        benchmark: "60%",
+                        papers: "Paper 1F (Non-Calc) + 2F & 3F (Calc)",
+                      },
+                      {
+                        board: "OCR",
+                        code: "J560",
+                        benchmark: "58%",
+                        papers: "Paper 1 (Calc) + Paper 2 (Non-Calc) + Paper 3",
+                      },
+                    ].map((spec) => (
+                      <div
+                        key={spec.code}
+                        className="rounded-2xl border border-[#E8E4DB] bg-white p-4 flex items-center justify-between gap-4"
                       >
-                        <Bell className="h-3.5 w-3.5" />
-                        <span>Notify Me at Launch →</span>
-                      </button>
-                    )}
+                        <div>
+                          <div className="text-sm font-semibold text-[#141413]">
+                            {spec.board}{" "}
+                            <span className="font-mono text-xs text-[#0F4C3A]">
+                              ({spec.code})
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-[#6E6B64] mt-0.5">
+                            {spec.papers}
+                          </div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <div className="font-serif text-lg font-semibold text-[#0F4C3A]">
+                            {spec.benchmark}
+                          </div>
+                          <div className="text-[10px] text-[#6E6B64]">
+                            Grade 4 target
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              );
-            })}
-          </div>
+
+                {/* Right 7 cols: Live Interactive M1 + A1 Grading Preview */}
+                <div className="lg:col-span-7 rounded-3xl border border-[#E8E4DB] bg-white p-7 sm:p-8 shadow-sm space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E8E4DB] pb-4">
+                    <div>
+                      <span className="text-[11px] font-semibold uppercase tracking-widest text-[#0F4C3A]">
+                        Interactive Proof · Step-Marked Grading
+                      </span>
+                      <h4 className="font-serif text-xl font-medium text-[#141413] mt-0.5">
+                        Try how Examora awards partial M1 method marks.
+                      </h4>
+                    </div>
+                    <span className="rounded-full bg-[#FAF9F5] border border-[#E8E4DB] px-3 py-1 text-xs font-mono font-semibold text-[#3D3B37]">
+                      2 Marks (M1 + A1)
+                    </span>
+                  </div>
+
+                  <div className="rounded-2xl bg-[#FAF9F5] border border-[#E8E4DB] p-4 text-sm font-medium text-[#141413]">
+                    Question: Two friends share <strong>£180</strong> in the
+                    ratio <strong>4 : 5</strong>. Work out the{" "}
+                    <strong>larger share</strong>.
+                  </div>
+
+                  {/* Quick Test Presets */}
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="text-[#6E6B64]">Quick try:</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDemoWorking("180 / 9 = 20");
+                        setDemoFinal("100");
+                        evaluateDemoQuestion("180 / 9 = 20", "100");
+                      }}
+                      className="rounded-full border border-[#E8E4DB] bg-[#FAF9F5] px-3 py-1 font-medium text-[#141413] hover:border-[#0F4C3A]"
+                    >
+                      Correct (£100)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDemoWorking("180 / 9 = 20");
+                        setDemoFinal("80");
+                        evaluateDemoQuestion("180 / 9 = 20", "80");
+                      }}
+                      className="rounded-full border border-[#E8E4DB] bg-[#FAF9F5] px-3 py-1 font-medium text-[#141413] hover:border-[#0F4C3A]"
+                    >
+                      Simulate Slip (£80 with M1 Method)
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                    <div className="sm:col-span-5">
+                      <label className="block text-xs font-semibold text-[#3D3B37] mb-1">
+                        Working Step (M1)
+                      </label>
+                      <input
+                        type="text"
+                        value={demoWorking}
+                        onChange={(e) => setDemoWorking(e.target.value)}
+                        placeholder="e.g. 180 / 9 = 20"
+                        className="w-full rounded-xl border border-[#D5CFC2] bg-[#FAF9F5] px-3.5 py-2.5 text-sm font-mono text-[#141413] focus:border-[#0F4C3A] focus:bg-white focus:outline-none"
+                      />
+                    </div>
+                    <div className="sm:col-span-4">
+                      <label className="block text-xs font-semibold text-[#3D3B37] mb-1">
+                        Final Answer (£)
+                      </label>
+                      <input
+                        type="text"
+                        value={demoFinal}
+                        onChange={(e) => setDemoFinal(e.target.value)}
+                        placeholder="e.g. 100"
+                        className="w-full rounded-xl border border-[#D5CFC2] bg-[#FAF9F5] px-3.5 py-2.5 text-sm font-mono text-[#141413] focus:border-[#0F4C3A] focus:bg-white focus:outline-none"
+                      />
+                    </div>
+                    <div className="sm:col-span-3">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          evaluateDemoQuestion(demoWorking, demoFinal)
+                        }
+                        className="w-full rounded-full bg-[#141413] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0F4C3A] transition-colors"
+                      >
+                        Check Marks
+                      </button>
+                    </div>
+                  </div>
+
+                  {demoResult && (
+                    <div
+                      className={`rounded-2xl border p-4 text-xs space-y-1 ${
+                        demoResult.marks === 2
+                          ? "border-[#0F4C3A]/30 bg-[#E6F0EC]/70 text-[#141413]"
+                          : "border-amber-300 bg-amber-50/70 text-[#141413]"
+                      }`}
+                    >
+                      <div className="font-semibold text-[#0F4C3A]">
+                        Awarded: {demoResult.code}
+                      </div>
+                      <p className="text-[#3D3B37]">{demoResult.feedback}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Bottom Trust & Safeguards Strip */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {[
+                  {
+                    icon: FileCheck2,
+                    title: "Deterministic Symbolic Checking",
+                    body: "Every answer and algebraic step is verified mathematically—never guessed by an unverified chatbot.",
+                  },
+                  {
+                    icon: ShieldCheck,
+                    title: "14-Day Peace-of-Mind Guarantee",
+                    body: "Try the £39.99 pack with zero risk. Full 100% refund within 14 days if it is not right for your child.",
+                  },
+                  {
+                    icon: Lock,
+                    title: "UK GDPR & Children's Code",
+                    body: "Minimal personal data, zero ads, and parent-linked readiness tracking authorised by your student code.",
+                  },
+                ].map((trust) => {
+                  const Icon = trust.icon;
+                  return (
+                    <div
+                      key={trust.title}
+                      className="rounded-3xl border border-[#E8E4DB] bg-[#FAF9F5] p-6 flex items-start gap-4"
+                    >
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white border border-[#E8E4DB] text-[#0F4C3A]">
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <div className="space-y-1">
+                        <h5 className="text-sm font-semibold text-[#141413]">
+                          {trust.title}
+                        </h5>
+                        <p className="text-xs text-[#57554F] leading-relaxed">
+                          {trust.body}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            /* UPCOMING EXAM PREVIEW CARD */
+            <div className="rounded-[2.25rem] border border-[#E8E4DB] bg-[#FAF9F5] p-8 sm:p-12 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+              <div className="max-w-2xl space-y-4">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="rounded-full border border-[#E8E4DB] bg-white px-3.5 py-1 text-xs font-semibold text-[#57554F]">
+                    {activeExam.availabilityStatus}
+                  </span>
+                  <span className="text-xs font-semibold text-[#0F4C3A]">
+                    {activeExam.countryLabel} · {activeExam.category} ·{" "}
+                    {activeExam.level}
+                  </span>
+                </div>
+
+                <h3 className="font-serif text-3xl sm:text-4xl font-medium text-[#141413]">
+                  {activeExam.examName} — {activeExam.subject}
+                </h3>
+
+                <p className="text-base font-medium text-[#0F4C3A]">
+                  {activeExam.valueOutcome}
+                </p>
+
+                <p className="text-sm text-[#57554F] leading-relaxed">
+                  {activeExam.description}
+                </p>
+              </div>
+
+              <div className="shrink-0">
+                {waitlistConfirmedIds.includes(activeExam.id) ? (
+                  <div className="inline-flex items-center gap-2 rounded-full bg-[#E6F0EC] px-6 py-3.5 text-xs font-semibold text-[#0F4C3A]">
+                    <CheckCircle2 className="h-4 w-4" />
+                    <span>Early Access Requested</span>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setWaitlistExam(activeExam)}
+                    className="inline-flex items-center gap-2 rounded-full bg-[#141413] px-7 py-4 text-xs font-semibold text-white hover:bg-[#0F4C3A] transition-colors"
+                  >
+                    <Bell className="h-4 w-4" />
+                    <span>Notify Me at Launch</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -562,11 +663,11 @@ export default function ProductsPage() {
     <Suspense
       fallback={
         <div className="mx-auto max-w-6xl px-6 py-20 text-sm text-[#6E6B64]">
-          Loading Examora Product Catalogue...
+          Loading Examora Product Catalog...
         </div>
       }
     >
-      <ProductsMindMapContent />
+      <ProductsTrustShowcaseContent />
     </Suspense>
   );
 }
