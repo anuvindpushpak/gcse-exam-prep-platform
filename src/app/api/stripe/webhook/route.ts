@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { recordProductPurchase } from "@/lib/db/store";
+import {
+  cancelWeeklyMembership,
+  recordProductPurchase,
+  renewWeeklyMembership,
+} from "@/lib/db/store";
 import { sendPurchaseReceiptEmail } from "@/lib/integrations/email";
 import { verifyStripeWebhookSignature } from "@/lib/integrations/stripe";
 
@@ -34,6 +38,11 @@ export async function POST(req: NextRequest) {
             beneficiaryStudentId?: string;
             couponCode?: string;
           };
+          subscription_details?: {
+            metadata?: {
+              beneficiaryStudentId?: string;
+            };
+          };
         };
       };
     };
@@ -55,6 +64,22 @@ export async function POST(req: NextRequest) {
           productName: purchase.productName,
           amountFormatted: `£${(purchase.amountPence / 100).toFixed(2)}`,
         });
+      }
+    } else if (event.type === "invoice.paid") {
+      const studentId =
+        event.data?.object?.metadata?.beneficiaryStudentId ||
+        event.data?.object?.subscription_details?.metadata
+          ?.beneficiaryStudentId;
+      if (studentId) {
+        renewWeeklyMembership(studentId);
+      }
+    } else if (
+      event.type === "customer.subscription.deleted" ||
+      event.type === "invoice.payment_failed"
+    ) {
+      const studentId = event.data?.object?.metadata?.beneficiaryStudentId;
+      if (studentId) {
+        cancelWeeklyMembership(studentId);
       }
     }
 

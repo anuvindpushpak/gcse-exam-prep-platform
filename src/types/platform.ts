@@ -405,6 +405,9 @@ export interface PurchaseRecord {
   discountPercent?: number;
   status: "COMPLETED" | "CANCELLED";
   createdAt: string;
+  lastPaymentAt?: string;
+  currentPeriodEnd?: string;
+  cancelledAt?: string;
 }
 
 export interface ContactEnquiryRecord {
@@ -420,6 +423,8 @@ export interface StudentEntitlementState {
   hasFreeDiagnostic: boolean;
   hasFullPack: boolean;
   hasWeeklyMembership: boolean;
+  weeklySubscriptionStatus?: "ACTIVE" | "CANCELLED_IN_GRACE" | "EXPIRED" | "NONE";
+  weeklyPeriodEnd?: string;
   purchasedProducts: PurchaseRecord[];
 }
 

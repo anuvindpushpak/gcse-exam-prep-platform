@@ -192,10 +192,17 @@ export function resetDemoDatabase(): PlatformDatabaseState {
   return writeDb(fresh);
 }
 
+function addOneMonthIso(fromIso: string): string {
+  const d = new Date(fromIso);
+  d.setUTCMonth(d.getUTCMonth() + 1);
+  return d.toISOString();
+}
+
 export function getStudentEntitlements(
   state: PlatformDatabaseState,
   studentId: string
 ): StudentEntitlementState {
+  const now = new Date();
   const studentPurchases = state.purchases.filter(
     (p) => p.beneficiaryStudentId === studentId && p.status === "COMPLETED"
   );
@@ -203,14 +210,46 @@ export function getStudentEntitlements(
   const hasFullPack = studentPurchases.some(
     (p) => p.productId === "prod-gcse-maths-grade4-pack"
   );
-  const hasWeeklyMembership = studentPurchases.some(
-    (p) => p.productId === "prod-weekly-maths-membership"
-  );
+
+  const weeklyRecords = state.purchases
+    .filter(
+      (p) =>
+        p.beneficiaryStudentId === studentId &&
+        p.productId === "prod-weekly-maths-membership"
+    )
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  const latestWeekly = weeklyRecords[0];
+  let hasWeeklyMembership = false;
+  let weeklySubscriptionStatus: StudentEntitlementState["weeklySubscriptionStatus"] =
+    "NONE";
+  let weeklyPeriodEnd: string | undefined;
+
+  if (latestWeekly) {
+    const periodEndIso =
+      latestWeekly.currentPeriodEnd || addOneMonthIso(latestWeekly.createdAt);
+    weeklyPeriodEnd = periodEndIso;
+    const withinPaidMonth = now <= new Date(periodEndIso);
+
+    if (latestWeekly.status === "COMPLETED") {
+      hasWeeklyMembership = true;
+      weeklySubscriptionStatus = "ACTIVE";
+    } else if (latestWeekly.status === "CANCELLED" && withinPaidMonth) {
+      // Cancelled, but user keeps access until the end of the month of last payment
+      hasWeeklyMembership = true;
+      weeklySubscriptionStatus = "CANCELLED_IN_GRACE";
+    } else {
+      hasWeeklyMembership = false;
+      weeklySubscriptionStatus = "EXPIRED";
+    }
+  }
 
   return {
     hasFreeDiagnostic: true,
     hasFullPack,
     hasWeeklyMembership,
+    weeklySubscriptionStatus,
+    weeklyPeriodEnd,
     purchasedProducts: studentPurchases,
   };
 }
@@ -434,7 +473,19 @@ export function recordProductPurchase(params: {
       p.productId === params.productId &&
       p.status === "COMPLETED"
   );
-  if (existing) return existing;
+  if (existing) {
+    if (params.productId === "prod-weekly-maths-membership") {
+      const nowIso = new Date().toISOString();
+      existing.lastPaymentAt = nowIso;
+      existing.currentPeriodEnd = addOneMonthIso(nowIso);
+      existing.cancelledAt = undefined;
+      writeDb(db);
+    }
+    return existing;
+  }
+
+  const nowIso = new Date().toISOString();
+  const isWeekly = params.productId === "prod-weekly-maths-membership";
 
   const coupon = validateCouponCode(params.couponCode);
   const discountPercent = coupon ? coupon.discountPercent : 0;
@@ -459,12 +510,68 @@ export function recordProductPurchase(params: {
     couponCode: coupon?.code,
     discountPercent: discountPercent > 0 ? discountPercent : undefined,
     status: "COMPLETED",
-    createdAt: new Date().toISOString(),
+    createdAt: nowIso,
+    lastPaymentAt: isWeekly ? nowIso : undefined,
+    currentPeriodEnd: isWeekly ? addOneMonthIso(nowIso) : undefined,
   };
 
   db.purchases.push(purchase);
   writeDb(db);
   return purchase;
+}
+
+/**
+ * Cancels the £7.99/mo Weekly Membership. Access and already-paid sprints remain
+ * available until the end of the month of the last payment (`currentPeriodEnd`).
+ */
+export function cancelWeeklyMembership(
+  studentId: string
+): PurchaseRecord | undefined {
+  const db = readDb();
+  const sub = db.purchases
+    .filter(
+      (p) =>
+        p.beneficiaryStudentId === studentId &&
+        p.productId === "prod-weekly-maths-membership" &&
+        p.status === "COMPLETED"
+    )
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+
+  if (!sub) return undefined;
+
+  sub.status = "CANCELLED";
+  sub.cancelledAt = new Date().toISOString();
+  if (!sub.currentPeriodEnd) {
+    sub.currentPeriodEnd = addOneMonthIso(sub.lastPaymentAt || sub.createdAt);
+  }
+  writeDb(db);
+  return sub;
+}
+
+/**
+ * Extends an existing £7.99/mo Weekly Membership by 1 month on recurring payment.
+ */
+export function renewWeeklyMembership(
+  studentId: string
+): PurchaseRecord | undefined {
+  const db = readDb();
+  const sub = db.purchases
+    .filter(
+      (p) =>
+        p.beneficiaryStudentId === studentId &&
+        p.productId === "prod-weekly-maths-membership"
+    )
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+
+  if (!sub) return undefined;
+
+  const nowIso = new Date().toISOString();
+  sub.status = "COMPLETED";
+  sub.lastPaymentAt = nowIso;
+  sub.currentPeriodEnd = addOneMonthIso(nowIso);
+  sub.cancelledAt = undefined;
+  writeDb(db);
+  return sub;
 }
 
 /**
@@ -1176,20 +1283,35 @@ export function createWeeklySprintForDate(
  */
 export function ensureWeeklySprintsForStudent(studentId: string): void {
   const db = readDb();
-  const activeSubs = db.purchases.filter(
+  const entitlements = getStudentEntitlements(db, studentId);
+  if (!entitlements.hasWeeklyMembership) return;
+
+  const activeOrGraceSubs = db.purchases.filter(
     (p) =>
       p.beneficiaryStudentId === studentId &&
-      p.status === "COMPLETED" &&
-      p.productId === "prod-weekly-maths-membership"
+      p.productId === "prod-weekly-maths-membership" &&
+      (p.status === "COMPLETED" ||
+        (p.status === "CANCELLED" &&
+          new Date() <=
+            new Date(p.currentPeriodEnd || addOneMonthIso(p.createdAt))))
   );
-  if (activeSubs.length === 0) return;
+  if (activeOrGraceSubs.length === 0) return;
 
-  // Use the earliest qualifying subscription/enrolment date
-  const earliest = [...activeSubs].sort((a, b) =>
+  // Use the earliest qualifying subscription/enrolment date, capped at periodEnd if cancelled
+  const earliest = [...activeOrGraceSubs].sort((a, b) =>
     a.createdAt.localeCompare(b.createdAt)
   )[0];
+  const latest = [...activeOrGraceSubs].sort((a, b) =>
+    b.createdAt.localeCompare(a.createdAt)
+  )[0];
 
-  const dueDates = getDueSprintDatesSince(earliest.createdAt, new Date());
+  const now = new Date();
+  const cutoffDate =
+    latest.status === "CANCELLED" && latest.currentPeriodEnd
+      ? new Date(Math.min(now.getTime(), new Date(latest.currentPeriodEnd).getTime()))
+      : now;
+
+  const dueDates = getDueSprintDatesSince(earliest.createdAt, cutoffDate);
   dueDates.forEach((isoDate, index) => {
     const currentDb = readDb();
     const expectedId = `weekly-auto-${studentId}-${isoDate}`;

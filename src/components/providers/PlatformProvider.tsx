@@ -88,6 +88,7 @@ export interface PlatformContextValue {
   switchUser: (userId: string, selectedBoard?: ExamBoardCode) => Promise<void>;
   simulateDiagnostic: () => Promise<AssessmentAttempt | undefined>;
   simulateNextMondaySprint: () => Promise<AssessmentTemplate | undefined>;
+  cancelWeeklySubscription: () => Promise<void>;
   submitAssessment: (params: {
     templateId: string;
     timeSpentSeconds: number;
@@ -331,6 +332,10 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     return json.latestGeneratedSprint as AssessmentTemplate | undefined;
   };
 
+  const cancelWeeklySubscription = async () => {
+    await postAction({ action: "CANCEL_WEEKLY_SUBSCRIPTION" });
+  };
+
   const submitAssessment = async (params: {
     templateId: string;
     timeSpentSeconds: number;
@@ -422,6 +427,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
         switchUser,
         simulateDiagnostic,
         simulateNextMondaySprint,
+        cancelWeeklySubscription,
         submitAssessment,
         purchaseProduct,
         generateAiDraft,

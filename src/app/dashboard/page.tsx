@@ -30,10 +30,12 @@ export default function StudentDashboardPage() {
     openAuth,
     simulateDiagnostic,
     simulateNextMondaySprint,
+    cancelWeeklySubscription,
   } = usePlatform();
 
   const [simulating, setSimulating] = useState(false);
   const [simulatingMonday, setSimulatingMonday] = useState(false);
+  const [cancellingWeekly, setCancellingWeekly] = useState(false);
   const [activeSection, setActiveSection] = useState<
     "PATHWAY" | "MASTERY" | "EXAMS" | "MISTAKES"
   >("PATHWAY");
@@ -590,45 +592,97 @@ export default function StudentDashboardPage() {
 
             {/* Weekly Sprints */}
             <div className="lg:col-span-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <h2 className="font-serif text-2xl font-medium text-[#141413]">
                     Weekly Practice Sprints
                   </h2>
-                  {nextMondayDropDate && (
+                  {entitlements.weeklySubscriptionStatus === "ACTIVE" &&
+                  entitlements.weeklyPeriodEnd ? (
                     <p className="text-[11px] text-[#6E6B64] mt-0.5">
-                      New exam auto-generated every Monday · Next drop:{" "}
+                      Active Membership · New sprint every Monday · Next
+                      billing:{" "}
                       <strong className="text-[#0F4C3A]">
-                        {new Date(`${nextMondayDropDate}T09:00:00Z`).toLocaleDateString("en-GB", {
+                        {new Date(
+                          entitlements.weeklyPeriodEnd
+                        ).toLocaleDateString("en-GB", {
                           day: "numeric",
                           month: "short",
                           year: "numeric",
                         })}
                       </strong>
                     </p>
-                  )}
+                  ) : entitlements.weeklySubscriptionStatus ===
+                      "CANCELLED_IN_GRACE" && entitlements.weeklyPeriodEnd ? (
+                    <p className="text-[11px] text-amber-800 mt-0.5 font-medium">
+                      Membership Cancelled · Access remains open until end of
+                      paid month:{" "}
+                      <strong>
+                        {new Date(
+                          entitlements.weeklyPeriodEnd
+                        ).toLocaleDateString("en-GB", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </strong>
+                    </p>
+                  ) : nextMondayDropDate ? (
+                    <p className="text-[11px] text-[#6E6B64] mt-0.5">
+                      New exam auto-generated every Monday · Next drop:{" "}
+                      <strong className="text-[#0F4C3A]">
+                        {new Date(
+                          `${nextMondayDropDate}T09:00:00Z`
+                        ).toLocaleDateString("en-GB", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </strong>
+                    </p>
+                  ) : null}
                 </div>
-                {(activeUser?.id === "user-student-leo" ||
-                  activeUser?.role === "ADMIN") &&
-                  entitlements.hasWeeklyMembership && (
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {entitlements.weeklySubscriptionStatus === "ACTIVE" && (
                     <button
                       type="button"
-                      disabled={simulatingMonday}
+                      disabled={cancellingWeekly}
                       onClick={async () => {
-                        setSimulatingMonday(true);
+                        setCancellingWeekly(true);
                         try {
-                          await simulateNextMondaySprint();
+                          await cancelWeeklySubscription();
                         } finally {
-                          setSimulatingMonday(false);
+                          setCancellingWeekly(false);
                         }
                       }}
-                      className="rounded-full border border-[#D5CFC2] bg-[#FAF9F5] px-3 py-1.5 text-[11px] font-semibold text-[#3D3B37] hover:border-[#0F4C3A]"
+                      className="rounded-full border border-[#E8E4DB] bg-white px-3 py-1.5 text-[11px] font-medium text-[#6E6B64] hover:border-amber-400 hover:text-amber-900 transition-colors"
                     >
-                      {simulatingMonday
-                        ? "Generating..."
-                        : "+ Simulate Monday Drop"}
+                      {cancellingWeekly ? "Cancelling..." : "Cancel Membership"}
                     </button>
                   )}
+                  {(activeUser?.id === "user-student-leo" ||
+                    activeUser?.role === "ADMIN") &&
+                    entitlements.weeklySubscriptionStatus === "ACTIVE" && (
+                      <button
+                        type="button"
+                        disabled={simulatingMonday}
+                        onClick={async () => {
+                          setSimulatingMonday(true);
+                          try {
+                            await simulateNextMondaySprint();
+                          } finally {
+                            setSimulatingMonday(false);
+                          }
+                        }}
+                        className="rounded-full border border-[#D5CFC2] bg-[#FAF9F5] px-3 py-1.5 text-[11px] font-semibold text-[#3D3B37] hover:border-[#0F4C3A]"
+                      >
+                        {simulatingMonday
+                          ? "Generating..."
+                          : "+ Simulate Monday Drop"}
+                      </button>
+                    )}
+                </div>
               </div>
               <div className="space-y-4">
                 {weeklyChallenges.map((wc) => {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  cancelWeeklyMembership,
   createOrUpdateCoupon,
   ensureWeeklySprintsForStudent,
   generateValidatedAiQuestionDraft,
@@ -484,6 +485,26 @@ export async function POST(req: NextRequest) {
           body.questionId,
           body.status as ContentLifecycleStatus
         );
+        return NextResponse.json(buildFullPayload(currentSessionUserId));
+      }
+
+      case "CANCEL_WEEKLY_SUBSCRIPTION": {
+        const db = readDb();
+        const activeUser = currentSessionUserId
+          ? db.users.find((u) => u.id === currentSessionUserId)
+          : undefined;
+        const targetId =
+          body.studentId ||
+          (activeUser?.role === "STUDENT"
+            ? activeUser.id
+            : activeUser?.linkedStudentIds?.[0] || "");
+        if (!targetId) {
+          return NextResponse.json(
+            { error: "Please sign in first." },
+            { status: 400 }
+          );
+        }
+        cancelWeeklyMembership(targetId);
         return NextResponse.json(buildFullPayload(currentSessionUserId));
       }
 
