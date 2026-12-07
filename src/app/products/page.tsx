@@ -198,62 +198,87 @@ function ProductsTrustShowcaseContent() {
       {/* Section 2: Product catalog — Trust-Led Showcase */}
       <section className="border-t border-[#E8E4DB] bg-white py-20 sm:py-24">
         <div className="mx-auto max-w-6xl px-6 space-y-10">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="max-w-2xl space-y-2.5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#E8E4DB] bg-[#FAF9F5] px-4 py-1.5 text-xs font-medium text-[#3D3B37]">
-                <Globe2 className="h-3.5 w-3.5 text-[#0F4C3A]" />
-                <span>Product catalog</span>
-              </div>
-              <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#141413]">
-                Built to earn trust before you subscribe.
-              </h2>
-              <p className="text-sm sm:text-base text-[#57554F]">
-                Select a region and examination below to inspect specification
-                calibration, try our step-by-step marking engine, or enrol.
-              </p>
+          {/* Clean Standalone Section Header */}
+          <div className="max-w-2xl space-y-3">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#E8E4DB] bg-[#FAF9F5] px-4 py-1.5 text-xs font-medium text-[#3D3B37]">
+              <Globe2 className="h-3.5 w-3.5 text-[#0F4C3A]" />
+              <span>Product catalog</span>
             </div>
-
-            {/* Region Selector Pills */}
-            <div className="flex flex-wrap gap-2">
-              {REGION_METADATA.map((reg) => {
-                const active = selectedRegion === reg.id;
-                return (
-                  <button
-                    key={reg.id}
-                    type="button"
-                    onClick={() => handleSelectRegion(reg.id)}
-                    className={`rounded-full px-4 py-2 text-xs font-semibold transition-all ${
-                      active
-                        ? "bg-[#0F4C3A] text-white shadow-sm"
-                        : "border border-[#E8E4DB] bg-[#FAF9F5] text-[#3D3B37] hover:border-[#0F4C3A]"
-                    }`}
-                  >
-                    {reg.label}
-                  </button>
-                );
-              })}
-            </div>
+            <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#141413]">
+              Built to earn trust before you subscribe.
+            </h2>
+            <p className="text-sm sm:text-base text-[#57554F]">
+              Choose your region, select a course below, and inspect our
+              specification calibration and live step-marked grading before you
+              enrol.
+            </p>
           </div>
 
-          {/* Exam Selector Bar within Selected Region */}
-          <div className="flex flex-wrap gap-2.5 border-b border-[#E8E4DB] pb-6">
-            {regionExams.map((exam) => {
-              const active = activeExam.id === exam.id;
-              return (
-                <button
-                  key={exam.id}
-                  type="button"
-                  onClick={() => setSelectedExamId(exam.id)}
-                  className={`rounded-full px-4 py-2 text-xs font-semibold transition-all ${
-                    active
-                      ? "bg-[#141413] text-white shadow-sm"
-                      : "border border-[#E8E4DB] bg-[#FAF9F5] text-[#57554F] hover:border-[#141413] hover:text-[#141413]"
-                  }`}
-                >
-                  {exam.examName} ({exam.level.split("·")[0].trim()})
-                </button>
-              );
-            })}
+          {/* Clean Stacked Selector: Regions -> Hairline Divider -> Courses */}
+          <div className="rounded-3xl border border-[#E8E4DB] bg-[#FAF9F5] p-6 sm:p-7 space-y-5">
+            {/* Row 1: Regions */}
+            <div className="space-y-2.5">
+              <div className="text-[11px] font-semibold uppercase tracking-widest text-[#6E6B64]">
+                1. Region
+              </div>
+              <div className="flex flex-wrap gap-2.5">
+                {REGION_METADATA.map((reg) => {
+                  const active = selectedRegion === reg.id;
+                  return (
+                    <button
+                      key={reg.id}
+                      type="button"
+                      onClick={() => handleSelectRegion(reg.id)}
+                      className={`rounded-full px-5 py-2.5 text-xs font-semibold transition-all ${
+                        active
+                          ? "bg-[#0F4C3A] text-white shadow-sm"
+                          : "border border-[#E8E4DB] bg-white text-[#3D3B37] hover:border-[#0F4C3A]"
+                      }`}
+                    >
+                      {reg.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Hairline Divider */}
+            <div className="border-t border-[#E8E4DB]" />
+
+            {/* Row 2: Courses in Selected Region */}
+            <div className="space-y-2.5">
+              <div className="text-[11px] font-semibold uppercase tracking-widest text-[#6E6B64]">
+                2. Course / Examination
+              </div>
+              <div className="flex flex-wrap gap-2.5">
+                {regionExams.map((exam) => {
+                  const active = activeExam.id === exam.id;
+                  return (
+                    <button
+                      key={exam.id}
+                      type="button"
+                      onClick={() => setSelectedExamId(exam.id)}
+                      className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-all ${
+                        active
+                          ? "bg-[#141413] text-white shadow-sm"
+                          : "border border-[#E8E4DB] bg-white text-[#57554F] hover:border-[#141413] hover:text-[#141413]"
+                      }`}
+                    >
+                      {exam.isAvailable && (
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            active ? "bg-emerald-400" : "bg-[#0F4C3A]"
+                          }`}
+                        />
+                      )}
+                      <span>
+                        {exam.examName} ({exam.level.split("·")[0].trim()})
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
           {/* LIVE FLAGSHIP TRUST SHOWCASE */}
