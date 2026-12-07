@@ -1,339 +1,879 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  CheckCircle2,
+  ChevronDown,
   Compass,
-  Globe2,
+  GitBranch,
   Layers,
   ShieldCheck,
+  Sparkles,
+  Target,
 } from "lucide-react";
 import {
   GLOBAL_EXAM_CATALOGUE,
   REGION_METADATA,
+  RegionId,
 } from "@/content/catalogue";
 
+const COUNTRY_Y_POSITIONS: Record<RegionId, number> = {
+  UK: 14,
+  INDIA: 33,
+  USA: 52,
+  GLOBAL: 71,
+};
+const HORIZON_Y = 89;
+
+const FUTURE_HORIZONS = [
+  {
+    id: "horizon-med-law",
+    title: "Medical & Law Admissions",
+    subtitle: "UCAT · LNAT · MCAT",
+  },
+  {
+    id: "horizon-prof",
+    title: "Finance & Professional",
+    subtitle: "CFA · ACCA · Actuarial",
+  },
+  {
+    id: "horizon-ai-essay",
+    title: "Adaptive Essay & Oral Engine",
+    subtitle: "Next-Gen Rubric Intelligence",
+  },
+];
+
+function distributeY(count: number, min = 22, max = 78): number[] {
+  if (count <= 1) return [50];
+  if (count === 2) return [34, 66];
+  const step = (max - min) / (count - 1);
+  return Array.from({ length: count }, (_, i) => Math.round(min + i * step));
+}
+
+function bezierPath(x1: number, y1: number, x2: number, y2: number): string {
+  const mx = (x1 + x2) / 2;
+  return `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+}
+
 export default function HomePage() {
-  // Smooth scroll-driven motion for the Hero Image card
-  const [scrollOffset, setScrollOffset] = useState(0);
+  const heroContainerRef = useRef<HTMLDivElement | null>(null);
+  const featuredSectionRef = useRef<HTMLElement | null>(null);
+  const [progress, setProgress] = useState(0);
+  const [featuredVisible, setFeaturedVisible] = useState(false);
+  const [activeFlagshipTab, setActiveFlagshipTab] = useState<
+    "DIAGNOSE" | "PRACTISE" | "MOCKS"
+  >("DIAGNOSE");
+
+  // Interactive Mind Map State (either a RegionId or "HORIZON" for future evolution)
+  const [selectedRegion, setSelectedRegion] = useState<RegionId>("UK");
+  const [horizonSelected, setHorizonSelected] = useState(false);
+
+  const regionCategories = useMemo(() => {
+    const items = GLOBAL_EXAM_CATALOGUE.filter(
+      (e) => e.region === selectedRegion
+    );
+    return Array.from(new Set(items.map((e) => e.category)));
+  }, [selectedRegion]);
+
+  const [selectedCategory, setSelectedCategory] = useState<string>(
+    regionCategories[0] || "GCSE"
+  );
+
+  useEffect(() => {
+    if (!regionCategories.includes(selectedCategory)) {
+      setSelectedCategory(regionCategories[0] || "");
+    }
+  }, [regionCategories, selectedCategory]);
+
+  const categoryExams = useMemo(() => {
+    return GLOBAL_EXAM_CATALOGUE.filter(
+      (e) => e.region === selectedRegion && e.category === selectedCategory
+    );
+  }, [selectedRegion, selectedCategory]);
 
   useEffect(() => {
     let rafId = 0;
-    const handleScroll = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        const clamped = Math.min(window.scrollY, 500);
-        setScrollOffset(clamped);
-      });
+
+    const updateProgress = () => {
+      const el = heroContainerRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const scrollableDistance = Math.max(
+        el.offsetHeight - window.innerHeight,
+        1
+      );
+      const scrolled = Math.min(Math.max(-rect.top, 0), scrollableDistance);
+      setProgress(scrolled / scrollableDistance);
     };
-    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    const onScroll = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(updateProgress);
+    };
+
+    updateProgress();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
   }, []);
 
-  const imageTranslateY = scrollOffset * 0.06;
-  const imageScale = 1 + scrollOffset * 0.00018;
-  const cardLiftY = -scrollOffset * 0.03;
+  // Scroll-reveal observer for Section 3 (Featured Products)
+  useEffect(() => {
+    const el = featuredSectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setFeaturedVisible(true);
+        }
+      },
+      { threshold: 0.16 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
-  const availableFeatured = GLOBAL_EXAM_CATALOGUE.find((e) => e.isAvailable)!;
-  const upcomingFeatured = [
-    GLOBAL_EXAM_CATALOGUE.find((e) => e.id === "uk-gcse-english-lang")!,
-    GLOBAL_EXAM_CATALOGUE.find((e) => e.id === "in-upsc-cse")!,
-    GLOBAL_EXAM_CATALOGUE.find((e) => e.id === "us-gmat-focus")!,
-  ].filter(Boolean);
+  // Scroll-driven cinematic motion for the full-width hero image & text overlay
+  const imageScale = 1.0 + progress * 0.16;
+  const imageTranslateY = (0.5 - progress) * 32;
+  const contentTranslateY = -progress * 18;
+  const scrollHintOpacity = Math.max(0, 1 - progress * 3.5);
+
+  // Mind Map Coordinates (in SVG 0..1000 x 0..500 space, matching % CSS positions)
+  const rootPos = { x: 10, y: 50 };
+  const countryX = 34;
+  const categoryX = 61;
+  const examX = 86;
+
+  const categoryYList = distributeY(regionCategories.length, 20, 72);
+  const activeCountryY = horizonSelected
+    ? HORIZON_Y
+    : COUNTRY_Y_POSITIONS[selectedRegion];
+  const activeCatIndex = Math.max(0, regionCategories.indexOf(selectedCategory));
+  const activeCatY = categoryYList[activeCatIndex] ?? 50;
+  const examYList = distributeY(categoryExams.length, 18, 76);
+  const horizonYList = distributeY(FUTURE_HORIZONS.length, 30, 82);
 
   return (
     <div className="bg-[#FAF9F5] text-[#141413]">
-      {/* Section 1: Hero Section with Scroll-Driven Image Animation */}
-      <section className="mx-auto max-w-6xl px-6 pt-12 pb-20 sm:pt-20 sm:pb-28">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          <div className="lg:col-span-7 space-y-8">
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-[#E8E4DB] bg-white px-4 py-1.5 text-xs font-medium text-[#3D3B37] shadow-sm">
-              <span className="h-2 w-2 rounded-full bg-[#0F4C3A]" />
-              <span>Examora · Examination Excellence</span>
+      {/* Section 1: Full-Width Scroll-Animated Hero with Text Overlay */}
+      <section ref={heroContainerRef} className="relative min-h-[155vh] w-full">
+        <div className="sticky top-[72px] h-[calc(100vh-72px)] min-h-[600px] w-full overflow-hidden">
+          <img
+            src="/images/hero-geometry.jpg"
+            alt="Architectural mathematical instruments on warm travertine stone"
+            className="absolute inset-0 h-full w-full object-cover will-change-transform"
+            style={{
+              transform: `translate3d(0, ${imageTranslateY}px, 0) scale(${imageScale})`,
+              transition: "transform 80ms cubic-bezier(0.22, 1, 0.36, 1)",
+            }}
+          />
+
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(95deg, rgba(250,249,245,0.95) 0%, rgba(250,249,245,0.86) 46%, rgba(250,249,245,0.32) 100%)",
+            }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(250,249,245,0.22) 0%, rgba(250,249,245,0.05) 60%, rgba(250,249,245,0.65) 100%)",
+            }}
+          />
+
+          <div className="relative z-10 mx-auto flex h-full max-w-6xl flex-col justify-between px-6 py-10 sm:py-14">
+            <div
+              className="my-auto max-w-2xl space-y-7 will-change-transform"
+              style={{
+                transform: `translate3d(0, ${contentTranslateY}px, 0)`,
+                transition: "transform 80ms cubic-bezier(0.22, 1, 0.36, 1)",
+              }}
+            >
+              <div className="inline-flex items-center gap-2.5 rounded-full border border-[#E8E4DB] bg-white/90 backdrop-blur-sm px-4 py-1.5 text-xs font-medium text-[#3D3B37] shadow-sm">
+                <span className="h-2 w-2 rounded-full bg-[#0F4C3A]" />
+                <span>Examora · Examination Excellence</span>
+              </div>
+
+              <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.75rem] font-medium tracking-tight text-[#141413] leading-[1.06]">
+                Structured preparation for{" "}
+                <span className="italic font-normal text-[#0F4C3A]">
+                  confident examination grades.
+                </span>
+              </h1>
+
+              <p className="text-base sm:text-lg text-[#3D3B37] leading-relaxed max-w-xl">
+                Examora replaces unstructured revision with a calm, measurable
+                academic system trusted by parents, educators, and ambitious
+                students. Pinpoint exact syllabus gaps, earn method credit on
+                every step, and walk into the exam hall knowing your target
+                grade is secure.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-4 pt-1">
+                <Link
+                  href="/products"
+                  className="inline-flex items-center justify-center gap-3 rounded-full bg-[#0F4C3A] px-7 py-4 text-sm font-semibold text-white shadow-sm hover:bg-[#0B382B] transition-all"
+                >
+                  <span>Explore Preparation Catalogue</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+
+                <Link
+                  href="/exam"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#141413]/25 bg-white/90 backdrop-blur-sm px-6 py-4 text-sm font-semibold text-[#141413] hover:border-[#141413] hover:bg-white transition-all"
+                >
+                  <span>Take Free Diagnostic</span>
+                </Link>
+              </div>
             </div>
 
-            <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.5rem] font-medium tracking-tight text-[#141413] leading-[1.1]">
-              Structured preparation for{" "}
-              <span className="italic font-normal text-[#0F4C3A]">
-                confident examination grades.
-              </span>
-            </h1>
-
-            <p className="text-base sm:text-lg text-[#57554F] leading-relaxed max-w-2xl">
-              Examora turns revision from unstructured guesswork into a
-              measurable academic system trusted by parents, teachers, and
-              students. Diagnose exact syllabus gaps, earn method credit on
-              every step, and walk into the exam hall knowing your target grade
-              is secure.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <Link
-                href="/products"
-                className="inline-flex items-center justify-center gap-3 rounded-full bg-[#0F4C3A] px-7 py-4 text-sm font-semibold text-white shadow-sm hover:bg-[#0B382B] transition-all"
-              >
-                <span>Explore Product Catalogue</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-
-              <Link
-                href="/exam"
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-[#D5CFC2] bg-white px-6 py-4 text-sm font-medium text-[#3D3B37] hover:border-[#141413] hover:text-[#141413] transition-all"
-              >
-                <span>Enter Exam Room</span>
-              </Link>
-            </div>
-
-            {/* Outcome Pillars — Single-Line Titles */}
-            <div className="grid grid-cols-3 gap-4 sm:gap-6 pt-6 border-t border-[#E8E4DB]">
-              <div>
-                <div className="font-serif text-lg sm:text-2xl font-medium text-[#141413] whitespace-nowrap">
-                  Pinpoint Gaps
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 rounded-2xl border border-white/70 bg-white/85 backdrop-blur-md px-6 py-4 shadow-sm">
+              <div className="grid grid-cols-3 gap-6 sm:gap-10">
+                <div>
+                  <div className="font-serif text-base sm:text-lg font-medium text-[#141413] whitespace-nowrap">
+                    Pinpoint Gaps
+                  </div>
+                  <div className="text-[11px] text-[#57554F]">
+                    Baseline diagnostic clarity
+                  </div>
                 </div>
-                <div className="text-xs text-[#6E6B64] mt-0.5">
-                  Baseline diagnostic clarity
+                <div>
+                  <div className="font-serif text-base sm:text-lg font-medium text-[#141413] whitespace-nowrap">
+                    Method Marks
+                  </div>
+                  <div className="text-[11px] text-[#57554F]">
+                    Step-by-step M1 + A1 grading
+                  </div>
+                </div>
+                <div>
+                  <div className="font-serif text-base sm:text-lg font-medium text-[#141413] whitespace-nowrap">
+                    Secure Grades
+                  </div>
+                  <div className="text-[11px] text-[#57554F]">
+                    Readiness before exam day
+                  </div>
                 </div>
               </div>
-              <div>
-                <div className="font-serif text-lg sm:text-2xl font-medium text-[#141413] whitespace-nowrap">
-                  Method Marks
+
+              <div className="flex items-center justify-between sm:justify-end gap-4 border-t sm:border-t-0 pt-3 sm:pt-0 border-[#E8E4DB]">
+                <div
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#57554F] transition-opacity duration-200"
+                  style={{ opacity: scrollHintOpacity }}
+                >
+                  <span>Scroll</span>
+                  <ChevronDown className="h-3.5 w-3.5 animate-bounce text-[#0F4C3A]" />
                 </div>
-                <div className="text-xs text-[#6E6B64] mt-0.5">
-                  Step-by-step M1 + A1 grading
-                </div>
-              </div>
-              <div>
-                <div className="font-serif text-lg sm:text-2xl font-medium text-[#141413] whitespace-nowrap">
-                  Secure Grades
-                </div>
-                <div className="text-xs text-[#6E6B64] mt-0.5">
-                  Readiness before exam day
-                </div>
+
+                <Link
+                  href="/gcse-maths"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#141413] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F4C3A] transition-colors"
+                >
+                  <span>Flagship · GCSE Maths</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* Right Editorial Photography with Smooth Scroll Parallax & Scale */}
-          <div className="lg:col-span-5">
+      {/* Section 2: Free-Flowing Interactive Curved Mind Map */}
+      <section className="border-t border-[#E8E4DB] bg-white py-20 sm:py-28">
+        <div className="mx-auto max-w-6xl px-6 space-y-12">
+          <div className="text-center max-w-2xl mx-auto space-y-4">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#E8E4DB] bg-[#FAF9F5] px-4 py-1.5 text-xs font-medium text-[#3D3B37] shadow-sm">
+              <GitBranch className="h-3.5 w-3.5 text-[#0F4C3A]" />
+              <span>Interactive Curriculum Mind Map</span>
+            </div>
+            <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#141413]">
+              Explore exams across the world.
+            </h2>
+            <p className="text-sm sm:text-base text-[#57554F] leading-relaxed">
+              Click any country or exam category to trace its preparation
+              pathways. Select any qualification to view full details on the
+              product page.
+            </p>
+          </div>
+
+          {/* Desktop Interactive Curved SVG Mind Map Canvas */}
+          <div className="hidden lg:block relative w-full h-[540px] rounded-[2.25rem] border border-[#E8E4DB] bg-[#FAF9F5] shadow-sm overflow-hidden">
+            {/* Subtle Architectural Dot Grid Background */}
             <div
-              className="overflow-hidden rounded-[2rem] border border-[#E8E4DB] bg-white p-3 shadow-sm transition-transform duration-150 ease-out will-change-transform"
-              style={{ transform: `translate3d(0, ${cardLiftY}px, 0)` }}
+              className="absolute inset-0 opacity-45"
+              style={{
+                backgroundImage:
+                  "radial-gradient(#D5CFC2 1px, transparent 1px)",
+                backgroundSize: "24px 24px",
+              }}
+            />
+
+            {/* Curved Bezier Connector Layer */}
+            <svg
+              viewBox="0 0 1000 500"
+              preserveAspectRatio="none"
+              className="absolute inset-0 h-full w-full pointer-events-none"
             >
-              <div className="overflow-hidden rounded-[1.5rem]">
-                <img
-                  src="/images/hero-geometry.jpg"
-                  alt="Architectural mathematical instruments on warm travertine stone"
-                  className="w-full h-[360px] sm:h-[400px] object-cover transition-transform duration-150 ease-out will-change-transform"
-                  style={{
-                    transform: `translate3d(0, ${imageTranslateY}px, 0) scale(${imageScale})`,
-                  }}
-                />
+              {/* Root -> All 4 Countries */}
+              {REGION_METADATA.map((reg) => {
+                const cy = COUNTRY_Y_POSITIONS[reg.id] * 5;
+                const isActive = !horizonSelected && selectedRegion === reg.id;
+                return (
+                  <path
+                    key={`curve-root-${reg.id}`}
+                    d={bezierPath(rootPos.x * 10, rootPos.y * 5, countryX * 10, cy)}
+                    fill="none"
+                    stroke={isActive ? "#0F4C3A" : "#DCD6C8"}
+                    strokeWidth={isActive ? 2.5 : 1.5}
+                    className="transition-all duration-500"
+                  />
+                );
+              })}
+
+              {/* Root -> Future Evolution Dotted Curve */}
+              <path
+                d={bezierPath(
+                  rootPos.x * 10,
+                  rootPos.y * 5,
+                  countryX * 10,
+                  HORIZON_Y * 5
+                )}
+                fill="none"
+                stroke={horizonSelected ? "#0F4C3A" : "#969289"}
+                strokeWidth={horizonSelected ? 2.5 : 1.8}
+                strokeDasharray="4 6"
+                className="transition-all duration-500"
+              />
+
+              {/* Active Country -> Its Categories OR Horizon -> Future Frontiers */}
+              {!horizonSelected ? (
+                <>
+                  {regionCategories.map((cat, idx) => {
+                    const catY = (categoryYList[idx] ?? 50) * 5;
+                    const isActive = selectedCategory === cat;
+                    return (
+                      <path
+                        key={`curve-cat-${cat}`}
+                        d={bezierPath(
+                          countryX * 10,
+                          activeCountryY * 5,
+                          categoryX * 10,
+                          catY
+                        )}
+                        fill="none"
+                        stroke={isActive ? "#0F4C3A" : "#D5CFC2"}
+                        strokeWidth={isActive ? 2.5 : 1.5}
+                        strokeDasharray={isActive ? "none" : "5 5"}
+                        className="transition-all duration-500"
+                      />
+                    );
+                  })}
+
+                  {/* Active Category -> Matching Exams */}
+                  {categoryExams.map((exam, idx) => {
+                    const exY = (examYList[idx] ?? 50) * 5;
+                    return (
+                      <path
+                        key={`curve-exam-${exam.id}`}
+                        d={bezierPath(
+                          categoryX * 10,
+                          activeCatY * 5,
+                          examX * 10,
+                          exY
+                        )}
+                        fill="none"
+                        stroke="#0F4C3A"
+                        strokeOpacity={0.55}
+                        strokeWidth={2}
+                        className="transition-all duration-500"
+                      />
+                    );
+                  })}
+                </>
+              ) : (
+                <>
+                  {FUTURE_HORIZONS.map((hz, idx) => {
+                    const hzY = (horizonYList[idx] ?? 50) * 5;
+                    return (
+                      <path
+                        key={`curve-hz-${hz.id}`}
+                        d={bezierPath(
+                          countryX * 10,
+                          HORIZON_Y * 5,
+                          categoryX * 10,
+                          hzY
+                        )}
+                        fill="none"
+                        stroke="#0F4C3A"
+                        strokeOpacity={0.65}
+                        strokeWidth={2}
+                        strokeDasharray="4 6"
+                        className="transition-all duration-500"
+                      />
+                    );
+                  })}
+                  <path
+                    d={bezierPath(
+                      categoryX * 10,
+                      (horizonYList[1] ?? 56) * 5,
+                      examX * 10,
+                      56 * 5
+                    )}
+                    fill="none"
+                    stroke="#0F4C3A"
+                    strokeOpacity={0.45}
+                    strokeWidth={1.8}
+                    strokeDasharray="4 6"
+                  />
+                </>
+              )}
+            </svg>
+
+            {/* Node 0: Root Pill */}
+            <div
+              className="absolute -translate-x-1/2 -translate-y-1/2 z-10"
+              style={{ left: `${rootPos.x}%`, top: `${rootPos.y}%` }}
+            >
+              <div className="inline-flex items-center gap-2 rounded-full border-2 border-[#0F4C3A] bg-white px-5 py-3 shadow-md">
+                <Sparkles className="h-4 w-4 text-[#0F4C3A]" />
+                <span className="font-serif text-base font-semibold text-[#141413]">
+                  Examora
+                </span>
               </div>
-              <div className="p-5 space-y-3.5">
-                <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-widest text-[#0F4C3A]">
-                    Disciplined Preparation
+            </div>
+
+            {/* Node Tier 1: Lean Country Pills */}
+            {REGION_METADATA.map((reg) => {
+              const isSelected = !horizonSelected && selectedRegion === reg.id;
+              const topPct = COUNTRY_Y_POSITIONS[reg.id];
+              return (
+                <button
+                  key={reg.id}
+                  type="button"
+                  onClick={() => {
+                    setHorizonSelected(false);
+                    setSelectedRegion(reg.id);
+                  }}
+                  style={{ left: `${countryX}%`, top: `${topPct}%` }}
+                  className={`absolute -translate-x-1/2 -translate-y-1/2 z-10 rounded-full px-5 py-2.5 text-sm font-medium whitespace-nowrap transition-all duration-300 ${
+                    isSelected
+                      ? "bg-[#0F4C3A] text-white shadow-md scale-105"
+                      : "border border-[#E8E4DB] bg-white text-[#3D3B37] hover:border-[#0F4C3A] hover:text-[#0F4C3A] shadow-sm"
+                  }`}
+                >
+                  {reg.label}
+                </button>
+              );
+            })}
+
+            {/* Node Tier 1b: Dotted Future Evolution Pill */}
+            <button
+              type="button"
+              onClick={() => setHorizonSelected(true)}
+              style={{ left: `${countryX}%`, top: `${HORIZON_Y}%` }}
+              className={`absolute -translate-x-1/2 -translate-y-1/2 z-10 inline-flex items-center gap-2 rounded-full border border-dashed px-5 py-2.5 text-xs font-semibold whitespace-nowrap transition-all duration-300 ${
+                horizonSelected
+                  ? "border-[#0F4C3A] bg-[#0F4C3A] text-white shadow-md scale-105"
+                  : "border-[#969289] bg-white/80 text-[#57554F] hover:border-[#0F4C3A] hover:text-[#0F4C3A]"
+              }`}
+            >
+              <span className="h-2 w-2 rounded-full bg-current animate-pulse" />
+              <span>Future Horizons</span>
+            </button>
+
+            {/* Tier 2 & 3 Nodes (Country Categories -> Exams OR Future Evolution Frontiers) */}
+            {!horizonSelected ? (
+              <>
+                {regionCategories.map((cat, idx) => {
+                  const isSelected = selectedCategory === cat;
+                  const topPct = categoryYList[idx] ?? 50;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setSelectedCategory(cat)}
+                      style={{ left: `${categoryX}%`, top: `${topPct}%` }}
+                      className={`absolute -translate-x-1/2 -translate-y-1/2 z-10 rounded-full px-5 py-2.5 text-xs font-semibold whitespace-nowrap transition-all duration-300 ${
+                        isSelected
+                          ? "bg-[#141413] text-white shadow-md scale-105"
+                          : "border border-[#E8E4DB] bg-white text-[#57554F] hover:border-[#141413] hover:text-[#141413] shadow-sm"
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  );
+                })}
+
+                {categoryExams.map((exam, idx) => {
+                  const topPct = examYList[idx] ?? 50;
+                  return (
+                    <Link
+                      key={exam.id}
+                      href={exam.productHref || `/products?region=${exam.region}`}
+                      style={{ left: `${examX}%`, top: `${topPct}%` }}
+                      className="group absolute -translate-x-1/2 -translate-y-1/2 z-10 inline-flex items-center gap-2.5 rounded-2xl border border-[#E8E4DB] bg-white px-4 py-2.5 shadow-sm hover:border-[#0F4C3A] hover:shadow-md hover:scale-105 transition-all duration-300"
+                    >
+                      <div className="text-left">
+                        <div className="font-serif text-sm font-medium text-[#141413] group-hover:text-[#0F4C3A] whitespace-nowrap">
+                          {exam.examName}
+                        </div>
+                        <div className="text-[10px] text-[#6E6B64] whitespace-nowrap">
+                          {exam.level}
+                        </div>
+                      </div>
+                      <ArrowRight className="h-3.5 w-3.5 text-[#0F4C3A] opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
+                    </Link>
+                  );
+                })}
+              </>
+            ) : (
+              <>
+                {FUTURE_HORIZONS.map((hz, idx) => {
+                  const topPct = horizonYList[idx] ?? 50;
+                  return (
+                    <div
+                      key={hz.id}
+                      style={{ left: `${categoryX}%`, top: `${topPct}%` }}
+                      className="absolute -translate-x-1/2 -translate-y-1/2 z-10 rounded-2xl border border-dashed border-[#0F4C3A]/50 bg-white/90 px-4 py-2.5 shadow-sm text-left"
+                    >
+                      <div className="font-serif text-sm font-medium text-[#141413] whitespace-nowrap">
+                        {hz.title}
+                      </div>
+                      <div className="text-[10px] text-[#0F4C3A] font-medium whitespace-nowrap">
+                        {hz.subtitle}
+                      </div>
+                    </div>
+                  );
+                })}
+
+                <Link
+                  href="/contact"
+                  style={{ left: `${examX}%`, top: "56%" }}
+                  className="group absolute -translate-x-1/2 -translate-y-1/2 z-10 inline-flex items-center gap-2 rounded-full border border-dashed border-[#0F4C3A] bg-[#E6F0EC] px-5 py-3 text-xs font-semibold text-[#0F4C3A] hover:bg-[#0F4C3A] hover:text-white transition-all shadow-sm whitespace-nowrap"
+                >
+                  <span>Suggest an Exam</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </>
+            )}
+          </div>
+
+          {/* Mobile / Tablet Clean Interactive Pill Flow */}
+          <div className="lg:hidden rounded-3xl border border-[#E8E4DB] bg-[#FAF9F5] p-6 space-y-6">
+            <div className="flex flex-wrap gap-2">
+              {REGION_METADATA.map((reg) => (
+                <button
+                  key={reg.id}
+                  type="button"
+                  onClick={() => setSelectedRegion(reg.id)}
+                  className={`rounded-full px-4 py-2 text-xs font-semibold transition-all ${
+                    selectedRegion === reg.id
+                      ? "bg-[#0F4C3A] text-white"
+                      : "border border-[#E8E4DB] bg-white text-[#3D3B37]"
+                  }`}
+                >
+                  {reg.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap gap-2 border-t border-[#E8E4DB] pt-4">
+              {regionCategories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                    selectedCategory === cat
+                      ? "bg-[#141413] text-white"
+                      : "border border-[#E8E4DB] bg-white text-[#57554F]"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-2.5 border-t border-[#E8E4DB] pt-4">
+              {categoryExams.map((exam) => (
+                <Link
+                  key={exam.id}
+                  href={exam.productHref || `/products?region=${exam.region}`}
+                  className="flex items-center justify-between rounded-2xl border border-[#E8E4DB] bg-white px-4 py-3 text-xs hover:border-[#0F4C3A]"
+                >
+                  <div>
+                    <div className="font-serif text-sm font-medium text-[#141413]">
+                      {exam.examName}
+                    </div>
+                    <div className="text-[11px] text-[#6E6B64]">
+                      {exam.level}
+                    </div>
                   </div>
-                  <div className="font-serif text-lg sm:text-xl font-medium text-[#141413] mt-1 whitespace-nowrap">
-                    Diagnose → Practise → Succeed
+                  <ArrowRight className="h-3.5 w-3.5 text-[#0F4C3A]" />
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex justify-center">
+            <Link
+              href="/products"
+              className="inline-flex items-center gap-2.5 rounded-full border border-[#141413] bg-white px-7 py-3.5 text-xs font-semibold text-[#141413] hover:bg-[#141413] hover:text-white transition-all"
+            >
+              <span>Explore Full Product Details</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 3: Featured Products with Luxury Micro-Animations */}
+      <section
+        ref={featuredSectionRef}
+        className="border-t border-[#E8E4DB] bg-[#FAF9F5] py-20 sm:py-28 overflow-hidden"
+      >
+        <div className="mx-auto max-w-6xl px-6 space-y-12">
+          {/* Header Reveal */}
+          <div
+            className={`flex flex-col sm:flex-row sm:items-end justify-between gap-6 transition-all duration-700 ease-out ${
+              featuredVisible
+                ? "opacity-100 translate-y-0"
+                : "opacity-0 translate-y-6"
+            }`}
+          >
+            <div className="space-y-3 max-w-2xl">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#E8E4DB] bg-white px-4 py-1.5 text-xs font-medium text-[#3D3B37] shadow-sm">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#0F4C3A] opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#0F4C3A]" />
+                </span>
+                <span>Featured Products</span>
+              </div>
+              <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#141413]">
+                Crafted for measurable grade confidence.
+              </h2>
+            </div>
+
+            <Link
+              href="/products"
+              className="group inline-flex items-center gap-2 text-xs font-semibold text-[#0F4C3A] hover:underline"
+            >
+              <span>Browse complete catalogue</span>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
+          </div>
+
+          {/* Flagship Interactive Card */}
+          <div
+            className={`group relative rounded-[2.25rem] border border-[#0F4C3A]/30 bg-white p-8 sm:p-12 shadow-sm hover:shadow-[0_24px_60px_-20px_rgba(15,76,58,0.18)] hover:border-[#0F4C3A] hover:-translate-y-1 transition-all duration-500 ease-out ${
+              featuredVisible
+                ? "opacity-100 translate-y-0"
+                : "opacity-0 translate-y-8"
+            }`}
+          >
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              {/* Left Info */}
+              <div className="lg:col-span-7 space-y-5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-[#0F4C3A] px-3.5 py-1 text-xs font-semibold text-white">
+                    <Sparkles className="h-3 w-3" />
+                    <span>Flagship System</span>
+                  </span>
+                  <span className="rounded-full border border-[#E8E4DB] bg-[#FAF9F5] px-3 py-1 text-xs font-medium text-[#3D3B37]">
+                    United Kingdom · GCSE · Foundation Tier
+                  </span>
+                </div>
+
+                <h3 className="font-serif text-3xl sm:text-4xl font-medium text-[#141413]">
+                  GCSE Mathematics — Grade 4 Pack
+                </h3>
+
+                <p className="text-base text-[#0F4C3A] font-medium">
+                  Secure a confident Grade 4 pass across Pearson Edexcel, AQA &
+                  OCR.
+                </p>
+
+                {/* Interactive Micro-Tab Preview */}
+                <div className="space-y-3 pt-1">
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { id: "DIAGNOSE", label: "1. Diagnose", icon: Target },
+                      { id: "PRACTISE", label: "2. M1 + A1 Practice", icon: Layers },
+                      { id: "MOCKS", label: "3. Timed Mocks", icon: CheckCircle2 },
+                    ].map((tab) => {
+                      const Icon = tab.icon;
+                      const active = activeFlagshipTab === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onMouseEnter={() =>
+                            setActiveFlagshipTab(
+                              tab.id as "DIAGNOSE" | "PRACTISE" | "MOCKS"
+                            )
+                          }
+                          onClick={() =>
+                            setActiveFlagshipTab(
+                              tab.id as "DIAGNOSE" | "PRACTISE" | "MOCKS"
+                            )
+                          }
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-300 ${
+                            active
+                              ? "bg-[#141413] text-white scale-105 shadow-sm"
+                              : "bg-[#FAF9F5] border border-[#E8E4DB] text-[#57554F] hover:border-[#141413]"
+                          }`}
+                        >
+                          <Icon className="h-3.5 w-3.5" />
+                          <span>{tab.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="rounded-2xl border border-[#E8E4DB] bg-[#FAF9F5] p-4 transition-all duration-300">
+                    <p className="text-xs sm:text-sm text-[#3D3B37] leading-relaxed">
+                      {activeFlagshipTab === "DIAGNOSE" &&
+                        "12-question baseline diagnostic pinpoints weak syllabus domains and measures distance in marks to Grade 4."}
+                      {activeFlagshipTab === "PRACTISE" &&
+                        "6 structured syllabus modules with infinite fresh number variations and partial M1 method-mark credit."}
+                      {activeFlagshipTab === "MOCKS" &&
+                        "3 full timed mock papers (Paper 1F Non-Calculator, Paper 2F & 3F Calculator) with Mistake Journal retry."}
+                    </p>
                   </div>
                 </div>
-                <div>
+              </div>
+
+              {/* Right Interactive Readiness Card + CTAs */}
+              <div className="lg:col-span-5 rounded-3xl border border-[#E8E4DB] bg-[#FAF9F5] p-6 sm:p-7 space-y-6">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold uppercase tracking-wider text-[#0F4C3A]">
+                      Readiness Benchmark
+                    </span>
+                    <span className="font-mono font-semibold text-[#141413]">
+                      {activeFlagshipTab === "DIAGNOSE"
+                        ? "48% Baseline"
+                        : activeFlagshipTab === "PRACTISE"
+                        ? "59% Building"
+                        : "68% Grade 4 Secure"}
+                    </span>
+                  </div>
+                  <div className="h-2.5 w-full rounded-full bg-[#E8E4DB] overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#0F4C3A] transition-all duration-500 ease-out"
+                      style={{
+                        width:
+                          activeFlagshipTab === "DIAGNOSE"
+                            ? "48%"
+                            : activeFlagshipTab === "PRACTISE"
+                            ? "59%"
+                            : "68%",
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-3">
                   <Link
                     href="/gcse-maths"
-                    className="inline-flex items-center gap-2 rounded-full bg-[#F4F2EC] px-4 py-2 text-xs font-semibold text-[#141413] hover:bg-[#E8E4DB] transition-colors"
+                    className="group/btn w-full inline-flex items-center justify-center gap-2.5 rounded-full bg-[#0F4C3A] px-6 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-[#0B382B] transition-all"
                   >
-                    <span className="text-[#0F4C3A] uppercase tracking-wider text-[10px] font-bold">
-                      Flagship Product
-                    </span>
-                    <span>·</span>
-                    <span>GCSE Maths →</span>
+                    <span>Explore GCSE Maths</span>
+                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/btn:translate-x-1" />
+                  </Link>
+
+                  <Link
+                    href="/exam/diag-edexcel-foundation"
+                    className="w-full inline-flex items-center justify-center rounded-full border border-[#141413] bg-white px-6 py-3 text-xs font-semibold text-[#141413] hover:bg-[#141413] hover:text-white transition-all"
+                  >
+                    Start Free Diagnostic
                   </Link>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Section 2: Our Vision & High-Level Catalogue Coverage */}
-      <section className="border-t border-[#E8E4DB] bg-white py-20 sm:py-24">
-        <div className="mx-auto max-w-6xl px-6 space-y-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="max-w-2xl space-y-3">
-              <div className="inline-flex items-center gap-2.5 rounded-full border border-[#E8E4DB] bg-[#FAF9F5] px-4 py-1.5 text-xs font-medium text-[#3D3B37] shadow-sm">
-                <Globe2 className="h-3.5 w-3.5 text-[#0F4C3A]" />
-                <span>Our Vision & Global Coverage</span>
-              </div>
-              <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#141413]">
-                One rigorous preparation standard, built for major exams
-                worldwide.
-              </h2>
-              <p className="text-base text-[#57554F] leading-relaxed">
-                Every high-stakes examination rewards the same three habits:
-                accurate self-diagnosis, disciplined method execution, and timed
-                recall. Examora organises preparation by country, exam category,
-                subject, and tier so every learner finds the exact pathway they
-                need.
-              </p>
-            </div>
-
-            <Link
-              href="/products"
-              className="shrink-0 inline-flex items-center gap-2 rounded-full border border-[#141413] bg-white px-6 py-3 text-xs font-semibold text-[#141413] hover:bg-[#141413] hover:text-white transition-all"
-            >
-              <span>Open Interactive Product Map</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {REGION_METADATA.map((reg) => {
-              const liveCount = GLOBAL_EXAM_CATALOGUE.filter(
-                (e) => e.region === reg.id && e.isAvailable
-              ).length;
-              const totalCount = GLOBAL_EXAM_CATALOGUE.filter(
-                (e) => e.region === reg.id
-              ).length;
-
-              return (
-                <Link
-                  key={reg.id}
-                  href={`/products?region=${reg.id}`}
-                  className="group rounded-3xl border border-[#E8E4DB] bg-[#FAF9F5]/70 p-6 flex flex-col justify-between space-y-5 hover:border-[#0F4C3A] hover:bg-white hover:shadow-sm transition-all"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-mono font-semibold uppercase tracking-wider text-[#0F4C3A]">
-                        {reg.label}
-                      </span>
-                      <span className="rounded-full bg-white border border-[#E8E4DB] px-2.5 py-0.5 text-[10px] font-semibold text-[#57554F]">
-                        {liveCount > 0 ? `${liveCount} Live` : `${totalCount} Planned`}
-                      </span>
-                    </div>
-                    <p className="text-sm text-[#57554F] leading-relaxed">
-                      {reg.summary}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[#E8E4DB]">
-                    {reg.highlightCategories.map((cat) => (
-                      <span
-                        key={cat}
-                        className="rounded-full bg-white border border-[#E8E4DB] px-2.5 py-0.5 text-[10px] font-medium text-[#3D3B37]"
-                      >
-                        {cat}
-                      </span>
-                    ))}
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Section 3: Featured Products */}
-      <section className="border-y border-[#E8E4DB] bg-[#FAF9F5] py-20 sm:py-24">
-        <div className="mx-auto max-w-6xl px-6 space-y-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-2.5 rounded-full border border-[#E8E4DB] bg-white px-4 py-1.5 text-xs font-medium text-[#3D3B37] shadow-sm">
-                <span className="h-2 w-2 rounded-full bg-[#0F4C3A]" />
-                <span>Featured Products</span>
-              </div>
-              <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#141413]">
-                Start with our live flagship system.
-              </h2>
-            </div>
-
-            <Link
-              href="/products"
-              className="text-xs font-semibold text-[#0F4C3A] hover:underline inline-flex items-center gap-1"
-            >
-              <span>View all 14 global programmes</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          {/* Available Now Flagship Spotlight */}
-          <div className="rounded-[2rem] border-2 border-[#0F4C3A] bg-white p-8 sm:p-12 shadow-sm">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-              <div className="max-w-2xl space-y-4">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="inline-flex items-center gap-2 rounded-full bg-[#0F4C3A] px-3.5 py-1 text-xs font-semibold text-white">
-                    <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                    <span>Available Now</span>
-                  </span>
-                  <span className="rounded-full border border-[#E8E4DB] bg-[#FAF9F5] px-3 py-1 text-xs font-medium text-[#3D3B37]">
-                    {availableFeatured.countryLabel} ·{" "}
-                    {availableFeatured.category} · {availableFeatured.level}
-                  </span>
-                </div>
-
-                <h3 className="font-serif text-3xl sm:text-4xl font-medium text-[#141413]">
-                  GCSE Mathematics — Foundation Tier
-                </h3>
-
-                <p className="text-base sm:text-lg font-medium text-[#0F4C3A]">
-                  {availableFeatured.valueOutcome}
-                </p>
-
-                <p className="text-sm sm:text-base text-[#57554F] leading-relaxed">
-                  {availableFeatured.description}
-                </p>
-              </div>
-
-              <div className="flex flex-col sm:flex-row lg:flex-col gap-3.5 shrink-0">
-                <Link
-                  href="/gcse-maths"
-                  className="inline-flex items-center justify-center gap-3 rounded-full bg-[#0F4C3A] px-7 py-4 text-sm font-semibold text-white shadow-sm hover:bg-[#0B382B] transition-all"
-                >
-                  <span>Explore Product Page</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-
-                <Link
-                  href="/exam/diag-edexcel-foundation"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#141413] bg-white px-7 py-4 text-sm font-semibold text-[#141413] hover:bg-[#141413] hover:text-white transition-all"
-                >
-                  <span>Start Free Diagnostic</span>
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          {/* 3 Featured Upcoming Highlights */}
+          {/* 3 Staggered Featured Spotlight Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {upcomingFeatured.map((item) => (
+            {[
+              {
+                id: "uk-gcse-english-lang",
+                region: "UK",
+                tag: "United Kingdom · GCSE",
+                title: "GCSE English Language",
+                subtitle: "AO1–AO6 Reading & Writing",
+                summary:
+                  "Structured comprehension and transactional writing pathways calibrated to Grades 4–9.",
+                delay: "delay-100",
+              },
+              {
+                id: "in-upsc-cse",
+                region: "INDIA",
+                tag: "India · Civil Services",
+                title: "UPSC Civil Services (CSE)",
+                subtitle: "Prelims GS + CSAT",
+                summary:
+                  "Pinpoint syllabus gaps across Polity, Economy, History, Geography & CSAT aptitude.",
+                delay: "delay-200",
+              },
+              {
+                id: "us-gmat-focus",
+                region: "USA",
+                tag: "United States · Graduate",
+                title: "GMAT Focus Edition",
+                subtitle: "Quant, Verbal & Data Insights",
+                summary:
+                  "Targeted error-reduction analytics and timed adaptive blocks for top MBA programmes.",
+                delay: "delay-300",
+              },
+            ].map((card) => (
               <Link
-                key={item.id}
-                href={`/products?region=${item.region}`}
-                className="group rounded-3xl border border-[#E8E4DB] bg-white p-7 flex flex-col justify-between space-y-5 hover:border-[#0F4C3A] transition-all"
+                key={card.id}
+                href={`/products?region=${card.region}`}
+                className={`group rounded-3xl border border-[#E8E4DB] bg-white p-7 flex flex-col justify-between space-y-6 hover:border-[#0F4C3A] hover:-translate-y-1.5 hover:shadow-lg transition-all duration-500 ease-out ${
+                  card.delay
+                } ${
+                  featuredVisible
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 translate-y-8"
+                }`}
               >
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#0F4C3A]">
-                      {item.countryLabel} · {item.category}
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0F4C3A]">
+                      {card.tag}
                     </span>
-                    <span className="rounded-full bg-[#FAF9F5] border border-[#E8E4DB] px-2.5 py-0.5 text-[10px] font-medium text-[#57554F]">
-                      {item.availabilityStatus}
-                    </span>
+                    <span className="h-2 w-2 rounded-full bg-[#D5CFC2] group-hover:bg-[#0F4C3A] group-hover:scale-125 transition-all duration-300" />
                   </div>
-                  <h4 className="font-serif text-xl font-medium text-[#141413] group-hover:text-[#0F4C3A] transition-colors">
-                    {item.examName}
-                  </h4>
-                  <p className="text-xs text-[#57554F] leading-relaxed">
-                    {item.valueOutcome}
+
+                  <div>
+                    <h4 className="font-serif text-xl font-medium text-[#141413] group-hover:text-[#0F4C3A] transition-colors">
+                      {card.title}
+                    </h4>
+                    <div className="text-xs font-medium text-[#6E6B64] mt-0.5">
+                      {card.subtitle}
+                    </div>
+                  </div>
+
+                  <p className="text-xs sm:text-sm text-[#57554F] leading-relaxed">
+                    {card.summary}
                   </p>
                 </div>
-                <div className="pt-3 border-t border-[#E8E4DB] flex items-center justify-between text-xs font-semibold text-[#141413]">
-                  <span>{item.level}</span>
-                  <span className="text-[#0F4C3A]">Preview →</span>
+
+                <div className="pt-4 border-t border-[#E8E4DB] flex items-center justify-between text-xs font-semibold text-[#141413]">
+                  <span className="group-hover:text-[#0F4C3A] transition-colors">
+                    View Programme
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 text-[#0F4C3A] transition-transform duration-300 group-hover:translate-x-1.5" />
                 </div>
               </Link>
             ))}
@@ -342,64 +882,66 @@ export default function HomePage() {
       </section>
 
       {/* Section 4: One Platform · Three Interconnected Engines */}
-      <section className="mx-auto max-w-6xl px-6 py-20 sm:py-28">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-6">
-            <div className="overflow-hidden rounded-[2rem] border border-[#E8E4DB] bg-white p-3 shadow-sm">
-              <img
-                src="/images/calm-study.jpg"
-                alt="Minimalist oak and marble study desk with geometric notebook"
-                className="w-full h-[360px] sm:h-[400px] object-cover rounded-[1.5rem]"
-              />
+      <section className="border-t border-[#E8E4DB] bg-white py-20 sm:py-28">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-6">
+              <div className="overflow-hidden rounded-[2rem] border border-[#E8E4DB] bg-[#FAF9F5] p-3 shadow-sm">
+                <img
+                  src="/images/calm-study.jpg"
+                  alt="Minimalist oak and marble study desk with geometric notebook"
+                  className="w-full h-[360px] sm:h-[420px] object-cover rounded-[1.5rem] hover:scale-[1.02] transition-transform duration-500 ease-out"
+                />
+              </div>
             </div>
-          </div>
 
-          <div className="lg:col-span-6 space-y-6">
-            <span className="text-xs font-semibold uppercase tracking-widest text-[#0F4C3A]">
-              One Platform · Three Interconnected Engines
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#141413] leading-tight">
-              Built for students, transparent for parents, governed by
-              specialists.
-            </h2>
-            <p className="text-base text-[#57554F] leading-relaxed">
-              Every product across every country in our catalogue shares a
-              unified core architecture: decoupled curriculum specifications,
-              deterministic step-by-step grading, and live readiness analytics.
-            </p>
+            <div className="lg:col-span-6 space-y-6">
+              <span className="text-xs font-semibold uppercase tracking-widest text-[#0F4C3A]">
+                One Platform · Three Interconnected Engines
+              </span>
+              <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#141413] leading-tight">
+                Built for students, transparent for parents, governed by
+                specialists.
+              </h2>
+              <p className="text-base text-[#57554F] leading-relaxed">
+                Every product across every country in our catalogue shares a
+                unified core architecture: decoupled curriculum specifications,
+                deterministic step-by-step grading, and live readiness analytics.
+              </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-              <div className="rounded-2xl border border-[#E8E4DB] bg-white p-5">
-                <Compass className="h-5 w-5 text-[#0F4C3A] mb-2" />
-                <div className="font-serif text-base font-medium text-[#141413]">
-                  1. Content Engine
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                <div className="rounded-2xl border border-[#E8E4DB] bg-[#FAF9F5] p-5 hover:border-[#0F4C3A] hover:-translate-y-1 transition-all duration-300">
+                  <Compass className="h-5 w-5 text-[#0F4C3A] mb-2" />
+                  <div className="font-serif text-base font-medium text-[#141413]">
+                    1. Content Engine
+                  </div>
+                  <p className="text-xs text-[#6E6B64] mt-1 leading-relaxed">
+                    Specification-aligned syllabus guides, diagrams & verified
+                    question banks.
+                  </p>
                 </div>
-                <p className="text-xs text-[#6E6B64] mt-1 leading-relaxed">
-                  Specification-aligned syllabus guides, diagrams & verified
-                  question banks.
-                </p>
-              </div>
 
-              <div className="rounded-2xl border border-[#E8E4DB] bg-white p-5">
-                <Layers className="h-5 w-5 text-[#0F4C3A] mb-2" />
-                <div className="font-serif text-base font-medium text-[#141413]">
-                  2. Assessment Engine
+                <div className="rounded-2xl border border-[#E8E4DB] bg-[#FAF9F5] p-5 hover:border-[#0F4C3A] hover:-translate-y-1 transition-all duration-300">
+                  <Layers className="h-5 w-5 text-[#0F4C3A] mb-2" />
+                  <div className="font-serif text-base font-medium text-[#141413]">
+                    2. Assessment Engine
+                  </div>
+                  <p className="text-xs text-[#6E6B64] mt-1 leading-relaxed">
+                    Step-by-step symbolic M1 + A1 method marking & realistic
+                    timed mock papers.
+                  </p>
                 </div>
-                <p className="text-xs text-[#6E6B64] mt-1 leading-relaxed">
-                  Step-by-step symbolic M1 + A1 method marking & realistic timed
-                  mock papers.
-                </p>
-              </div>
 
-              <div className="rounded-2xl border border-[#E8E4DB] bg-white p-5">
-                <ShieldCheck className="h-5 w-5 text-[#0F4C3A] mb-2" />
-                <div className="font-serif text-base font-medium text-[#141413]">
-                  3. Intelligence Engine
+                <div className="rounded-2xl border border-[#E8E4DB] bg-[#FAF9F5] p-5 hover:border-[#0F4C3A] hover:-translate-y-1 transition-all duration-300">
+                  <ShieldCheck className="h-5 w-5 text-[#0F4C3A] mb-2" />
+                  <div className="font-serif text-base font-medium text-[#141413]">
+                    3. Intelligence Engine
+                  </div>
+                  <p className="text-xs text-[#6E6B64] mt-1 leading-relaxed">
+                    Personalised weakness detection, target-score tracking &
+                    guardian reports.
+                  </p>
                 </div>
-                <p className="text-xs text-[#6E6B64] mt-1 leading-relaxed">
-                  Personalised weakness detection, target-score tracking &
-                  guardian reports.
-                </p>
               </div>
             </div>
           </div>
