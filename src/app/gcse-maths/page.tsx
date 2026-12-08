@@ -145,7 +145,7 @@ export default function GcseMathsProductPage() {
           </div>
 
           {/* Right Product Summary Card */}
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-5 space-y-4">
             <div className="rounded-[2rem] border border-[#E8E4DB] bg-white p-8 shadow-sm space-y-6">
               <div className="flex items-center justify-between border-b border-[#E8E4DB] pb-5">
                 <div>
@@ -201,6 +201,30 @@ export default function GcseMathsProductPage() {
                   </button>
                 )}
               </div>
+            </div>
+
+            <div className="rounded-3xl border border-[#E8E4DB] bg-white/80 p-6 flex items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="text-xs font-semibold text-[#0F4C3A]">
+                  Weekly GCSE Maths Practice Membership · £7.99/mo
+                </div>
+                <p className="text-xs text-[#6E6B64]">
+                  Fresh 20-minute Grade 4 Foundation sprint every Monday.
+                </p>
+              </div>
+              {isAuthenticated && entitlements.hasWeeklyMembership ? (
+                <span className="shrink-0 rounded-full bg-[#E6F0EC] px-3 py-1.5 text-xs font-semibold text-[#0F4C3A]">
+                  Active
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => openCheckout("prod-weekly-maths-membership")}
+                  className="shrink-0 rounded-full border border-[#0F4C3A] px-4 py-2 text-xs font-semibold text-[#0F4C3A] hover:bg-[#0F4C3A] hover:text-white transition-colors"
+                >
+                  Join · £7.99/mo
+                </button>
+              )}
             </div>
           </div>
         </div>

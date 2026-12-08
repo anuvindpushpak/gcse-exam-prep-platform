@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { usePlatform } from "@/components/providers/PlatformProvider";
 import { CategoryEnrolmentSection } from "@/components/commerce/CategoryEnrolmentSection";
+import { ParentStudentFaqSection } from "@/components/commerce/ParentStudentFaqSection";
 import { ELEVEN_PLUS_TOPICS } from "@/content/eleven-plus/topics";
 
 export default function ElevenPlusProductPage() {
@@ -255,6 +256,28 @@ export default function ElevenPlusProductPage() {
         products={elevenPlusProducts}
         ownedProductIds={ownedElevenPlusProductIds}
         onSelectProduct={openCheckout}
+      />
+
+      <ParentStudentFaqSection
+        backgroundClassName="bg-white"
+        faqs={[
+          {
+            q: "Is this suitable for both GL Assessment and CEM 11+ exams?",
+            a: "Yes. All 6 modules and both Mock Papers cover the core Year 5–6 GL and CEM skills across 11+ Mathematics, Verbal Reasoning, and Non-Verbal/Spatial Reasoning.",
+          },
+          {
+            q: "How does it avoid overwhelming Year 5–6 children?",
+            a: "Short, calm 20-minute sprints and clear step-by-step explanations build confidence and exam-day pacing without high-pressure cramming.",
+          },
+          {
+            q: "What is the difference between £34.99 one-time and £7.99/mo?",
+            a: "The £34.99 pack unlocks all 6 Maths, VR & NVR modules and both Mock Papers at once. The £7.99/mo membership delivers a fresh 20-minute mixed sprint every Monday.",
+          },
+          {
+            q: "How do parents see where their child needs practice?",
+            a: "Every student account links to a plain-English Guardian Dashboard highlighting accuracy, pacing, and Mistake Journal items across Maths, VR, and NVR.",
+          },
+        ]}
       />
     </div>
   );

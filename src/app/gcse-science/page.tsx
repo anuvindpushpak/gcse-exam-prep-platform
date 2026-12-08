@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { usePlatform } from "@/components/providers/PlatformProvider";
+import { ParentStudentFaqSection } from "@/components/commerce/ParentStudentFaqSection";
 
 export default function GcseCombinedSciencePage() {
   const {
@@ -119,7 +120,8 @@ export default function GcseCombinedSciencePage() {
             </div>
           </div>
 
-          <div className="lg:col-span-5">
+          {/* Right Product Card */}
+          <div className="lg:col-span-5 space-y-4">
             <div className="rounded-[2rem] border border-[#E8E4DB] bg-white p-8 shadow-sm space-y-6">
               <div className="flex items-center justify-between border-b border-[#E8E4DB] pb-5">
                 <div>
@@ -177,6 +179,30 @@ export default function GcseCombinedSciencePage() {
                   </button>
                 )}
               </div>
+            </div>
+
+            <div className="rounded-3xl border border-[#E8E4DB] bg-white/80 p-6 flex items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="text-xs font-semibold text-[#0F4C3A]">
+                  Weekly Combined Science Membership · £7.99/mo
+                </div>
+                <p className="text-xs text-[#6E6B64]">
+                  Fresh 20-minute Bio, Chem &amp; Physics sprint every Monday.
+                </p>
+              </div>
+              {isAuthenticated && entitlements.hasScienceWeeklyMembership ? (
+                <span className="shrink-0 rounded-full bg-[#E6F0EC] px-3 py-1.5 text-xs font-semibold text-[#0F4C3A]">
+                  Active
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => openCheckout("prod-weekly-science-membership")}
+                  className="shrink-0 rounded-full border border-[#0F4C3A] px-4 py-2 text-xs font-semibold text-[#0F4C3A] hover:bg-[#0F4C3A] hover:text-white transition-colors"
+                >
+                  Join · £7.99/mo
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -355,6 +381,28 @@ export default function GcseCombinedSciencePage() {
           </div>
         </div>
       </section>
+
+      <ParentStudentFaqSection
+        backgroundClassName="bg-white"
+        faqs={[
+          {
+            q: "Does this cover Biology, Chemistry, and Physics?",
+            a: "Yes. All three Combined Science (Trilogy) disciplines are included across 6 core modules (B1–B2, C1–C2, P1–P2) plus 3 dedicated discipline Mock Papers.",
+          },
+          {
+            q: "How are science equations and practicals marked?",
+            a: "Every quantitative and required-practical question awards step-by-step M1 + A1 credit—checking formula substitution, unit conversions, and final values.",
+          },
+          {
+            q: "What is the difference between the £44.99 pack and £7.99/mo?",
+            a: "The £44.99 pack unlocks all 6 Science modules and 3 Mock Papers at once. The £7.99/mo membership generates a fresh 20-minute Trilogy sprint every Monday.",
+          },
+          {
+            q: "How do parents track progress across all 3 sciences?",
+            a: "The linked Guardian Dashboard breaks down readiness across Biology, Chemistry, and Physics so parents can see exactly where marks are being dropped.",
+          },
+        ]}
+      />
     </div>
   );
 }

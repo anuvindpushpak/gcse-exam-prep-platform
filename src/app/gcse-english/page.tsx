@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { usePlatform } from "@/components/providers/PlatformProvider";
 import { CategoryEnrolmentSection } from "@/components/commerce/CategoryEnrolmentSection";
+import { ParentStudentFaqSection } from "@/components/commerce/ParentStudentFaqSection";
 import { GCSE_ENGLISH_TOPICS } from "@/content/gcse-english-language/topics";
 
 export default function GcseEnglishProductPage() {
@@ -258,6 +259,28 @@ export default function GcseEnglishProductPage() {
         products={englishProducts}
         ownedProductIds={ownedEnglishProductIds}
         onSelectProduct={openCheckout}
+      />
+
+      <ParentStudentFaqSection
+        backgroundClassName="bg-white"
+        faqs={[
+          {
+            q: "Which GCSE English Language boards are covered?",
+            a: "Aligned to AQA (8700), Pearson Edexcel (1EN0), and OCR (J351) assessment objectives AO1–AO6 across Paper 1 (Fiction) and Paper 2 (Writers' Viewpoints).",
+          },
+          {
+            q: "How does Examora mark English reading and SPaG skills?",
+            a: "Every question tests examiner-calibrated distinctions (inference vs feature-spotting, structural shifts vs language, comma splices, and AO3 comparison) with instant diagnostic feedback.",
+          },
+          {
+            q: "What is the difference between the £39.99 pack and £7.99/mo?",
+            a: "The £39.99 pack unlocks all 6 AO1–AO6 modules and Paper 1 & 2 Mock Exams at once. The £7.99/mo membership delivers a fresh 20-minute unseen sprint every Monday.",
+          },
+          {
+            q: "How do parents monitor English progress?",
+            a: "The linked Guardian Dashboard tracks readiness across reading comprehension, evaluation, comparison, and AO6 technical accuracy.",
+          },
+        ]}
       />
     </div>
   );

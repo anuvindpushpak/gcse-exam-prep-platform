@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { usePlatform } from "@/components/providers/PlatformProvider";
+import { ParentStudentFaqSection } from "@/components/commerce/ParentStudentFaqSection";
 
 export default function GcseMathsHigherProductPage() {
   const {
@@ -122,7 +123,8 @@ export default function GcseMathsHigherProductPage() {
           </div>
 
           {/* Right Summary Card */}
-          <div className="lg:col-span-5">
+          {/* Right Product Card */}
+          <div className="lg:col-span-5 space-y-4">
             <div className="rounded-[2rem] border border-[#E8E4DB] bg-white p-8 shadow-sm space-y-6">
               <div className="flex items-center justify-between border-b border-[#E8E4DB] pb-5">
                 <div>
@@ -178,6 +180,32 @@ export default function GcseMathsHigherProductPage() {
                   </button>
                 )}
               </div>
+            </div>
+
+            <div className="rounded-3xl border border-[#E8E4DB] bg-white/80 p-6 flex items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="text-xs font-semibold text-[#0F4C3A]">
+                  Weekly Higher Tier Maths Membership · £7.99/mo
+                </div>
+                <p className="text-xs text-[#6E6B64]">
+                  Fresh 25-minute Grades 6–9 Higher sprint every Monday.
+                </p>
+              </div>
+              {isAuthenticated && entitlements.hasHigherWeeklyMembership ? (
+                <span className="shrink-0 rounded-full bg-[#E6F0EC] px-3 py-1.5 text-xs font-semibold text-[#0F4C3A]">
+                  Active
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() =>
+                    openCheckout("prod-weekly-maths-higher-membership")
+                  }
+                  className="shrink-0 rounded-full border border-[#0F4C3A] px-4 py-2 text-xs font-semibold text-[#0F4C3A] hover:bg-[#0F4C3A] hover:text-white transition-colors"
+                >
+                  Join · £7.99/mo
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -356,6 +384,28 @@ export default function GcseMathsHigherProductPage() {
           </div>
         </div>
       </section>
+
+      <ParentStudentFaqSection
+        backgroundClassName="bg-white"
+        faqs={[
+          {
+            q: "Which GCSE Higher Tier exam boards are supported?",
+            a: "Aligned to Pearson Edexcel (1MA1H), AQA (8300H), and OCR (J560H) Higher Tier specifications, targeting Grades 6–9 across algebra, surds, exact trigonometry, and conditional probability.",
+          },
+          {
+            q: "How does symbolic M1 + A1 method marking work?",
+            a: "Examora evaluates intermediate algebraic steps and exact forms (like surds and π expressions) so students earn M1 method marks even if a final step slips.",
+          },
+          {
+            q: "What is the difference between the £44.99 pack and £7.99/mo?",
+            a: "The £44.99 pack unlocks all 6 Higher modules and full Paper 1H & 2H mocks immediately. The £7.99/mo membership delivers a fresh 25-minute Higher sprint every Monday.",
+          },
+          {
+            q: "How do parents track Higher Tier readiness?",
+            a: "The linked Guardian Dashboard highlights topic mastery, grade trajectory (Grades 6–9), and Mistake Journal items needing spaced retry.",
+          },
+        ]}
+      />
     </div>
   );
 }

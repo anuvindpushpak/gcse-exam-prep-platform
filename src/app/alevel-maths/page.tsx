@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { usePlatform } from "@/components/providers/PlatformProvider";
 import { CategoryEnrolmentSection } from "@/components/commerce/CategoryEnrolmentSection";
+import { ParentStudentFaqSection } from "@/components/commerce/ParentStudentFaqSection";
 import { ALEVEL_MATHS_TOPICS } from "@/content/alevel-maths/topics";
 
 export default function ALevelMathsProductPage() {
@@ -257,6 +258,28 @@ export default function ALevelMathsProductPage() {
         products={alevelProducts}
         ownedProductIds={ownedALevelProductIds}
         onSelectProduct={openCheckout}
+      />
+
+      <ParentStudentFaqSection
+        backgroundClassName="bg-white"
+        faqs={[
+          {
+            q: "Does this cover Pure, Mechanics, and Statistics?",
+            a: "Yes. All three A-Level Mathematics strands are covered across 6 modules (Algebra, Calculus, Radians, Series, SUVAT Mechanics, and Normal/Binomial Statistics) plus Pure & Applied Mock Papers.",
+          },
+          {
+            q: "How does symbolic M1 + A1 grading help at A-Level?",
+            a: "Students earn M1 method credit for intermediate calculus, discriminant, and SUVAT steps even if a final arithmetic slip occurs—mirroring Edexcel, AQA, and OCR mark schemes.",
+          },
+          {
+            q: "What is the difference between £49.99 one-time and £7.99/mo?",
+            a: "The £49.99 pack unlocks all 6 A-Level modules and Paper 1 & 2 Mocks immediately. The £7.99/mo membership generates a fresh 25-minute Pure & Applied sprint every Monday.",
+          },
+          {
+            q: "Can parents or guardians track sixth-form progress?",
+            a: "Yes. The linked Guardian Dashboard provides calm visibility into readiness across Pure, Mechanics, and Statistics without needing to check homework manually.",
+          },
+        ]}
       />
     </div>
   );
