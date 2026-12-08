@@ -53,9 +53,12 @@ export default function TopicLearningAndPracticePage({
 
   const isScienceTopic = Boolean(currentTopic?.id.startsWith("topic-sci-"));
   const isEnglishTopic = Boolean(currentTopic?.id.startsWith("topic-eng-"));
+  const isALevelTopic = Boolean(currentTopic?.id.startsWith("topic-al-"));
   const isTopicUnlocked =
     Boolean(currentTopic?.isFreeSample) ||
-    (isEnglishTopic
+    (isALevelTopic
+      ? Boolean(entitlements.hasALevelMathsPack)
+      : isEnglishTopic
       ? Boolean(entitlements.hasEnglishPack)
       : isScienceTopic
       ? Boolean(entitlements.hasSciencePack)
@@ -171,19 +174,24 @@ export default function TopicLearningAndPracticePage({
       <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-[#E8E4DB]">
         {topics
           .filter((t) =>
-            isEnglishTopic
+            isALevelTopic
+              ? t.id.startsWith("topic-al-")
+              : isEnglishTopic
               ? t.id.startsWith("topic-eng-")
               : isScienceTopic
               ? t.id.startsWith("topic-sci-")
               : !t.id.startsWith("topic-sci-") &&
                 !t.id.startsWith("topic-eng-") &&
+                !t.id.startsWith("topic-al-") &&
                 t.tier === (currentTopic?.tier || "FOUNDATION")
           )
           .map((t, i) => {
             const active = t.id === currentTopic.id;
             const unlocked =
               t.isFreeSample ||
-              (t.id.startsWith("topic-eng-")
+              (t.id.startsWith("topic-al-")
+                ? Boolean(entitlements.hasALevelMathsPack)
+                : t.id.startsWith("topic-eng-")
                 ? Boolean(entitlements.hasEnglishPack)
                 : t.id.startsWith("topic-sci-")
                 ? Boolean(entitlements.hasSciencePack)
@@ -500,7 +508,9 @@ export default function TopicLearningAndPracticePage({
                 </h3>
                 <p className="text-sm text-[#57554F]">
                   Question 1 is available as a free preview. Unlock the{" "}
-                  {isEnglishTopic
+                  {isALevelTopic
+                    ? "A-Level Mathematics Complete Pack (£49.99)"
+                    : isEnglishTopic
                     ? "GCSE English Language Preparation Pack (£39.99)"
                     : isScienceTopic
                     ? "GCSE Combined Science (Trilogy) Pack (£44.99)"
@@ -513,7 +523,9 @@ export default function TopicLearningAndPracticePage({
                   type="button"
                   onClick={() =>
                     openCheckout(
-                      isEnglishTopic
+                      isALevelTopic
+                        ? "prod-alevel-maths-pack"
+                        : isEnglishTopic
                         ? "prod-gcse-english-language-pack"
                         : isScienceTopic
                         ? "prod-gcse-combined-science-pack"
@@ -526,7 +538,9 @@ export default function TopicLearningAndPracticePage({
                 >
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>
-                    {isEnglishTopic
+                    {isALevelTopic
+                      ? "Unlock A-Level Maths Pack · £49.99"
+                      : isEnglishTopic
                       ? "Unlock English Language Pack · £39.99"
                       : isScienceTopic
                       ? "Unlock Combined Science Pack · £44.99"

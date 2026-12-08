@@ -32,6 +32,14 @@ import {
   ENGLISH_WEEKLY_PRODUCT_ITEM,
   GCSE_ENGLISH_TOPICS,
 } from "@/content/gcse-english-language/topics";
+import { ALEVEL_MATHS_ASSESSMENTS } from "@/content/alevel-maths/assessments";
+import { ALEVEL_MATHS_LEARNING_RESOURCES } from "@/content/alevel-maths/learning-resources";
+import { ALEVEL_MATHS_QUESTIONS } from "@/content/alevel-maths/questions";
+import {
+  ALEVEL_MATHS_PACK_PRODUCT_ITEM,
+  ALEVEL_MATHS_TOPICS,
+  ALEVEL_MATHS_WEEKLY_PRODUCT_ITEM,
+} from "@/content/alevel-maths/topics";
 import {
   classifyMasteryStatus,
   estimateFoundationGrade,
@@ -163,24 +171,28 @@ function createInitialSeedState(): PlatformDatabaseState {
       ...EDEXCEL_HIGHER_TOPICS,
       ...GCSE_SCIENCE_TOPICS,
       ...GCSE_ENGLISH_TOPICS,
+      ...ALEVEL_MATHS_TOPICS,
     ],
     learningResources: [
       ...EDEXCEL_LEARNING_RESOURCES,
       ...EDEXCEL_HIGHER_LEARNING_RESOURCES,
       ...GCSE_SCIENCE_LEARNING_RESOURCES,
       ...GCSE_ENGLISH_LEARNING_RESOURCES,
+      ...ALEVEL_MATHS_LEARNING_RESOURCES,
     ],
     questions: [
       ...EDEXCEL_FOUNDATION_QUESTIONS,
       ...EDEXCEL_HIGHER_QUESTIONS,
       ...GCSE_SCIENCE_QUESTIONS,
       ...GCSE_ENGLISH_QUESTIONS,
+      ...ALEVEL_MATHS_QUESTIONS,
     ],
     assessmentTemplates: [
       ...EDEXCEL_ASSESSMENT_TEMPLATES,
       ...EDEXCEL_HIGHER_ASSESSMENTS,
       ...GCSE_SCIENCE_ASSESSMENTS,
       ...GCSE_ENGLISH_ASSESSMENTS,
+      ...ALEVEL_MATHS_ASSESSMENTS,
     ],
     attempts: [],
     products: [
@@ -191,6 +203,8 @@ function createInitialSeedState(): PlatformDatabaseState {
       SCIENCE_WEEKLY_PRODUCT_ITEM,
       ENGLISH_PACK_PRODUCT_ITEM,
       ENGLISH_WEEKLY_PRODUCT_ITEM,
+      ALEVEL_MATHS_PACK_PRODUCT_ITEM,
+      ALEVEL_MATHS_WEEKLY_PRODUCT_ITEM,
     ],
     purchases: [],
     coupons: DEFAULT_COUPONS.map((c) => ({ ...c })),
@@ -305,6 +319,9 @@ export function getStudentEntitlements(
   const hasEnglishPack = studentPurchases.some(
     (p) => p.productId === "prod-gcse-english-language-pack"
   );
+  const hasALevelMathsPack = studentPurchases.some(
+    (p) => p.productId === "prod-alevel-maths-pack"
+  );
 
   const foundationWeekly = resolveWeeklySubState(
     state.purchases,
@@ -330,6 +347,12 @@ export function getStudentEntitlements(
     "prod-weekly-english-membership",
     now
   );
+  const alevelMathsWeekly = resolveWeeklySubState(
+    state.purchases,
+    studentId,
+    "prod-weekly-alevel-maths-membership",
+    now
+  );
 
   return {
     hasFreeDiagnostic: true,
@@ -337,6 +360,7 @@ export function getStudentEntitlements(
     hasHigherPack,
     hasSciencePack,
     hasEnglishPack,
+    hasALevelMathsPack,
     hasWeeklyMembership: foundationWeekly.hasAccess,
     weeklySubscriptionStatus: foundationWeekly.status,
     weeklyPeriodEnd: foundationWeekly.periodEnd,
@@ -349,6 +373,9 @@ export function getStudentEntitlements(
     hasEnglishWeeklyMembership: englishWeekly.hasAccess,
     englishWeeklySubscriptionStatus: englishWeekly.status,
     englishWeeklyPeriodEnd: englishWeekly.periodEnd,
+    hasALevelMathsWeeklyMembership: alevelMathsWeekly.hasAccess,
+    alevelMathsWeeklySubscriptionStatus: alevelMathsWeekly.status,
+    alevelMathsWeeklyPeriodEnd: alevelMathsWeekly.periodEnd,
     purchasedProducts: studentPurchases,
   };
 }
@@ -576,7 +603,8 @@ export function recordProductPurchase(params: {
     params.productId === "prod-weekly-maths-membership" ||
     params.productId === "prod-weekly-maths-higher-membership" ||
     params.productId === "prod-weekly-science-membership" ||
-    params.productId === "prod-weekly-english-membership";
+    params.productId === "prod-weekly-english-membership" ||
+    params.productId === "prod-weekly-alevel-maths-membership";
   if (existing) {
     if (isWeekly) {
       const nowIso = new Date().toISOString();
@@ -1599,6 +1627,74 @@ export function createEnglishWeeklySprintForDate(
   return template;
 }
 
+const ALEVEL_WEEKLY_QUESTION_POOL = [
+  "q-al-pure1-1",
+  "q-al-pure1-2",
+  "q-al-calc-1",
+  "q-al-calc-2",
+  "q-al-trig-1",
+  "q-al-trig-2",
+  "q-al-pure2-1",
+  "q-al-pure2-2",
+  "q-al-mech-1",
+  "q-al-mech-2",
+  "q-al-stats-1",
+  "q-al-stats-2",
+];
+
+/**
+ * Generates a fresh A-Level Mathematics Weekly Exam Sprint for Monday subscribers.
+ */
+export function createALevelWeeklySprintForDate(
+  studentId: string,
+  releaseIso: string,
+  sprintNumber: number
+): AssessmentTemplate {
+  const db = readDb();
+  const sprintId = `weekly-alevel-auto-${studentId}-${releaseIso}`;
+  const existing = db.assessmentTemplates.find((t) => t.id === sprintId);
+  if (existing) return existing;
+
+  const questionMap = new Map(db.questions.map((q) => [q.id, q]));
+  const picked: string[] = [];
+  let totalMarks = 0;
+
+  for (let i = 0; i < 4; i++) {
+    const qId =
+      ALEVEL_WEEKLY_QUESTION_POOL[
+        (sprintNumber * 3 + i) % ALEVEL_WEEKLY_QUESTION_POOL.length
+      ];
+    const q = questionMap.get(qId);
+    if (q) {
+      picked.push(q.id);
+      totalMarks += q.totalMarks;
+    }
+  }
+
+  const readableDate = formatReadableMonday(releaseIso);
+  const template: AssessmentTemplate = {
+    id: sprintId,
+    specId: "spec-edexcel-1ma1",
+    slug: sprintId,
+    title: `A-Level Maths Monday Sprint #${sprintNumber}: Pure & Applied`,
+    subtitle: `25-minute A-Level Mathematics weekly exam generated for Monday ${readableDate}.`,
+    mode: "WEEKLY_CHALLENGE",
+    calculatorPolicy: "CALCULATOR_ALLOWED",
+    timeLimitMinutes: 25,
+    totalMarks,
+    passMarkGrade4: Math.max(1, Math.round(totalMarks * 0.6)),
+    requiresEntitlement: "WEEKLY_ALEVEL_MATHS_MEMBERSHIP",
+    releaseWeekLabel: `A-Level · Monday ${readableDate}`,
+    ownerStudentId: studentId,
+    releasedAt: `${releaseIso}T06:00:00Z`,
+    questionIds: picked,
+  };
+
+  db.assessmentTemplates.unshift(template);
+  writeDb(db);
+  return template;
+}
+
 export function ensureWeeklySprintsForStudent(studentId: string): void {
   const db = readDb();
   const entitlements = getStudentEntitlements(db, studentId);
@@ -1731,6 +1827,39 @@ export function ensureWeeklySprintsForStudent(studentId: string): void {
         const expectedId = `weekly-english-auto-${studentId}-${isoDate}`;
         if (!currentDb.assessmentTemplates.some((t) => t.id === expectedId)) {
           createEnglishWeeklySprintForDate(studentId, isoDate, index + 1);
+        }
+      });
+    }
+  }
+
+  if (entitlements.hasALevelMathsWeeklyMembership) {
+    const alSubs = db.purchases.filter(
+      (p) =>
+        p.beneficiaryStudentId === studentId &&
+        p.productId === "prod-weekly-alevel-maths-membership" &&
+        (p.status === "COMPLETED" ||
+          (p.status === "CANCELLED" &&
+            now <= new Date(p.currentPeriodEnd || addOneMonthIso(p.createdAt))))
+    );
+    if (alSubs.length > 0) {
+      const earliest = [...alSubs].sort((a, b) =>
+        a.createdAt.localeCompare(b.createdAt)
+      )[0];
+      const latest = [...alSubs].sort((a, b) =>
+        b.createdAt.localeCompare(a.createdAt)
+      )[0];
+      const cutoffDate =
+        latest.status === "CANCELLED" && latest.currentPeriodEnd
+          ? new Date(
+              Math.min(now.getTime(), new Date(latest.currentPeriodEnd).getTime())
+            )
+          : now;
+      const dueDates = getDueSprintDatesSince(earliest.createdAt, cutoffDate);
+      dueDates.forEach((isoDate, index) => {
+        const currentDb = readDb();
+        const expectedId = `weekly-alevel-auto-${studentId}-${isoDate}`;
+        if (!currentDb.assessmentTemplates.some((t) => t.id === expectedId)) {
+          createALevelWeeklySprintForDate(studentId, isoDate, index + 1);
         }
       });
     }

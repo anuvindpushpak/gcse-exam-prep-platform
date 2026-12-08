@@ -526,13 +526,17 @@ export default function StudentDashboardPage() {
               </h2>
               <div className="space-y-4">
                 {mockExams.map((mock) => {
+                  const isALevelMock =
+                    mock.requiresEntitlement === "ALEVEL_MATHS_PACK";
                   const isEnglishMock =
                     mock.requiresEntitlement === "ENGLISH_PACK";
                   const isScienceMock =
                     mock.requiresEntitlement === "SCIENCE_PACK";
                   const isHigherMock =
                     mock.requiresEntitlement === "HIGHER_PACK";
-                  const isLocked = isEnglishMock
+                  const isLocked = isALevelMock
+                    ? !entitlements.hasALevelMathsPack
+                    : isEnglishMock
                     ? !entitlements.hasEnglishPack
                     : isScienceMock
                     ? !entitlements.hasSciencePack
@@ -551,7 +555,9 @@ export default function StudentDashboardPage() {
                       <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-3 text-xs text-[#6E6B64]">
                           <span className="font-mono font-semibold text-[#0F4C3A]">
-                            {isEnglishMock
+                            {isALevelMock
+                              ? `A-LEVEL PAPER ${mock.paperNumber} · PURE & APPLIED`
+                              : isEnglishMock
                               ? `ENGLISH PAPER ${mock.paperNumber} · READING & CRAFT`
                               : isScienceMock
                               ? `SCIENCE PAPER ${mock.paperNumber} · CALCULATOR`
@@ -582,7 +588,9 @@ export default function StudentDashboardPage() {
                             type="button"
                             onClick={() =>
                               openCheckout(
-                                isEnglishMock
+                                isALevelMock
+                                  ? "prod-alevel-maths-pack"
+                                  : isEnglishMock
                                   ? "prod-gcse-english-language-pack"
                                   : isScienceMock
                                   ? "prod-gcse-combined-science-pack"
@@ -716,7 +724,11 @@ export default function StudentDashboardPage() {
                     wc.requiresEntitlement === "WEEKLY_SCIENCE_MEMBERSHIP";
                   const isEnglishSprint =
                     wc.requiresEntitlement === "WEEKLY_ENGLISH_MEMBERSHIP";
-                  const isLocked = isEnglishSprint
+                  const isALevelSprint =
+                    wc.requiresEntitlement === "WEEKLY_ALEVEL_MATHS_MEMBERSHIP";
+                  const isLocked = isALevelSprint
+                    ? !entitlements.hasALevelMathsWeeklyMembership
+                    : isEnglishSprint
                     ? !entitlements.hasEnglishWeeklyMembership
                     : isScienceSprint
                     ? !entitlements.hasScienceWeeklyMembership
@@ -758,7 +770,9 @@ export default function StudentDashboardPage() {
                             type="button"
                             onClick={() =>
                               openCheckout(
-                                isEnglishSprint
+                                isALevelSprint
+                                  ? "prod-weekly-alevel-maths-membership"
+                                  : isEnglishSprint
                                   ? "prod-weekly-english-membership"
                                   : isScienceSprint
                                   ? "prod-weekly-science-membership"
@@ -771,7 +785,9 @@ export default function StudentDashboardPage() {
                           >
                             <Lock className="h-3.5 w-3.5" />
                             <span>
-                              {isEnglishSprint
+                              {isALevelSprint
+                                ? "Unlock Weekly A-Level Membership · £9.99/mo"
+                                : isEnglishSprint
                                 ? "Unlock Weekly English Membership · £7.99/mo"
                                 : isScienceSprint
                                 ? "Unlock Weekly Science Membership · £7.99/mo"

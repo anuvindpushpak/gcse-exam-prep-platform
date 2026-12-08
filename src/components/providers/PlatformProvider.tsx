@@ -477,6 +477,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
           hasHigherPack={Boolean(data.entitlements.hasHigherPack)}
           hasSciencePack={Boolean(data.entitlements.hasSciencePack)}
           hasEnglishPack={Boolean(data.entitlements.hasEnglishPack)}
+          hasALevelMathsPack={Boolean(data.entitlements.hasALevelMathsPack)}
           hasWeeklyMembership={data.entitlements.hasWeeklyMembership}
           hasHigherWeeklyMembership={Boolean(
             data.entitlements.hasHigherWeeklyMembership
@@ -486,6 +487,9 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
           )}
           hasEnglishWeeklyMembership={Boolean(
             data.entitlements.hasEnglishWeeklyMembership
+          )}
+          hasALevelMathsWeeklyMembership={Boolean(
+            data.entitlements.hasALevelMathsWeeklyMembership
           )}
           onPurchaseSuccess={purchaseProduct}
         />

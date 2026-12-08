@@ -149,8 +149,10 @@ export const GLOBAL_EXAM_CATALOGUE: ExamCatalogueEntry[] = [
       "Master calculus, mechanics, and statistical hypothesis testing with step-by-step method credit.",
     description:
       "Built for sixth-form students aiming for top university STEM offers, featuring symbolic integration/differentiation checking and full A-Level mock papers.",
-    availabilityStatus: "Planned Release",
-    isAvailable: false,
+    availabilityStatus: "Available Now",
+    isAvailable: true,
+    productHref: "/alevel-maths",
+    diagnosticHref: "/exam/alevel-mathematics-baseline-diagnostic",
   },
 
   // INDIA
