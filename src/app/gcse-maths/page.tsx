@@ -33,11 +33,11 @@ export default function GcseMathsProductPage() {
       <div className="mx-auto max-w-6xl px-6 pt-8">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E8E4DB] pb-4 text-xs text-[#6E6B64]">
           <Link
-            href="/#product-catalogue"
+            href="/products"
             className="inline-flex items-center gap-2 font-medium text-[#3D3B37] hover:text-[#0F4C3A] transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to All Products</span>
+            <span>Back to Products</span>
           </Link>
           <div className="flex items-center gap-4">
             <span className="font-mono uppercase tracking-wider text-[#0F4C3A] font-semibold">

@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import {
+  ArrowLeft,
   ArrowRight,
   BookOpen,
   CheckCircle2,
@@ -35,6 +36,22 @@ export default function GcseEnglishProductPage() {
 
   return (
     <div className="bg-[#FAF9F5] text-[#141413]">
+      {/* Breadcrumb Bar */}
+      <div className="mx-auto max-w-6xl px-6 pt-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E8E4DB] pb-4 text-xs text-[#6E6B64]">
+          <Link
+            href="/products"
+            className="inline-flex items-center gap-2 font-medium text-[#3D3B37] hover:text-[#0F4C3A] transition-colors"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to Products</span>
+          </Link>
+          <span className="font-mono uppercase tracking-wider text-[#0F4C3A] font-semibold">
+            GCSE English Language · AO1–AO6
+          </span>
+        </div>
+      </div>
+
       <div className="mx-auto max-w-6xl px-6 py-16 sm:py-24 space-y-20">
         {/* Hero */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
