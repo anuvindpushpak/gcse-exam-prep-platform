@@ -118,9 +118,9 @@ export const ALEVEL_MATHS_WEEKLY_PRODUCT_ITEM: ProductCatalogItem = {
   description:
     "Ongoing weekly accountability membership generating a fresh 25-minute A-Level Mathematics sprint every Monday across Calculus, Trigonometry, Mechanics, and Statistics.",
   type: "SUBSCRIPTION",
-  pricePence: 999,
-  priceFormatted: "£9.99/mo",
-  billingLabel: "£9.99 per month · Cancel anytime",
+  pricePence: 799,
+  priceFormatted: "£7.99/mo",
+  billingLabel: "£7.99 per month · Cancel anytime",
   entitlementScope: "WEEKLY_ALEVEL_MATHS_MEMBERSHIP",
   badge: "New Every Monday",
   features: [

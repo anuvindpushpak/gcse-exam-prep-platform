@@ -124,7 +124,7 @@ export default function ALevelMathsProductPage() {
             <div className="rounded-3xl border border-[#E8E4DB] bg-white/80 p-6 flex items-center justify-between gap-4">
               <div className="space-y-1">
                 <div className="text-xs font-semibold text-[#0F4C3A]">
-                  Weekly A-Level Practice Membership · £9.99/mo
+                  Weekly A-Level Practice Membership · £7.99/mo
                 </div>
                 <p className="text-xs text-[#6E6B64]">
                   Fresh 25-minute Pure, Mechanics &amp; Stats sprint every Monday.
@@ -142,7 +142,7 @@ export default function ALevelMathsProductPage() {
                   }
                   className="shrink-0 rounded-full border border-[#0F4C3A] px-4 py-2 text-xs font-semibold text-[#0F4C3A] hover:bg-[#0F4C3A] hover:text-white transition-colors"
                 >
-                  Join · £9.99/mo
+                  Join · £7.99/mo
                 </button>
               )}
             </div>

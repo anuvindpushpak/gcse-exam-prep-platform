@@ -802,7 +802,7 @@ export default function StudentDashboardPage() {
                               {isElevenPlusSprint
                                 ? "Unlock Weekly 11+ Membership · £7.99/mo"
                                 : isALevelSprint
-                                ? "Unlock Weekly A-Level Membership · £9.99/mo"
+                                ? "Unlock Weekly A-Level Membership · £7.99/mo"
                                 : isEnglishSprint
                                 ? "Unlock Weekly English Membership · £7.99/mo"
                                 : isScienceSprint
