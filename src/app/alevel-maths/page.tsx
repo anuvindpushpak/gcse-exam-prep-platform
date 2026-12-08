@@ -19,7 +19,8 @@ import { ParentStudentFaqSection } from "@/components/commerce/ParentStudentFaqS
 import { ALEVEL_MATHS_TOPICS } from "@/content/alevel-maths/topics";
 
 export default function ALevelMathsProductPage() {
-  const { isAuthenticated, products, entitlements, openCheckout } = usePlatform();
+  const { isAuthenticated, products, entitlements, openCheckout, openAuth } =
+    usePlatform();
   const hasALevelPack = Boolean(
     isAuthenticated && entitlements.hasALevelMathsPack
   );
@@ -48,9 +49,27 @@ export default function ALevelMathsProductPage() {
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Products</span>
           </Link>
-          <span className="font-mono uppercase tracking-wider text-[#0F4C3A] font-semibold">
-            A-Level Mathematics · Pure, Mechanics &amp; Statistics
-          </span>
+          <div className="flex items-center gap-4">
+            <span className="font-mono uppercase tracking-wider text-[#0F4C3A] font-semibold">
+              A-Level Mathematics · Pure, Mechanics &amp; Statistics
+            </span>
+            {hasALevelPack ? (
+              <Link
+                href="/dashboard"
+                className="font-semibold text-[#0F4C3A] underline underline-offset-4"
+              >
+                Open Your Student Hub →
+              </Link>
+            ) : !isAuthenticated ? (
+              <button
+                type="button"
+                onClick={() => openAuth("SIGN_IN")}
+                className="font-semibold text-[#141413] underline underline-offset-4 hover:text-[#0F4C3A]"
+              >
+                Already enrolled? Sign in →
+              </button>
+            ) : null}
+          </div>
         </div>
       </div>
 

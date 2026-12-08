@@ -19,7 +19,8 @@ import { ParentStudentFaqSection } from "@/components/commerce/ParentStudentFaqS
 import { GCSE_ENGLISH_TOPICS } from "@/content/gcse-english-language/topics";
 
 export default function GcseEnglishProductPage() {
-  const { isAuthenticated, products, entitlements, openCheckout } = usePlatform();
+  const { isAuthenticated, products, entitlements, openCheckout, openAuth } =
+    usePlatform();
   const hasEnglishPack = Boolean(isAuthenticated && entitlements.hasEnglishPack);
   const hasWeeklyEnglish = Boolean(
     isAuthenticated && entitlements.hasEnglishWeeklyMembership
@@ -46,9 +47,27 @@ export default function GcseEnglishProductPage() {
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Products</span>
           </Link>
-          <span className="font-mono uppercase tracking-wider text-[#0F4C3A] font-semibold">
-            GCSE English Language · AO1–AO6
-          </span>
+          <div className="flex items-center gap-4">
+            <span className="font-mono uppercase tracking-wider text-[#0F4C3A] font-semibold">
+              GCSE English Language · AO1–AO6
+            </span>
+            {hasEnglishPack ? (
+              <Link
+                href="/dashboard"
+                className="font-semibold text-[#0F4C3A] underline underline-offset-4"
+              >
+                Open Your Student Hub →
+              </Link>
+            ) : !isAuthenticated ? (
+              <button
+                type="button"
+                onClick={() => openAuth("SIGN_IN")}
+                className="font-semibold text-[#141413] underline underline-offset-4 hover:text-[#0F4C3A]"
+              >
+                Already enrolled? Sign in →
+              </button>
+            ) : null}
+          </div>
         </div>
       </div>
 

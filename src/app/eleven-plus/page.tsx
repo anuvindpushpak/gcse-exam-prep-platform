@@ -19,7 +19,8 @@ import { ParentStudentFaqSection } from "@/components/commerce/ParentStudentFaqS
 import { ELEVEN_PLUS_TOPICS } from "@/content/eleven-plus/topics";
 
 export default function ElevenPlusProductPage() {
-  const { isAuthenticated, products, entitlements, openCheckout } = usePlatform();
+  const { isAuthenticated, products, entitlements, openCheckout, openAuth } =
+    usePlatform();
   const hasElevenPlusPack = Boolean(
     isAuthenticated && entitlements.hasElevenPlusPack
   );
@@ -48,9 +49,27 @@ export default function ElevenPlusProductPage() {
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to Products</span>
           </Link>
-          <span className="font-mono uppercase tracking-wider text-[#0F4C3A] font-semibold">
-            11+ Grammar Entrance · Year 5–6
-          </span>
+          <div className="flex items-center gap-4">
+            <span className="font-mono uppercase tracking-wider text-[#0F4C3A] font-semibold">
+              11+ Grammar Entrance · Year 5–6
+            </span>
+            {hasElevenPlusPack ? (
+              <Link
+                href="/dashboard"
+                className="font-semibold text-[#0F4C3A] underline underline-offset-4"
+              >
+                Open Your Student Hub →
+              </Link>
+            ) : !isAuthenticated ? (
+              <button
+                type="button"
+                onClick={() => openAuth("SIGN_IN")}
+                className="font-semibold text-[#141413] underline underline-offset-4 hover:text-[#0F4C3A]"
+              >
+                Already enrolled? Sign in →
+              </button>
+            ) : null}
+          </div>
         </div>
       </div>
 
