@@ -27,11 +27,13 @@ interface CheckoutModalProps {
   hasSciencePack?: boolean;
   hasEnglishPack?: boolean;
   hasALevelMathsPack?: boolean;
+  hasElevenPlusPack?: boolean;
   hasWeeklyMembership: boolean;
   hasHigherWeeklyMembership?: boolean;
   hasScienceWeeklyMembership?: boolean;
   hasEnglishWeeklyMembership?: boolean;
   hasALevelMathsWeeklyMembership?: boolean;
+  hasElevenPlusWeeklyMembership?: boolean;
   onPurchaseSuccess: (
     productId: string,
     buyerEmail: string,
@@ -55,11 +57,13 @@ export function CheckoutModal({
   hasSciencePack = false,
   hasEnglishPack = false,
   hasALevelMathsPack = false,
+  hasElevenPlusPack = false,
   hasWeeklyMembership,
   hasHigherWeeklyMembership = false,
   hasScienceWeeklyMembership = false,
   hasEnglishWeeklyMembership = false,
   hasALevelMathsWeeklyMembership = false,
+  hasElevenPlusWeeklyMembership = false,
   onPurchaseSuccess,
 }: CheckoutModalProps) {
   const [selectedId, setSelectedId] = useState(initialProductId);
@@ -189,6 +193,8 @@ export function CheckoutModal({
                   hasEnglishPack) ||
                 (prod.id === "prod-alevel-maths-pack" &&
                   hasALevelMathsPack) ||
+                (prod.id === "prod-11plus-entrance-pack" &&
+                  hasElevenPlusPack) ||
                 (prod.id === "prod-weekly-maths-membership" &&
                   hasWeeklyMembership) ||
                 (prod.id === "prod-weekly-maths-higher-membership" &&
@@ -198,7 +204,9 @@ export function CheckoutModal({
                 (prod.id === "prod-weekly-english-membership" &&
                   hasEnglishWeeklyMembership) ||
                 (prod.id === "prod-weekly-alevel-maths-membership" &&
-                  hasALevelMathsWeeklyMembership);
+                  hasALevelMathsWeeklyMembership) ||
+                (prod.id === "prod-weekly-11plus-membership" &&
+                  hasElevenPlusWeeklyMembership);
 
               return (
                 <div

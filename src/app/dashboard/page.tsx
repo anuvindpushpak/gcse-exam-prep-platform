@@ -526,6 +526,8 @@ export default function StudentDashboardPage() {
               </h2>
               <div className="space-y-4">
                 {mockExams.map((mock) => {
+                  const isElevenPlusMock =
+                    mock.requiresEntitlement === "ELEVEN_PLUS_PACK";
                   const isALevelMock =
                     mock.requiresEntitlement === "ALEVEL_MATHS_PACK";
                   const isEnglishMock =
@@ -534,7 +536,9 @@ export default function StudentDashboardPage() {
                     mock.requiresEntitlement === "SCIENCE_PACK";
                   const isHigherMock =
                     mock.requiresEntitlement === "HIGHER_PACK";
-                  const isLocked = isALevelMock
+                  const isLocked = isElevenPlusMock
+                    ? !entitlements.hasElevenPlusPack
+                    : isALevelMock
                     ? !entitlements.hasALevelMathsPack
                     : isEnglishMock
                     ? !entitlements.hasEnglishPack
@@ -555,7 +559,9 @@ export default function StudentDashboardPage() {
                       <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-3 text-xs text-[#6E6B64]">
                           <span className="font-mono font-semibold text-[#0F4C3A]">
-                            {isALevelMock
+                            {isElevenPlusMock
+                              ? `11+ PAPER ${mock.paperNumber} · GL & CEM`
+                              : isALevelMock
                               ? `A-LEVEL PAPER ${mock.paperNumber} · PURE & APPLIED`
                               : isEnglishMock
                               ? `ENGLISH PAPER ${mock.paperNumber} · READING & CRAFT`
@@ -588,7 +594,9 @@ export default function StudentDashboardPage() {
                             type="button"
                             onClick={() =>
                               openCheckout(
-                                isALevelMock
+                                isElevenPlusMock
+                                  ? "prod-11plus-entrance-pack"
+                                  : isALevelMock
                                   ? "prod-alevel-maths-pack"
                                   : isEnglishMock
                                   ? "prod-gcse-english-language-pack"
@@ -726,7 +734,11 @@ export default function StudentDashboardPage() {
                     wc.requiresEntitlement === "WEEKLY_ENGLISH_MEMBERSHIP";
                   const isALevelSprint =
                     wc.requiresEntitlement === "WEEKLY_ALEVEL_MATHS_MEMBERSHIP";
-                  const isLocked = isALevelSprint
+                  const isElevenPlusSprint =
+                    wc.requiresEntitlement === "WEEKLY_ELEVEN_PLUS_MEMBERSHIP";
+                  const isLocked = isElevenPlusSprint
+                    ? !entitlements.hasElevenPlusWeeklyMembership
+                    : isALevelSprint
                     ? !entitlements.hasALevelMathsWeeklyMembership
                     : isEnglishSprint
                     ? !entitlements.hasEnglishWeeklyMembership
@@ -770,7 +782,9 @@ export default function StudentDashboardPage() {
                             type="button"
                             onClick={() =>
                               openCheckout(
-                                isALevelSprint
+                                isElevenPlusSprint
+                                  ? "prod-weekly-11plus-membership"
+                                  : isALevelSprint
                                   ? "prod-weekly-alevel-maths-membership"
                                   : isEnglishSprint
                                   ? "prod-weekly-english-membership"
@@ -785,7 +799,9 @@ export default function StudentDashboardPage() {
                           >
                             <Lock className="h-3.5 w-3.5" />
                             <span>
-                              {isALevelSprint
+                              {isElevenPlusSprint
+                                ? "Unlock Weekly 11+ Membership · £7.99/mo"
+                                : isALevelSprint
                                 ? "Unlock Weekly A-Level Membership · £9.99/mo"
                                 : isEnglishSprint
                                 ? "Unlock Weekly English Membership · £7.99/mo"

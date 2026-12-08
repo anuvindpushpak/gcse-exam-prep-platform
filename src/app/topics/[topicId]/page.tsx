@@ -54,9 +54,12 @@ export default function TopicLearningAndPracticePage({
   const isScienceTopic = Boolean(currentTopic?.id.startsWith("topic-sci-"));
   const isEnglishTopic = Boolean(currentTopic?.id.startsWith("topic-eng-"));
   const isALevelTopic = Boolean(currentTopic?.id.startsWith("topic-al-"));
+  const isElevenPlusTopic = Boolean(currentTopic?.id.startsWith("topic-11p-"));
   const isTopicUnlocked =
     Boolean(currentTopic?.isFreeSample) ||
-    (isALevelTopic
+    (isElevenPlusTopic
+      ? Boolean(entitlements.hasElevenPlusPack)
+      : isALevelTopic
       ? Boolean(entitlements.hasALevelMathsPack)
       : isEnglishTopic
       ? Boolean(entitlements.hasEnglishPack)
@@ -174,7 +177,9 @@ export default function TopicLearningAndPracticePage({
       <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-[#E8E4DB]">
         {topics
           .filter((t) =>
-            isALevelTopic
+            isElevenPlusTopic
+              ? t.id.startsWith("topic-11p-")
+              : isALevelTopic
               ? t.id.startsWith("topic-al-")
               : isEnglishTopic
               ? t.id.startsWith("topic-eng-")
@@ -183,13 +188,16 @@ export default function TopicLearningAndPracticePage({
               : !t.id.startsWith("topic-sci-") &&
                 !t.id.startsWith("topic-eng-") &&
                 !t.id.startsWith("topic-al-") &&
+                !t.id.startsWith("topic-11p-") &&
                 t.tier === (currentTopic?.tier || "FOUNDATION")
           )
           .map((t, i) => {
             const active = t.id === currentTopic.id;
             const unlocked =
               t.isFreeSample ||
-              (t.id.startsWith("topic-al-")
+              (t.id.startsWith("topic-11p-")
+                ? Boolean(entitlements.hasElevenPlusPack)
+                : t.id.startsWith("topic-al-")
                 ? Boolean(entitlements.hasALevelMathsPack)
                 : t.id.startsWith("topic-eng-")
                 ? Boolean(entitlements.hasEnglishPack)
@@ -508,7 +516,9 @@ export default function TopicLearningAndPracticePage({
                 </h3>
                 <p className="text-sm text-[#57554F]">
                   Question 1 is available as a free preview. Unlock the{" "}
-                  {isALevelTopic
+                  {isElevenPlusTopic
+                    ? "11+ Grammar Entrance Complete Pack (£34.99)"
+                    : isALevelTopic
                     ? "A-Level Mathematics Complete Pack (£49.99)"
                     : isEnglishTopic
                     ? "GCSE English Language Preparation Pack (£39.99)"
@@ -523,7 +533,9 @@ export default function TopicLearningAndPracticePage({
                   type="button"
                   onClick={() =>
                     openCheckout(
-                      isALevelTopic
+                      isElevenPlusTopic
+                        ? "prod-11plus-entrance-pack"
+                        : isALevelTopic
                         ? "prod-alevel-maths-pack"
                         : isEnglishTopic
                         ? "prod-gcse-english-language-pack"
@@ -538,7 +550,9 @@ export default function TopicLearningAndPracticePage({
                 >
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>
-                    {isALevelTopic
+                    {isElevenPlusTopic
+                      ? "Unlock 11+ Complete Pack · £34.99"
+                      : isALevelTopic
                       ? "Unlock A-Level Maths Pack · £49.99"
                       : isEnglishTopic
                       ? "Unlock English Language Pack · £39.99"

@@ -40,6 +40,14 @@ import {
   ALEVEL_MATHS_TOPICS,
   ALEVEL_MATHS_WEEKLY_PRODUCT_ITEM,
 } from "@/content/alevel-maths/topics";
+import { ELEVEN_PLUS_ASSESSMENTS } from "@/content/eleven-plus/assessments";
+import { ELEVEN_PLUS_LEARNING_RESOURCES } from "@/content/eleven-plus/learning-resources";
+import { ELEVEN_PLUS_QUESTIONS } from "@/content/eleven-plus/questions";
+import {
+  ELEVEN_PLUS_PACK_PRODUCT_ITEM,
+  ELEVEN_PLUS_TOPICS,
+  ELEVEN_PLUS_WEEKLY_PRODUCT_ITEM,
+} from "@/content/eleven-plus/topics";
 import {
   classifyMasteryStatus,
   estimateFoundationGrade,
@@ -172,6 +180,7 @@ function createInitialSeedState(): PlatformDatabaseState {
       ...GCSE_SCIENCE_TOPICS,
       ...GCSE_ENGLISH_TOPICS,
       ...ALEVEL_MATHS_TOPICS,
+      ...ELEVEN_PLUS_TOPICS,
     ],
     learningResources: [
       ...EDEXCEL_LEARNING_RESOURCES,
@@ -179,6 +188,7 @@ function createInitialSeedState(): PlatformDatabaseState {
       ...GCSE_SCIENCE_LEARNING_RESOURCES,
       ...GCSE_ENGLISH_LEARNING_RESOURCES,
       ...ALEVEL_MATHS_LEARNING_RESOURCES,
+      ...ELEVEN_PLUS_LEARNING_RESOURCES,
     ],
     questions: [
       ...EDEXCEL_FOUNDATION_QUESTIONS,
@@ -186,6 +196,7 @@ function createInitialSeedState(): PlatformDatabaseState {
       ...GCSE_SCIENCE_QUESTIONS,
       ...GCSE_ENGLISH_QUESTIONS,
       ...ALEVEL_MATHS_QUESTIONS,
+      ...ELEVEN_PLUS_QUESTIONS,
     ],
     assessmentTemplates: [
       ...EDEXCEL_ASSESSMENT_TEMPLATES,
@@ -193,6 +204,7 @@ function createInitialSeedState(): PlatformDatabaseState {
       ...GCSE_SCIENCE_ASSESSMENTS,
       ...GCSE_ENGLISH_ASSESSMENTS,
       ...ALEVEL_MATHS_ASSESSMENTS,
+      ...ELEVEN_PLUS_ASSESSMENTS,
     ],
     attempts: [],
     products: [
@@ -205,6 +217,8 @@ function createInitialSeedState(): PlatformDatabaseState {
       ENGLISH_WEEKLY_PRODUCT_ITEM,
       ALEVEL_MATHS_PACK_PRODUCT_ITEM,
       ALEVEL_MATHS_WEEKLY_PRODUCT_ITEM,
+      ELEVEN_PLUS_PACK_PRODUCT_ITEM,
+      ELEVEN_PLUS_WEEKLY_PRODUCT_ITEM,
     ],
     purchases: [],
     coupons: DEFAULT_COUPONS.map((c) => ({ ...c })),
@@ -322,6 +336,9 @@ export function getStudentEntitlements(
   const hasALevelMathsPack = studentPurchases.some(
     (p) => p.productId === "prod-alevel-maths-pack"
   );
+  const hasElevenPlusPack = studentPurchases.some(
+    (p) => p.productId === "prod-11plus-entrance-pack"
+  );
 
   const foundationWeekly = resolveWeeklySubState(
     state.purchases,
@@ -353,6 +370,12 @@ export function getStudentEntitlements(
     "prod-weekly-alevel-maths-membership",
     now
   );
+  const elevenPlusWeekly = resolveWeeklySubState(
+    state.purchases,
+    studentId,
+    "prod-weekly-11plus-membership",
+    now
+  );
 
   return {
     hasFreeDiagnostic: true,
@@ -361,6 +384,7 @@ export function getStudentEntitlements(
     hasSciencePack,
     hasEnglishPack,
     hasALevelMathsPack,
+    hasElevenPlusPack,
     hasWeeklyMembership: foundationWeekly.hasAccess,
     weeklySubscriptionStatus: foundationWeekly.status,
     weeklyPeriodEnd: foundationWeekly.periodEnd,
@@ -376,6 +400,9 @@ export function getStudentEntitlements(
     hasALevelMathsWeeklyMembership: alevelMathsWeekly.hasAccess,
     alevelMathsWeeklySubscriptionStatus: alevelMathsWeekly.status,
     alevelMathsWeeklyPeriodEnd: alevelMathsWeekly.periodEnd,
+    hasElevenPlusWeeklyMembership: elevenPlusWeekly.hasAccess,
+    elevenPlusWeeklySubscriptionStatus: elevenPlusWeekly.status,
+    elevenPlusWeeklyPeriodEnd: elevenPlusWeekly.periodEnd,
     purchasedProducts: studentPurchases,
   };
 }
@@ -604,7 +631,8 @@ export function recordProductPurchase(params: {
     params.productId === "prod-weekly-maths-higher-membership" ||
     params.productId === "prod-weekly-science-membership" ||
     params.productId === "prod-weekly-english-membership" ||
-    params.productId === "prod-weekly-alevel-maths-membership";
+    params.productId === "prod-weekly-alevel-maths-membership" ||
+    params.productId === "prod-weekly-11plus-membership";
   if (existing) {
     if (isWeekly) {
       const nowIso = new Date().toISOString();
@@ -1695,6 +1723,74 @@ export function createALevelWeeklySprintForDate(
   return template;
 }
 
+const ELEVEN_PLUS_WEEKLY_QUESTION_POOL = [
+  "q-11p-num-1",
+  "q-11p-num-2",
+  "q-11p-ratio-1",
+  "q-11p-ratio-2",
+  "q-11p-geom-1",
+  "q-11p-geom-2",
+  "q-11p-vr-1",
+  "q-11p-vr-2",
+  "q-11p-vr-3",
+  "q-11p-vr-4",
+  "q-11p-nvr-1",
+  "q-11p-nvr-2",
+];
+
+/**
+ * Generates a fresh 11+ Grammar Entrance Weekly Exam Sprint for Monday subscribers.
+ */
+export function createElevenPlusWeeklySprintForDate(
+  studentId: string,
+  releaseIso: string,
+  sprintNumber: number
+): AssessmentTemplate {
+  const db = readDb();
+  const sprintId = `weekly-11plus-auto-${studentId}-${releaseIso}`;
+  const existing = db.assessmentTemplates.find((t) => t.id === sprintId);
+  if (existing) return existing;
+
+  const questionMap = new Map(db.questions.map((q) => [q.id, q]));
+  const picked: string[] = [];
+  let totalMarks = 0;
+
+  for (let i = 0; i < 4; i++) {
+    const qId =
+      ELEVEN_PLUS_WEEKLY_QUESTION_POOL[
+        (sprintNumber * 3 + i) % ELEVEN_PLUS_WEEKLY_QUESTION_POOL.length
+      ];
+    const q = questionMap.get(qId);
+    if (q) {
+      picked.push(q.id);
+      totalMarks += q.totalMarks;
+    }
+  }
+
+  const readableDate = formatReadableMonday(releaseIso);
+  const template: AssessmentTemplate = {
+    id: sprintId,
+    specId: "spec-edexcel-1ma1",
+    slug: sprintId,
+    title: `11+ Monday Sprint #${sprintNumber}: Maths, VR & NVR`,
+    subtitle: `20-minute 11+ Grammar Entrance weekly exam generated for Monday ${readableDate}.`,
+    mode: "WEEKLY_CHALLENGE",
+    calculatorPolicy: "NON_CALCULATOR",
+    timeLimitMinutes: 20,
+    totalMarks,
+    passMarkGrade4: Math.max(1, Math.round(totalMarks * 0.6)),
+    requiresEntitlement: "WEEKLY_ELEVEN_PLUS_MEMBERSHIP",
+    releaseWeekLabel: `11+ · Monday ${readableDate}`,
+    ownerStudentId: studentId,
+    releasedAt: `${releaseIso}T06:00:00Z`,
+    questionIds: picked,
+  };
+
+  db.assessmentTemplates.unshift(template);
+  writeDb(db);
+  return template;
+}
+
 export function ensureWeeklySprintsForStudent(studentId: string): void {
   const db = readDb();
   const entitlements = getStudentEntitlements(db, studentId);
@@ -1860,6 +1956,39 @@ export function ensureWeeklySprintsForStudent(studentId: string): void {
         const expectedId = `weekly-alevel-auto-${studentId}-${isoDate}`;
         if (!currentDb.assessmentTemplates.some((t) => t.id === expectedId)) {
           createALevelWeeklySprintForDate(studentId, isoDate, index + 1);
+        }
+      });
+    }
+  }
+
+  if (entitlements.hasElevenPlusWeeklyMembership) {
+    const epSubs = db.purchases.filter(
+      (p) =>
+        p.beneficiaryStudentId === studentId &&
+        p.productId === "prod-weekly-11plus-membership" &&
+        (p.status === "COMPLETED" ||
+          (p.status === "CANCELLED" &&
+            now <= new Date(p.currentPeriodEnd || addOneMonthIso(p.createdAt))))
+    );
+    if (epSubs.length > 0) {
+      const earliest = [...epSubs].sort((a, b) =>
+        a.createdAt.localeCompare(b.createdAt)
+      )[0];
+      const latest = [...epSubs].sort((a, b) =>
+        b.createdAt.localeCompare(a.createdAt)
+      )[0];
+      const cutoffDate =
+        latest.status === "CANCELLED" && latest.currentPeriodEnd
+          ? new Date(
+              Math.min(now.getTime(), new Date(latest.currentPeriodEnd).getTime())
+            )
+          : now;
+      const dueDates = getDueSprintDatesSince(earliest.createdAt, cutoffDate);
+      dueDates.forEach((isoDate, index) => {
+        const currentDb = readDb();
+        const expectedId = `weekly-11plus-auto-${studentId}-${isoDate}`;
+        if (!currentDb.assessmentTemplates.some((t) => t.id === expectedId)) {
+          createElevenPlusWeeklySprintForDate(studentId, isoDate, index + 1);
         }
       });
     }

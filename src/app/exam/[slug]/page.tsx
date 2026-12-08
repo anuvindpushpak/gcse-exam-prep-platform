@@ -150,6 +150,8 @@ function ExaminationSimulatorInner({ slug }: { slug: string }) {
       !entitlements.hasEnglishPack) ||
     (template.requiresEntitlement === "ALEVEL_MATHS_PACK" &&
       !entitlements.hasALevelMathsPack) ||
+    (template.requiresEntitlement === "ELEVEN_PLUS_PACK" &&
+      !entitlements.hasElevenPlusPack) ||
     (template.requiresEntitlement === "WEEKLY_MEMBERSHIP" &&
       !entitlements.hasWeeklyMembership) ||
     (template.requiresEntitlement === "WEEKLY_HIGHER_MEMBERSHIP" &&
@@ -159,10 +161,16 @@ function ExaminationSimulatorInner({ slug }: { slug: string }) {
     (template.requiresEntitlement === "WEEKLY_ENGLISH_MEMBERSHIP" &&
       !entitlements.hasEnglishWeeklyMembership) ||
     (template.requiresEntitlement === "WEEKLY_ALEVEL_MATHS_MEMBERSHIP" &&
-      !entitlements.hasALevelMathsWeeklyMembership);
+      !entitlements.hasALevelMathsWeeklyMembership) ||
+    (template.requiresEntitlement === "WEEKLY_ELEVEN_PLUS_MEMBERSHIP" &&
+      !entitlements.hasElevenPlusWeeklyMembership);
 
   const lockProductId =
-    template.requiresEntitlement === "ALEVEL_MATHS_PACK"
+    template.requiresEntitlement === "ELEVEN_PLUS_PACK"
+      ? "prod-11plus-entrance-pack"
+      : template.requiresEntitlement === "WEEKLY_ELEVEN_PLUS_MEMBERSHIP"
+      ? "prod-weekly-11plus-membership"
+      : template.requiresEntitlement === "ALEVEL_MATHS_PACK"
       ? "prod-alevel-maths-pack"
       : template.requiresEntitlement === "WEEKLY_ALEVEL_MATHS_MEMBERSHIP"
       ? "prod-weekly-alevel-maths-membership"
@@ -183,7 +191,11 @@ function ExaminationSimulatorInner({ slug }: { slug: string }) {
       : "prod-gcse-maths-grade4-pack";
 
   const lockCtaLabel =
-    template.requiresEntitlement === "ALEVEL_MATHS_PACK"
+    template.requiresEntitlement === "ELEVEN_PLUS_PACK"
+      ? "Unlock 11+ Complete Pack · £34.99"
+      : template.requiresEntitlement === "WEEKLY_ELEVEN_PLUS_MEMBERSHIP"
+      ? "Join Weekly 11+ Membership · £7.99/mo"
+      : template.requiresEntitlement === "ALEVEL_MATHS_PACK"
       ? "Unlock A-Level Maths Pack · £49.99"
       : template.requiresEntitlement === "WEEKLY_ALEVEL_MATHS_MEMBERSHIP"
       ? "Join Weekly A-Level Membership · £9.99/mo"
@@ -213,7 +225,11 @@ function ExaminationSimulatorInner({ slug }: { slug: string }) {
           {template.title}
         </h1>
         <p className="text-base text-[#57554F] leading-relaxed">
-          {template.requiresEntitlement === "ALEVEL_MATHS_PACK"
+          {template.requiresEntitlement === "ELEVEN_PLUS_PACK"
+            ? "This examination paper is included in the 11+ Grammar Entrance Complete Pack (£34.99). Unlock Maths, Verbal & Non-Verbal Reasoning mocks and all 6 modules."
+            : template.requiresEntitlement === "WEEKLY_ELEVEN_PLUS_MEMBERSHIP"
+            ? "This weekly practice paper is included in the Weekly 11+ Grammar Practice Membership (£7.99/month) with new Monday sprints."
+            : template.requiresEntitlement === "ALEVEL_MATHS_PACK"
             ? "This examination paper is included in the A-Level Mathematics Complete Pack (£49.99). Unlock Pure, Mechanics & Statistics mocks and all 6 modules."
             : template.requiresEntitlement === "WEEKLY_ALEVEL_MATHS_MEMBERSHIP"
             ? "This weekly practice paper is included in the Weekly A-Level Maths Practice Membership (£9.99/month) with new Monday sprints."

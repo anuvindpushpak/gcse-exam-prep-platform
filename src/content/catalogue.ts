@@ -134,8 +134,10 @@ export const GLOBAL_EXAM_CATALOGUE: ExamCatalogueEntry[] = [
       "Develop calm speed and accuracy across Mathematics, Verbal & Non-Verbal Reasoning.",
     description:
       "Structured baseline diagnostics, timed section practice, and transparent guardian readiness reporting designed for selective school entrance examinations.",
-    availabilityStatus: "Planned Release",
-    isAvailable: false,
+    availabilityStatus: "Available Now",
+    isAvailable: true,
+    productHref: "/eleven-plus",
+    diagnosticHref: "/exam/11-plus-grammar-entrance-baseline-diagnostic",
   },
   {
     id: "uk-alevel-maths",

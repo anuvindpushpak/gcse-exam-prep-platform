@@ -44,6 +44,9 @@ export default function ExamRoomSelectionPage() {
   const hasALevelMathsPack = Boolean(
     isAuthenticated && entitlements.hasALevelMathsPack
   );
+  const hasElevenPlusPack = Boolean(
+    isAuthenticated && entitlements.hasElevenPlusPack
+  );
   const hasWeeklyAccess = isAuthenticated && entitlements.hasWeeklyMembership;
   const hasHigherWeeklyAccess = Boolean(
     isAuthenticated && entitlements.hasHigherWeeklyMembership
@@ -56,6 +59,9 @@ export default function ExamRoomSelectionPage() {
   );
   const hasALevelMathsWeeklyAccess = Boolean(
     isAuthenticated && entitlements.hasALevelMathsWeeklyMembership
+  );
+  const hasElevenPlusWeeklyAccess = Boolean(
+    isAuthenticated && entitlements.hasElevenPlusWeeklyMembership
   );
 
   const diagnosticTemplate =
@@ -74,12 +80,18 @@ export default function ExamRoomSelectionPage() {
   const alevelDiagnosticTemplate = assessmentTemplates.find(
     (t) => t.id === "diag-alevel-maths"
   );
+  const elevenPlusDiagnosticTemplate = assessmentTemplates.find(
+    (t) => t.id === "diag-11plus-entrance"
+  );
 
   const mockTemplates = assessmentTemplates.filter(
     (t) => t.mode === "MOCK_EXAM"
   );
 
   const lockedMocks = mockTemplates.filter((m) => {
+    if (m.requiresEntitlement === "ELEVEN_PLUS_PACK") {
+      return !hasElevenPlusPack;
+    }
     if (m.requiresEntitlement === "ALEVEL_MATHS_PACK") {
       return !hasALevelMathsPack;
     }
@@ -114,7 +126,8 @@ export default function ExamRoomSelectionPage() {
         (m.requiresEntitlement === "HIGHER_PACK" && hasHigherPack) ||
         (m.requiresEntitlement === "SCIENCE_PACK" && hasSciencePack) ||
         (m.requiresEntitlement === "ENGLISH_PACK" && hasEnglishPack) ||
-        (m.requiresEntitlement === "ALEVEL_MATHS_PACK" && hasALevelMathsPack)
+        (m.requiresEntitlement === "ALEVEL_MATHS_PACK" && hasALevelMathsPack) ||
+        (m.requiresEntitlement === "ELEVEN_PLUS_PACK" && hasElevenPlusPack)
       ) {
         list.push(m);
       }
@@ -129,7 +142,9 @@ export default function ExamRoomSelectionPage() {
         (w.requiresEntitlement === "WEEKLY_ENGLISH_MEMBERSHIP" &&
           hasEnglishWeeklyAccess) ||
         (w.requiresEntitlement === "WEEKLY_ALEVEL_MATHS_MEMBERSHIP" &&
-          hasALevelMathsWeeklyAccess)
+          hasALevelMathsWeeklyAccess) ||
+        (w.requiresEntitlement === "WEEKLY_ELEVEN_PLUS_MEMBERSHIP" &&
+          hasElevenPlusWeeklyAccess)
       ) {
         list.push(w);
       }
@@ -144,11 +159,13 @@ export default function ExamRoomSelectionPage() {
     hasSciencePack,
     hasEnglishPack,
     hasALevelMathsPack,
+    hasElevenPlusPack,
     hasWeeklyAccess,
     hasHigherWeeklyAccess,
     hasScienceWeeklyAccess,
     hasEnglishWeeklyAccess,
     hasALevelMathsWeeklyAccess,
+    hasElevenPlusWeeklyAccess,
   ]);
 
   return (
@@ -482,17 +499,50 @@ export default function ExamRoomSelectionPage() {
               </div>
             )}
 
-            {/* If Signed In with Full Pack, Higher Pack, Science Pack, English Pack, A-Level Pack, or Weekly Membership, Show Unlocked Mocks & Sprints Grid Right Here */}
+            {/* 11+ Grammar Entrance Baseline Diagnostic (Free for All Visitors) */}
+            {elevenPlusDiagnosticTemplate && (
+              <div className="rounded-3xl border border-[#E8E4DB] bg-white p-7 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                <div className="space-y-2 max-w-2xl">
+                  <div className="flex items-center gap-2.5 text-xs">
+                    <span className="rounded-full bg-[#E6F0EC] px-3 py-0.5 font-semibold text-[#0F4C3A]">
+                      FREE · 11+ Grammar Entrance (Year 5–6)
+                    </span>
+                    <span className="text-[#6E6B64]">
+                      {elevenPlusDiagnosticTemplate.questionIds.length} Questions ·{" "}
+                      {elevenPlusDiagnosticTemplate.timeLimitMinutes} mins
+                    </span>
+                  </div>
+                  <h3 className="font-serif text-xl font-medium text-[#141413]">
+                    {elevenPlusDiagnosticTemplate.title}
+                  </h3>
+                  <p className="text-sm text-[#57554F]">
+                    {elevenPlusDiagnosticTemplate.subtitle}
+                  </p>
+                </div>
+
+                <Link
+                  href={`/exam/${elevenPlusDiagnosticTemplate.slug}`}
+                  className="shrink-0 inline-flex items-center gap-2 rounded-full bg-[#141413] px-6 py-3 text-xs font-semibold text-white hover:bg-[#0F4C3A] transition-colors"
+                >
+                  <span>Start 11+ Diagnostic</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            )}
+
+            {/* If Signed In with Full Pack, Higher Pack, Science Pack, English Pack, A-Level Pack, 11+ Pack, or Weekly Membership, Show Unlocked Mocks & Sprints Grid Right Here */}
             {(hasFullPack ||
               hasHigherPack ||
               hasSciencePack ||
               hasEnglishPack ||
               hasALevelMathsPack ||
+              hasElevenPlusPack ||
               hasWeeklyAccess ||
               hasHigherWeeklyAccess ||
               hasScienceWeeklyAccess ||
               hasEnglishWeeklyAccess ||
-              hasALevelMathsWeeklyAccess) &&
+              hasALevelMathsWeeklyAccess ||
+              hasElevenPlusWeeklyAccess) &&
               unlockedTemplates.length > 1 && (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {unlockedTemplates
@@ -627,6 +677,8 @@ export default function ExamRoomSelectionPage() {
                   mock.requiresEntitlement === "ENGLISH_PACK";
                 const isALevelMock =
                   mock.requiresEntitlement === "ALEVEL_MATHS_PACK";
+                const isElevenPlusMock =
+                  mock.requiresEntitlement === "ELEVEN_PLUS_PACK";
                 return (
                   <div
                     key={mock.id}
@@ -642,7 +694,9 @@ export default function ExamRoomSelectionPage() {
                         <span className="inline-flex items-center gap-1 rounded-full bg-[#FAF9F5] border border-[#E8E4DB] px-2.5 py-0.5 text-[10px] font-semibold text-[#6E6B64]">
                           <Lock className="h-3 w-3" />
                           <span>
-                            {isALevelMock
+                            {isElevenPlusMock
+                              ? "11+ Entrance"
+                              : isALevelMock
                               ? "A-Level Maths"
                               : isEnglishMock
                               ? "English Language"
@@ -673,7 +727,9 @@ export default function ExamRoomSelectionPage() {
                         type="button"
                         onClick={() =>
                           openCheckout(
-                            isALevelMock
+                            isElevenPlusMock
+                              ? "prod-11plus-entrance-pack"
+                              : isALevelMock
                               ? "prod-alevel-maths-pack"
                               : isEnglishMock
                               ? "prod-gcse-english-language-pack"
