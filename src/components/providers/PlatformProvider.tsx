@@ -476,12 +476,16 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
           hasFullPack={data.entitlements.hasFullPack}
           hasHigherPack={Boolean(data.entitlements.hasHigherPack)}
           hasSciencePack={Boolean(data.entitlements.hasSciencePack)}
+          hasEnglishPack={Boolean(data.entitlements.hasEnglishPack)}
           hasWeeklyMembership={data.entitlements.hasWeeklyMembership}
           hasHigherWeeklyMembership={Boolean(
             data.entitlements.hasHigherWeeklyMembership
           )}
           hasScienceWeeklyMembership={Boolean(
             data.entitlements.hasScienceWeeklyMembership
+          )}
+          hasEnglishWeeklyMembership={Boolean(
+            data.entitlements.hasEnglishWeeklyMembership
           )}
           onPurchaseSuccess={purchaseProduct}
         />

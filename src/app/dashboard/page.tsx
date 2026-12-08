@@ -526,11 +526,15 @@ export default function StudentDashboardPage() {
               </h2>
               <div className="space-y-4">
                 {mockExams.map((mock) => {
+                  const isEnglishMock =
+                    mock.requiresEntitlement === "ENGLISH_PACK";
                   const isScienceMock =
                     mock.requiresEntitlement === "SCIENCE_PACK";
                   const isHigherMock =
                     mock.requiresEntitlement === "HIGHER_PACK";
-                  const isLocked = isScienceMock
+                  const isLocked = isEnglishMock
+                    ? !entitlements.hasEnglishPack
+                    : isScienceMock
                     ? !entitlements.hasSciencePack
                     : isHigherMock
                     ? !entitlements.hasHigherPack
@@ -547,7 +551,9 @@ export default function StudentDashboardPage() {
                       <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-3 text-xs text-[#6E6B64]">
                           <span className="font-mono font-semibold text-[#0F4C3A]">
-                            {isScienceMock
+                            {isEnglishMock
+                              ? `ENGLISH PAPER ${mock.paperNumber} · READING & CRAFT`
+                              : isScienceMock
                               ? `SCIENCE PAPER ${mock.paperNumber} · CALCULATOR`
                               : mock.calculatorPolicy === "NON_CALCULATOR"
                               ? `PAPER 1${isHigherMock ? "H" : "F"} · NON-CALCULATOR`
@@ -576,7 +582,9 @@ export default function StudentDashboardPage() {
                             type="button"
                             onClick={() =>
                               openCheckout(
-                                isScienceMock
+                                isEnglishMock
+                                  ? "prod-gcse-english-language-pack"
+                                  : isScienceMock
                                   ? "prod-gcse-combined-science-pack"
                                   : isHigherMock
                                   ? "prod-gcse-maths-higher-pack"
@@ -706,7 +714,11 @@ export default function StudentDashboardPage() {
                     wc.requiresEntitlement === "WEEKLY_HIGHER_MEMBERSHIP";
                   const isScienceSprint =
                     wc.requiresEntitlement === "WEEKLY_SCIENCE_MEMBERSHIP";
-                  const isLocked = isScienceSprint
+                  const isEnglishSprint =
+                    wc.requiresEntitlement === "WEEKLY_ENGLISH_MEMBERSHIP";
+                  const isLocked = isEnglishSprint
+                    ? !entitlements.hasEnglishWeeklyMembership
+                    : isScienceSprint
                     ? !entitlements.hasScienceWeeklyMembership
                     : isHigherSprint
                     ? !entitlements.hasHigherWeeklyMembership
@@ -746,7 +758,9 @@ export default function StudentDashboardPage() {
                             type="button"
                             onClick={() =>
                               openCheckout(
-                                isScienceSprint
+                                isEnglishSprint
+                                  ? "prod-weekly-english-membership"
+                                  : isScienceSprint
                                   ? "prod-weekly-science-membership"
                                   : isHigherSprint
                                   ? "prod-weekly-maths-higher-membership"
@@ -757,7 +771,9 @@ export default function StudentDashboardPage() {
                           >
                             <Lock className="h-3.5 w-3.5" />
                             <span>
-                              {isScienceSprint
+                              {isEnglishSprint
+                                ? "Unlock Weekly English Membership · £7.99/mo"
+                                : isScienceSprint
                                 ? "Unlock Weekly Science Membership · £7.99/mo"
                                 : isHigherSprint
                                 ? "Unlock Higher Weekly Membership · £7.99/mo"

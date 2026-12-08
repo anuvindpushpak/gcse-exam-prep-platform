@@ -24,6 +24,14 @@ import {
   SCIENCE_PACK_PRODUCT_ITEM,
   SCIENCE_WEEKLY_PRODUCT_ITEM,
 } from "@/content/gcse-combined-science/topics";
+import { GCSE_ENGLISH_ASSESSMENTS } from "@/content/gcse-english-language/assessments";
+import { GCSE_ENGLISH_LEARNING_RESOURCES } from "@/content/gcse-english-language/learning-resources";
+import { GCSE_ENGLISH_QUESTIONS } from "@/content/gcse-english-language/questions";
+import {
+  ENGLISH_PACK_PRODUCT_ITEM,
+  ENGLISH_WEEKLY_PRODUCT_ITEM,
+  GCSE_ENGLISH_TOPICS,
+} from "@/content/gcse-english-language/topics";
 import {
   classifyMasteryStatus,
   estimateFoundationGrade,
@@ -154,21 +162,25 @@ function createInitialSeedState(): PlatformDatabaseState {
       ...EDEXCEL_FOUNDATION_TOPICS,
       ...EDEXCEL_HIGHER_TOPICS,
       ...GCSE_SCIENCE_TOPICS,
+      ...GCSE_ENGLISH_TOPICS,
     ],
     learningResources: [
       ...EDEXCEL_LEARNING_RESOURCES,
       ...EDEXCEL_HIGHER_LEARNING_RESOURCES,
       ...GCSE_SCIENCE_LEARNING_RESOURCES,
+      ...GCSE_ENGLISH_LEARNING_RESOURCES,
     ],
     questions: [
       ...EDEXCEL_FOUNDATION_QUESTIONS,
       ...EDEXCEL_HIGHER_QUESTIONS,
       ...GCSE_SCIENCE_QUESTIONS,
+      ...GCSE_ENGLISH_QUESTIONS,
     ],
     assessmentTemplates: [
       ...EDEXCEL_ASSESSMENT_TEMPLATES,
       ...EDEXCEL_HIGHER_ASSESSMENTS,
       ...GCSE_SCIENCE_ASSESSMENTS,
+      ...GCSE_ENGLISH_ASSESSMENTS,
     ],
     attempts: [],
     products: [
@@ -177,6 +189,8 @@ function createInitialSeedState(): PlatformDatabaseState {
       HIGHER_WEEKLY_PRODUCT_ITEM,
       SCIENCE_PACK_PRODUCT_ITEM,
       SCIENCE_WEEKLY_PRODUCT_ITEM,
+      ENGLISH_PACK_PRODUCT_ITEM,
+      ENGLISH_WEEKLY_PRODUCT_ITEM,
     ],
     purchases: [],
     coupons: DEFAULT_COUPONS.map((c) => ({ ...c })),
@@ -288,6 +302,9 @@ export function getStudentEntitlements(
   const hasSciencePack = studentPurchases.some(
     (p) => p.productId === "prod-gcse-combined-science-pack"
   );
+  const hasEnglishPack = studentPurchases.some(
+    (p) => p.productId === "prod-gcse-english-language-pack"
+  );
 
   const foundationWeekly = resolveWeeklySubState(
     state.purchases,
@@ -307,12 +324,19 @@ export function getStudentEntitlements(
     "prod-weekly-science-membership",
     now
   );
+  const englishWeekly = resolveWeeklySubState(
+    state.purchases,
+    studentId,
+    "prod-weekly-english-membership",
+    now
+  );
 
   return {
     hasFreeDiagnostic: true,
     hasFullPack,
     hasHigherPack,
     hasSciencePack,
+    hasEnglishPack,
     hasWeeklyMembership: foundationWeekly.hasAccess,
     weeklySubscriptionStatus: foundationWeekly.status,
     weeklyPeriodEnd: foundationWeekly.periodEnd,
@@ -322,6 +346,9 @@ export function getStudentEntitlements(
     hasScienceWeeklyMembership: scienceWeekly.hasAccess,
     scienceWeeklySubscriptionStatus: scienceWeekly.status,
     scienceWeeklyPeriodEnd: scienceWeekly.periodEnd,
+    hasEnglishWeeklyMembership: englishWeekly.hasAccess,
+    englishWeeklySubscriptionStatus: englishWeekly.status,
+    englishWeeklyPeriodEnd: englishWeekly.periodEnd,
     purchasedProducts: studentPurchases,
   };
 }
@@ -548,7 +575,8 @@ export function recordProductPurchase(params: {
   const isWeekly =
     params.productId === "prod-weekly-maths-membership" ||
     params.productId === "prod-weekly-maths-higher-membership" ||
-    params.productId === "prod-weekly-science-membership";
+    params.productId === "prod-weekly-science-membership" ||
+    params.productId === "prod-weekly-english-membership";
   if (existing) {
     if (isWeekly) {
       const nowIso = new Date().toISOString();
@@ -1503,6 +1531,74 @@ export function createScienceWeeklySprintForDate(
   return template;
 }
 
+const ENGLISH_WEEKLY_QUESTION_POOL = [
+  "q-eng-read-1",
+  "q-eng-read-2",
+  "q-eng-lang-1",
+  "q-eng-lang-2",
+  "q-eng-struct-1",
+  "q-eng-struct-2",
+  "q-eng-eval-1",
+  "q-eng-eval-2",
+  "q-eng-trans-1",
+  "q-eng-trans-2",
+  "q-eng-spag-1",
+  "q-eng-spag-2",
+];
+
+/**
+ * Generates a fresh GCSE English Language Weekly Exam Sprint for Monday subscribers.
+ */
+export function createEnglishWeeklySprintForDate(
+  studentId: string,
+  releaseIso: string,
+  sprintNumber: number
+): AssessmentTemplate {
+  const db = readDb();
+  const sprintId = `weekly-english-auto-${studentId}-${releaseIso}`;
+  const existing = db.assessmentTemplates.find((t) => t.id === sprintId);
+  if (existing) return existing;
+
+  const questionMap = new Map(db.questions.map((q) => [q.id, q]));
+  const picked: string[] = [];
+  let totalMarks = 0;
+
+  for (let i = 0; i < 4; i++) {
+    const qId =
+      ENGLISH_WEEKLY_QUESTION_POOL[
+        (sprintNumber * 3 + i) % ENGLISH_WEEKLY_QUESTION_POOL.length
+      ];
+    const q = questionMap.get(qId);
+    if (q) {
+      picked.push(q.id);
+      totalMarks += q.totalMarks;
+    }
+  }
+
+  const readableDate = formatReadableMonday(releaseIso);
+  const template: AssessmentTemplate = {
+    id: sprintId,
+    specId: "spec-edexcel-1ma1",
+    slug: sprintId,
+    title: `English Monday Sprint #${sprintNumber}: AO1–AO6 Practice`,
+    subtitle: `20-minute GCSE English Language weekly exam generated for Monday ${readableDate}.`,
+    mode: "WEEKLY_CHALLENGE",
+    calculatorPolicy: "NON_CALCULATOR",
+    timeLimitMinutes: 20,
+    totalMarks,
+    passMarkGrade4: Math.max(1, Math.round(totalMarks * 0.6)),
+    requiresEntitlement: "WEEKLY_ENGLISH_MEMBERSHIP",
+    releaseWeekLabel: `English · Monday ${readableDate}`,
+    ownerStudentId: studentId,
+    releasedAt: `${releaseIso}T06:00:00Z`,
+    questionIds: picked,
+  };
+
+  db.assessmentTemplates.unshift(template);
+  writeDb(db);
+  return template;
+}
+
 export function ensureWeeklySprintsForStudent(studentId: string): void {
   const db = readDb();
   const entitlements = getStudentEntitlements(db, studentId);
@@ -1602,6 +1698,39 @@ export function ensureWeeklySprintsForStudent(studentId: string): void {
         const expectedId = `weekly-science-auto-${studentId}-${isoDate}`;
         if (!currentDb.assessmentTemplates.some((t) => t.id === expectedId)) {
           createScienceWeeklySprintForDate(studentId, isoDate, index + 1);
+        }
+      });
+    }
+  }
+
+  if (entitlements.hasEnglishWeeklyMembership) {
+    const eSubs = db.purchases.filter(
+      (p) =>
+        p.beneficiaryStudentId === studentId &&
+        p.productId === "prod-weekly-english-membership" &&
+        (p.status === "COMPLETED" ||
+          (p.status === "CANCELLED" &&
+            now <= new Date(p.currentPeriodEnd || addOneMonthIso(p.createdAt))))
+    );
+    if (eSubs.length > 0) {
+      const earliest = [...eSubs].sort((a, b) =>
+        a.createdAt.localeCompare(b.createdAt)
+      )[0];
+      const latest = [...eSubs].sort((a, b) =>
+        b.createdAt.localeCompare(a.createdAt)
+      )[0];
+      const cutoffDate =
+        latest.status === "CANCELLED" && latest.currentPeriodEnd
+          ? new Date(
+              Math.min(now.getTime(), new Date(latest.currentPeriodEnd).getTime())
+            )
+          : now;
+      const dueDates = getDueSprintDatesSince(earliest.createdAt, cutoffDate);
+      dueDates.forEach((isoDate, index) => {
+        const currentDb = readDb();
+        const expectedId = `weekly-english-auto-${studentId}-${isoDate}`;
+        if (!currentDb.assessmentTemplates.some((t) => t.id === expectedId)) {
+          createEnglishWeeklySprintForDate(studentId, isoDate, index + 1);
         }
       });
     }

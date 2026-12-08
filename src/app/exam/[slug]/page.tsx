@@ -146,15 +146,23 @@ function ExaminationSimulatorInner({ slug }: { slug: string }) {
       !entitlements.hasHigherPack) ||
     (template.requiresEntitlement === "SCIENCE_PACK" &&
       !entitlements.hasSciencePack) ||
+    (template.requiresEntitlement === "ENGLISH_PACK" &&
+      !entitlements.hasEnglishPack) ||
     (template.requiresEntitlement === "WEEKLY_MEMBERSHIP" &&
       !entitlements.hasWeeklyMembership) ||
     (template.requiresEntitlement === "WEEKLY_HIGHER_MEMBERSHIP" &&
       !entitlements.hasHigherWeeklyMembership) ||
     (template.requiresEntitlement === "WEEKLY_SCIENCE_MEMBERSHIP" &&
-      !entitlements.hasScienceWeeklyMembership);
+      !entitlements.hasScienceWeeklyMembership) ||
+    (template.requiresEntitlement === "WEEKLY_ENGLISH_MEMBERSHIP" &&
+      !entitlements.hasEnglishWeeklyMembership);
 
   const lockProductId =
-    template.requiresEntitlement === "SCIENCE_PACK"
+    template.requiresEntitlement === "ENGLISH_PACK"
+      ? "prod-gcse-english-language-pack"
+      : template.requiresEntitlement === "WEEKLY_ENGLISH_MEMBERSHIP"
+      ? "prod-weekly-english-membership"
+      : template.requiresEntitlement === "SCIENCE_PACK"
       ? "prod-gcse-combined-science-pack"
       : template.requiresEntitlement === "WEEKLY_SCIENCE_MEMBERSHIP"
       ? "prod-weekly-science-membership"
@@ -167,7 +175,11 @@ function ExaminationSimulatorInner({ slug }: { slug: string }) {
       : "prod-gcse-maths-grade4-pack";
 
   const lockCtaLabel =
-    template.requiresEntitlement === "SCIENCE_PACK"
+    template.requiresEntitlement === "ENGLISH_PACK"
+      ? "Unlock English Language Pack · £39.99"
+      : template.requiresEntitlement === "WEEKLY_ENGLISH_MEMBERSHIP"
+      ? "Join Weekly English Membership · £7.99/mo"
+      : template.requiresEntitlement === "SCIENCE_PACK"
       ? "Unlock Combined Science Pack · £44.99"
       : template.requiresEntitlement === "WEEKLY_SCIENCE_MEMBERSHIP"
       ? "Join Weekly Science Membership · £7.99/mo"
@@ -189,7 +201,11 @@ function ExaminationSimulatorInner({ slug }: { slug: string }) {
           {template.title}
         </h1>
         <p className="text-base text-[#57554F] leading-relaxed">
-          {template.requiresEntitlement === "SCIENCE_PACK"
+          {template.requiresEntitlement === "ENGLISH_PACK"
+            ? "This examination paper is included in the GCSE English Language Preparation Pack (£39.99). Unlock Paper 1 & Paper 2 mocks and all AO1–AO6 modules."
+            : template.requiresEntitlement === "WEEKLY_ENGLISH_MEMBERSHIP"
+            ? "This weekly practice paper is included in the Weekly GCSE English Language Practice Membership (£7.99/month) with new Monday sprints."
+            : template.requiresEntitlement === "SCIENCE_PACK"
             ? "This examination paper is included in the GCSE Combined Science (Trilogy) Pack (£44.99). Unlock instant access to Biology, Chemistry & Physics mocks and complete topic banks."
             : template.requiresEntitlement === "WEEKLY_SCIENCE_MEMBERSHIP"
             ? "This weekly practice paper is included in the Weekly GCSE Combined Science Practice Membership (£7.99/month) with new Monday sprints."
@@ -1046,43 +1062,79 @@ function ExaminationSimulatorInner({ slug }: { slug: string }) {
           )}
 
           {/* Final Answer Input */}
-          <div className="space-y-2 pt-2">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6E6B64]">
-              Final Answer [{currentQuestion.markScheme.finalMarkCode}]
-            </label>
-            <div className="flex items-center gap-3 max-w-md">
-              {currentQuestion.answerPrefix && (
-                <span className="text-base font-mono font-medium text-[#3D3B37]">
-                  {currentQuestion.answerPrefix}
-                </span>
-              )}
-              <input
-                type="text"
-                placeholder="Enter final answer..."
-                value={finalAnswers[currentQuestion.id] || ""}
-                onFocus={() =>
-                  setFocusedField({ questionId: currentQuestion.id })
-                }
-                onChange={(e) =>
-                  setFinalAnswers((prev) => ({
-                    ...prev,
-                    [currentQuestion.id]: e.target.value,
-                  }))
-                }
-                className="w-full rounded-xl border border-[#D5CFC2] bg-[#FAF9F5] px-4 py-3.5 text-base font-mono font-medium text-[#141413] focus:border-[#0F4C3A] focus:bg-white focus:outline-none"
-              />
-              {currentQuestion.answerUnit && (
-                <span className="text-base font-medium text-[#3D3B37]">
-                  {currentQuestion.answerUnit}
-                </span>
-              )}
+          {currentQuestion.questionType === "MULTIPLE_CHOICE" &&
+          currentQuestion.options &&
+          currentQuestion.options.length > 0 ? (
+            <div className="space-y-3 pt-2">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#6E6B64]">
+                Select the Best Answer [{currentQuestion.markScheme.finalMarkCode}]
+              </label>
+              <div className="space-y-2.5">
+                {currentQuestion.options.map((opt) => {
+                  const selected = finalAnswers[currentQuestion.id] === opt;
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() =>
+                        setFinalAnswers((prev) => ({
+                          ...prev,
+                          [currentQuestion.id]: opt,
+                        }))
+                      }
+                      className={`w-full text-left rounded-2xl border px-5 py-4 text-sm leading-relaxed transition-all ${
+                        selected
+                          ? "border-[#0F4C3A] bg-[#E6F0EC] text-[#141413] font-medium ring-1 ring-[#0F4C3A]"
+                          : "border-[#E8E4DB] bg-[#FAF9F5] text-[#3D3B37] hover:border-[#0F4C3A] hover:bg-white"
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          ) : (
+            <>
+              <div className="space-y-2 pt-2">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#6E6B64]">
+                  Final Answer [{currentQuestion.markScheme.finalMarkCode}]
+                </label>
+                <div className="flex items-center gap-3 max-w-md">
+                  {currentQuestion.answerPrefix && (
+                    <span className="text-base font-mono font-medium text-[#3D3B37]">
+                      {currentQuestion.answerPrefix}
+                    </span>
+                  )}
+                  <input
+                    type="text"
+                    placeholder="Enter final answer..."
+                    value={finalAnswers[currentQuestion.id] || ""}
+                    onFocus={() =>
+                      setFocusedField({ questionId: currentQuestion.id })
+                    }
+                    onChange={(e) =>
+                      setFinalAnswers((prev) => ({
+                        ...prev,
+                        [currentQuestion.id]: e.target.value,
+                      }))
+                    }
+                    className="w-full rounded-xl border border-[#D5CFC2] bg-[#FAF9F5] px-4 py-3.5 text-base font-mono font-medium text-[#141413] focus:border-[#0F4C3A] focus:bg-white focus:outline-none"
+                  />
+                  {currentQuestion.answerUnit && (
+                    <span className="text-base font-medium text-[#3D3B37]">
+                      {currentQuestion.answerUnit}
+                    </span>
+                  )}
+                </div>
+              </div>
 
-          <MathKeypad
-            onInsert={handleKeypadInsert}
-            onClear={handleKeypadClear}
-          />
+              <MathKeypad
+                onInsert={handleKeypadInsert}
+                onClear={handleKeypadClear}
+              />
+            </>
+          )}
 
           {/* Previous / Next Footer */}
           <div className="flex items-center justify-between border-t border-[#E8E4DB] pt-6">

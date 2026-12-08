@@ -294,7 +294,9 @@ function ProductsTrustShowcaseContent() {
                         <span>Available Now</span>
                       </span>
                       <span className="rounded-full border border-[#E8E4DB] bg-white px-3 py-1 text-xs font-medium text-[#3D3B37]">
-                        {activeExam.id === "uk-gcse-combined-science"
+                        {activeExam.id === "uk-gcse-english-lang"
+                          ? "£39.99 one-time · Paper 1 & Paper 2 (AO1–AO6)"
+                          : activeExam.id === "uk-gcse-combined-science"
                           ? "£44.99 one-time · Biology, Chemistry & Physics"
                           : activeExam.id === "uk-gcse-maths-higher"
                           ? "£44.99 one-time · Complete Grades 6–9 Higher Tier"
@@ -338,7 +340,9 @@ function ProductsTrustShowcaseContent() {
                         type="button"
                         onClick={() =>
                           openCheckout(
-                            activeExam.id === "uk-gcse-combined-science"
+                            activeExam.id === "uk-gcse-english-lang"
+                              ? "prod-gcse-english-language-pack"
+                              : activeExam.id === "uk-gcse-combined-science"
                               ? "prod-gcse-combined-science-pack"
                               : activeExam.id === "uk-gcse-maths-higher"
                               ? "prod-gcse-maths-higher-pack"

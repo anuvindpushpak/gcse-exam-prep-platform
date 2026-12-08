@@ -100,8 +100,10 @@ export const GLOBAL_EXAM_CATALOGUE: ExamCatalogueEntry[] = [
       "Master unseen text comprehension, language analysis & transactional writing for Grades 4–9.",
     description:
       "Structured reading and writing pathways calibrated to official AO1–AO6 assessment objectives, with guided paragraph scaffolds and full Paper 1 & Paper 2 simulations.",
-    availabilityStatus: "In Curation",
-    isAvailable: false,
+    availabilityStatus: "Available Now",
+    isAvailable: true,
+    productHref: "/gcse-english",
+    diagnosticHref: "/exam/gcse-english-language-baseline-diagnostic",
   },
   {
     id: "uk-gcse-combined-science",

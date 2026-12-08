@@ -52,9 +52,12 @@ export default function TopicLearningAndPracticePage({
   );
 
   const isScienceTopic = Boolean(currentTopic?.id.startsWith("topic-sci-"));
+  const isEnglishTopic = Boolean(currentTopic?.id.startsWith("topic-eng-"));
   const isTopicUnlocked =
     Boolean(currentTopic?.isFreeSample) ||
-    (isScienceTopic
+    (isEnglishTopic
+      ? Boolean(entitlements.hasEnglishPack)
+      : isScienceTopic
       ? Boolean(entitlements.hasSciencePack)
       : currentTopic?.tier === "HIGHER"
       ? Boolean(entitlements.hasHigherPack)
@@ -168,16 +171,21 @@ export default function TopicLearningAndPracticePage({
       <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-[#E8E4DB]">
         {topics
           .filter((t) =>
-            isScienceTopic
+            isEnglishTopic
+              ? t.id.startsWith("topic-eng-")
+              : isScienceTopic
               ? t.id.startsWith("topic-sci-")
               : !t.id.startsWith("topic-sci-") &&
+                !t.id.startsWith("topic-eng-") &&
                 t.tier === (currentTopic?.tier || "FOUNDATION")
           )
           .map((t, i) => {
             const active = t.id === currentTopic.id;
             const unlocked =
               t.isFreeSample ||
-              (t.id.startsWith("topic-sci-")
+              (t.id.startsWith("topic-eng-")
+                ? Boolean(entitlements.hasEnglishPack)
+                : t.id.startsWith("topic-sci-")
                 ? Boolean(entitlements.hasSciencePack)
                 : t.tier === "HIGHER"
                 ? Boolean(entitlements.hasHigherPack)
@@ -492,7 +500,9 @@ export default function TopicLearningAndPracticePage({
                 </h3>
                 <p className="text-sm text-[#57554F]">
                   Question 1 is available as a free preview. Unlock the{" "}
-                  {isScienceTopic
+                  {isEnglishTopic
+                    ? "GCSE English Language Preparation Pack (£39.99)"
+                    : isScienceTopic
                     ? "GCSE Combined Science (Trilogy) Pack (£44.99)"
                     : currentTopic.tier === "HIGHER"
                     ? "GCSE Maths Higher Tier Pack (£39.99)"
@@ -503,7 +513,9 @@ export default function TopicLearningAndPracticePage({
                   type="button"
                   onClick={() =>
                     openCheckout(
-                      isScienceTopic
+                      isEnglishTopic
+                        ? "prod-gcse-english-language-pack"
+                        : isScienceTopic
                         ? "prod-gcse-combined-science-pack"
                         : currentTopic.tier === "HIGHER"
                         ? "prod-gcse-maths-higher-pack"
@@ -514,7 +526,9 @@ export default function TopicLearningAndPracticePage({
                 >
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>
-                    {isScienceTopic
+                    {isEnglishTopic
+                      ? "Unlock English Language Pack · £39.99"
+                      : isScienceTopic
                       ? "Unlock Combined Science Pack · £44.99"
                       : currentTopic.tier === "HIGHER"
                       ? "Unlock Higher Tier Pack · £39.99"
@@ -598,54 +612,99 @@ export default function TopicLearningAndPracticePage({
                 )}
 
                 {/* Final Answer & Check Action */}
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-2">
-                  <div className="flex-1 max-w-md space-y-1.5">
+                {activeQuestion.questionType === "MULTIPLE_CHOICE" &&
+                activeQuestion.options &&
+                activeQuestion.options.length > 0 ? (
+                  <div className="space-y-4 pt-2">
                     <label className="block text-xs font-semibold uppercase tracking-wider text-[#6E6B64]">
-                      Final Answer [{activeQuestion.markScheme.finalMarkCode}]
+                      Select the Best Answer [{activeQuestion.markScheme.finalMarkCode}]
                     </label>
-                    <div className="flex items-center gap-2.5">
-                      {activeQuestion.answerPrefix && (
-                        <span className="text-base font-mono font-medium text-[#3D3B37]">
-                          {activeQuestion.answerPrefix}
-                        </span>
-                      )}
-                      <input
-                        type="text"
-                        placeholder="Type final answer..."
-                        value={finalAnswers[activeQuestion.id] || ""}
-                        onFocus={() =>
-                          setFocusedField({ questionId: activeQuestion.id })
-                        }
-                        onChange={(e) =>
-                          setFinalAnswers((prev) => ({
-                            ...prev,
-                            [activeQuestion.id]: e.target.value,
-                          }))
-                        }
-                        className="w-full rounded-xl border border-[#D5CFC2] bg-[#FAF9F5] px-4 py-3 text-base font-mono font-medium text-[#141413] focus:border-[#0F4C3A] focus:bg-white focus:outline-none"
-                      />
-                      {activeQuestion.answerUnit && (
-                        <span className="text-base font-medium text-[#3D3B37]">
-                          {activeQuestion.answerUnit}
-                        </span>
-                      )}
+                    <div className="space-y-2.5">
+                      {activeQuestion.options.map((opt) => {
+                        const selected = finalAnswers[activeQuestion.id] === opt;
+                        return (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() =>
+                              setFinalAnswers((prev) => ({
+                                ...prev,
+                                [activeQuestion.id]: opt,
+                              }))
+                            }
+                            className={`w-full text-left rounded-2xl border px-5 py-4 text-sm leading-relaxed transition-all ${
+                              selected
+                                ? "border-[#0F4C3A] bg-[#E6F0EC] text-[#141413] font-medium ring-1 ring-[#0F4C3A]"
+                                : "border-[#E8E4DB] bg-[#FAF9F5] text-[#3D3B37] hover:border-[#0F4C3A] hover:bg-white"
+                            }`}
+                          >
+                            {opt}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="flex justify-end pt-1">
+                      <button
+                        type="button"
+                        onClick={() => handleCheckSingleQuestion(activeQuestion)}
+                        className="rounded-full bg-[#0F4C3A] px-7 py-3.5 text-xs font-semibold text-white hover:bg-[#0B382B] transition-colors"
+                      >
+                        Mark My Answer
+                      </button>
                     </div>
                   </div>
+                ) : (
+                  <>
+                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-2">
+                      <div className="flex-1 max-w-md space-y-1.5">
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#6E6B64]">
+                          Final Answer [{activeQuestion.markScheme.finalMarkCode}]
+                        </label>
+                        <div className="flex items-center gap-2.5">
+                          {activeQuestion.answerPrefix && (
+                            <span className="text-base font-mono font-medium text-[#3D3B37]">
+                              {activeQuestion.answerPrefix}
+                            </span>
+                          )}
+                          <input
+                            type="text"
+                            placeholder="Type final answer..."
+                            value={finalAnswers[activeQuestion.id] || ""}
+                            onFocus={() =>
+                              setFocusedField({ questionId: activeQuestion.id })
+                            }
+                            onChange={(e) =>
+                              setFinalAnswers((prev) => ({
+                                ...prev,
+                                [activeQuestion.id]: e.target.value,
+                              }))
+                            }
+                            className="w-full rounded-xl border border-[#D5CFC2] bg-[#FAF9F5] px-4 py-3 text-base font-mono font-medium text-[#141413] focus:border-[#0F4C3A] focus:bg-white focus:outline-none"
+                          />
+                          {activeQuestion.answerUnit && (
+                            <span className="text-base font-medium text-[#3D3B37]">
+                              {activeQuestion.answerUnit}
+                            </span>
+                          )}
+                        </div>
+                      </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleCheckSingleQuestion(activeQuestion)}
-                    className="rounded-full bg-[#0F4C3A] px-7 py-3.5 text-xs font-semibold text-white hover:bg-[#0B382B] transition-colors"
-                  >
-                    Mark My Answer
-                  </button>
-                </div>
+                      <button
+                        type="button"
+                        onClick={() => handleCheckSingleQuestion(activeQuestion)}
+                        className="rounded-full bg-[#0F4C3A] px-7 py-3.5 text-xs font-semibold text-white hover:bg-[#0B382B] transition-colors"
+                      >
+                        Mark My Answer
+                      </button>
+                    </div>
 
-                {/* Math Keypad */}
-                <MathKeypad
-                  onInsert={handleKeypadInsert}
-                  onClear={handleKeypadClear}
-                />
+                    {/* Math Keypad */}
+                    <MathKeypad
+                      onInsert={handleKeypadInsert}
+                      onClear={handleKeypadClear}
+                    />
+                  </>
+                )}
 
                 {/* Instant Feedback Panel */}
                 {instantResults[activeQuestion.id] && (
