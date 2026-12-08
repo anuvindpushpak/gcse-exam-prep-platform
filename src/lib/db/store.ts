@@ -16,6 +16,14 @@ import {
   HIGHER_PRODUCT_ITEM,
   HIGHER_WEEKLY_PRODUCT_ITEM,
 } from "@/content/edexcel-1ma1-higher/topics";
+import { GCSE_SCIENCE_ASSESSMENTS } from "@/content/gcse-combined-science/assessments";
+import { GCSE_SCIENCE_LEARNING_RESOURCES } from "@/content/gcse-combined-science/learning-resources";
+import { GCSE_SCIENCE_QUESTIONS } from "@/content/gcse-combined-science/questions";
+import {
+  GCSE_SCIENCE_TOPICS,
+  SCIENCE_PACK_PRODUCT_ITEM,
+  SCIENCE_WEEKLY_PRODUCT_ITEM,
+} from "@/content/gcse-combined-science/topics";
 import {
   classifyMasteryStatus,
   estimateFoundationGrade,
@@ -142,21 +150,33 @@ function createInitialSeedState(): PlatformDatabaseState {
     users,
     activeUserId: "",
     specifications: EXAM_BOARD_SPECIFICATIONS,
-    topics: [...EDEXCEL_FOUNDATION_TOPICS, ...EDEXCEL_HIGHER_TOPICS],
+    topics: [
+      ...EDEXCEL_FOUNDATION_TOPICS,
+      ...EDEXCEL_HIGHER_TOPICS,
+      ...GCSE_SCIENCE_TOPICS,
+    ],
     learningResources: [
       ...EDEXCEL_LEARNING_RESOURCES,
       ...EDEXCEL_HIGHER_LEARNING_RESOURCES,
+      ...GCSE_SCIENCE_LEARNING_RESOURCES,
     ],
-    questions: [...EDEXCEL_FOUNDATION_QUESTIONS, ...EDEXCEL_HIGHER_QUESTIONS],
+    questions: [
+      ...EDEXCEL_FOUNDATION_QUESTIONS,
+      ...EDEXCEL_HIGHER_QUESTIONS,
+      ...GCSE_SCIENCE_QUESTIONS,
+    ],
     assessmentTemplates: [
       ...EDEXCEL_ASSESSMENT_TEMPLATES,
       ...EDEXCEL_HIGHER_ASSESSMENTS,
+      ...GCSE_SCIENCE_ASSESSMENTS,
     ],
     attempts: [],
     products: [
       ...PRODUCT_CATALOG,
       HIGHER_PRODUCT_ITEM,
       HIGHER_WEEKLY_PRODUCT_ITEM,
+      SCIENCE_PACK_PRODUCT_ITEM,
+      SCIENCE_WEEKLY_PRODUCT_ITEM,
     ],
     purchases: [],
     coupons: DEFAULT_COUPONS.map((c) => ({ ...c })),
@@ -265,6 +285,9 @@ export function getStudentEntitlements(
   const hasHigherPack = studentPurchases.some(
     (p) => p.productId === "prod-gcse-maths-higher-pack"
   );
+  const hasSciencePack = studentPurchases.some(
+    (p) => p.productId === "prod-gcse-combined-science-pack"
+  );
 
   const foundationWeekly = resolveWeeklySubState(
     state.purchases,
@@ -278,17 +301,27 @@ export function getStudentEntitlements(
     "prod-weekly-maths-higher-membership",
     now
   );
+  const scienceWeekly = resolveWeeklySubState(
+    state.purchases,
+    studentId,
+    "prod-weekly-science-membership",
+    now
+  );
 
   return {
     hasFreeDiagnostic: true,
     hasFullPack,
     hasHigherPack,
+    hasSciencePack,
     hasWeeklyMembership: foundationWeekly.hasAccess,
     weeklySubscriptionStatus: foundationWeekly.status,
     weeklyPeriodEnd: foundationWeekly.periodEnd,
     hasHigherWeeklyMembership: higherWeekly.hasAccess,
     higherWeeklySubscriptionStatus: higherWeekly.status,
     higherWeeklyPeriodEnd: higherWeekly.periodEnd,
+    hasScienceWeeklyMembership: scienceWeekly.hasAccess,
+    scienceWeeklySubscriptionStatus: scienceWeekly.status,
+    scienceWeeklyPeriodEnd: scienceWeekly.periodEnd,
     purchasedProducts: studentPurchases,
   };
 }
@@ -514,7 +547,8 @@ export function recordProductPurchase(params: {
   );
   const isWeekly =
     params.productId === "prod-weekly-maths-membership" ||
-    params.productId === "prod-weekly-maths-higher-membership";
+    params.productId === "prod-weekly-maths-higher-membership" ||
+    params.productId === "prod-weekly-science-membership";
   if (existing) {
     if (isWeekly) {
       const nowIso = new Date().toISOString();
@@ -1401,6 +1435,74 @@ export function createHigherWeeklySprintForDate(
  * Automatically ensures that a subscribed student has generated Weekly Sprints
  * (Foundation and/or Higher) for the day they subscribed plus every Monday elapsed.
  */
+const SCIENCE_WEEKLY_QUESTION_POOL = [
+  "q-sci-bio-1",
+  "q-sci-bio-2",
+  "q-sci-bio-3",
+  "q-sci-bio-4",
+  "q-sci-chem-1",
+  "q-sci-chem-2",
+  "q-sci-chem-3",
+  "q-sci-chem-4",
+  "q-sci-phys-1",
+  "q-sci-phys-2",
+  "q-sci-phys-3",
+  "q-sci-phys-4",
+];
+
+/**
+ * Generates a fresh Combined Science Weekly Exam Sprint for Monday subscribers.
+ */
+export function createScienceWeeklySprintForDate(
+  studentId: string,
+  releaseIso: string,
+  sprintNumber: number
+): AssessmentTemplate {
+  const db = readDb();
+  const sprintId = `weekly-science-auto-${studentId}-${releaseIso}`;
+  const existing = db.assessmentTemplates.find((t) => t.id === sprintId);
+  if (existing) return existing;
+
+  const questionMap = new Map(db.questions.map((q) => [q.id, q]));
+  const picked: string[] = [];
+  let totalMarks = 0;
+
+  for (let i = 0; i < 4; i++) {
+    const qId =
+      SCIENCE_WEEKLY_QUESTION_POOL[
+        (sprintNumber * 3 + i) % SCIENCE_WEEKLY_QUESTION_POOL.length
+      ];
+    const q = questionMap.get(qId);
+    if (q) {
+      picked.push(q.id);
+      totalMarks += q.totalMarks;
+    }
+  }
+
+  const readableDate = formatReadableMonday(releaseIso);
+  const template: AssessmentTemplate = {
+    id: sprintId,
+    specId: "spec-edexcel-1ma1",
+    slug: sprintId,
+    title: `Science Monday Sprint #${sprintNumber}: Bio, Chem & Physics`,
+    subtitle: `20-minute Combined Science Trilogy weekly exam generated for Monday ${readableDate}.`,
+    mode: "WEEKLY_CHALLENGE",
+    calculatorPolicy: "CALCULATOR_ALLOWED",
+    timeLimitMinutes: 20,
+    totalMarks,
+    passMarkGrade4: Math.max(1, Math.round(totalMarks * 0.6)),
+    requiresEntitlement: "WEEKLY_SCIENCE_MEMBERSHIP",
+    releaseWeekLabel: `Science · Monday ${readableDate}`,
+    ownerStudentId: studentId,
+    releasedAt: `${releaseIso}T06:00:00Z`,
+    questionIds: picked,
+  };
+
+  db.assessmentTemplates.unshift(template);
+  writeDb(db);
+  return template;
+}
+
 export function ensureWeeklySprintsForStudent(studentId: string): void {
   const db = readDb();
   const entitlements = getStudentEntitlements(db, studentId);
@@ -1467,6 +1569,39 @@ export function ensureWeeklySprintsForStudent(studentId: string): void {
         const expectedId = `weekly-higher-auto-${studentId}-${isoDate}`;
         if (!currentDb.assessmentTemplates.some((t) => t.id === expectedId)) {
           createHigherWeeklySprintForDate(studentId, isoDate, index + 1);
+        }
+      });
+    }
+  }
+
+  if (entitlements.hasScienceWeeklyMembership) {
+    const sSubs = db.purchases.filter(
+      (p) =>
+        p.beneficiaryStudentId === studentId &&
+        p.productId === "prod-weekly-science-membership" &&
+        (p.status === "COMPLETED" ||
+          (p.status === "CANCELLED" &&
+            now <= new Date(p.currentPeriodEnd || addOneMonthIso(p.createdAt))))
+    );
+    if (sSubs.length > 0) {
+      const earliest = [...sSubs].sort((a, b) =>
+        a.createdAt.localeCompare(b.createdAt)
+      )[0];
+      const latest = [...sSubs].sort((a, b) =>
+        b.createdAt.localeCompare(a.createdAt)
+      )[0];
+      const cutoffDate =
+        latest.status === "CANCELLED" && latest.currentPeriodEnd
+          ? new Date(
+              Math.min(now.getTime(), new Date(latest.currentPeriodEnd).getTime())
+            )
+          : now;
+      const dueDates = getDueSprintDatesSince(earliest.createdAt, cutoffDate);
+      dueDates.forEach((isoDate, index) => {
+        const currentDb = readDb();
+        const expectedId = `weekly-science-auto-${studentId}-${isoDate}`;
+        if (!currentDb.assessmentTemplates.some((t) => t.id === expectedId)) {
+          createScienceWeeklySprintForDate(studentId, isoDate, index + 1);
         }
       });
     }

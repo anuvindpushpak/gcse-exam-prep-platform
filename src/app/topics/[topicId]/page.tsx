@@ -51,9 +51,12 @@ export default function TopicLearningAndPracticePage({
       t.questionIds.some((qId) => topicQuestions.some((tq) => tq.id === qId))
   );
 
+  const isScienceTopic = Boolean(currentTopic?.id.startsWith("topic-sci-"));
   const isTopicUnlocked =
     Boolean(currentTopic?.isFreeSample) ||
-    (currentTopic?.tier === "HIGHER"
+    (isScienceTopic
+      ? Boolean(entitlements.hasSciencePack)
+      : currentTopic?.tier === "HIGHER"
       ? Boolean(entitlements.hasHigherPack)
       : entitlements.hasFullPack);
 
@@ -164,12 +167,19 @@ export default function TopicLearningAndPracticePage({
       {/* Quiet Syllabus Domain Selector (Filtered to Current Tier) */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-[#E8E4DB]">
         {topics
-          .filter((t) => t.tier === (currentTopic?.tier || "FOUNDATION"))
+          .filter((t) =>
+            isScienceTopic
+              ? t.id.startsWith("topic-sci-")
+              : !t.id.startsWith("topic-sci-") &&
+                t.tier === (currentTopic?.tier || "FOUNDATION")
+          )
           .map((t, i) => {
             const active = t.id === currentTopic.id;
             const unlocked =
               t.isFreeSample ||
-              (t.tier === "HIGHER"
+              (t.id.startsWith("topic-sci-")
+                ? Boolean(entitlements.hasSciencePack)
+                : t.tier === "HIGHER"
                 ? Boolean(entitlements.hasHigherPack)
                 : entitlements.hasFullPack);
             return (
@@ -481,17 +491,35 @@ export default function TopicLearningAndPracticePage({
                   Unlock the Full Question Bank
                 </h3>
                 <p className="text-sm text-[#57554F]">
-                  Question 1 is available as a free preview. Unlock the GCSE
-                  Maths Grade 4 Preparation Pack (£39.99) to access all topic
-                  questions and Mock Examinations.
+                  Question 1 is available as a free preview. Unlock the{" "}
+                  {isScienceTopic
+                    ? "GCSE Combined Science (Trilogy) Pack (£44.99)"
+                    : currentTopic.tier === "HIGHER"
+                    ? "GCSE Maths Higher Tier Pack (£39.99)"
+                    : "GCSE Maths Grade 4 Preparation Pack (£39.99)"}{" "}
+                  to access all topic questions and Mock Examinations.
                 </p>
                 <button
                   type="button"
-                  onClick={() => openCheckout("prod-gcse-maths-grade4-pack")}
+                  onClick={() =>
+                    openCheckout(
+                      isScienceTopic
+                        ? "prod-gcse-combined-science-pack"
+                        : currentTopic.tier === "HIGHER"
+                        ? "prod-gcse-maths-higher-pack"
+                        : "prod-gcse-maths-grade4-pack"
+                    )
+                  }
                   className="inline-flex items-center gap-2 rounded-full bg-[#0F4C3A] px-6 py-3 text-xs font-semibold text-white hover:bg-[#0B382B]"
                 >
                   <Sparkles className="h-3.5 w-3.5" />
-                  <span>Unlock Grade 4 Pack · £39.99</span>
+                  <span>
+                    {isScienceTopic
+                      ? "Unlock Combined Science Pack · £44.99"
+                      : currentTopic.tier === "HIGHER"
+                      ? "Unlock Higher Tier Pack · £39.99"
+                      : "Unlock Grade 4 Pack · £39.99"}
+                  </span>
                 </button>
               </div>
             ) : (

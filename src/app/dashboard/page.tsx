@@ -526,7 +526,15 @@ export default function StudentDashboardPage() {
               </h2>
               <div className="space-y-4">
                 {mockExams.map((mock) => {
-                  const isLocked = !entitlements.hasFullPack;
+                  const isScienceMock =
+                    mock.requiresEntitlement === "SCIENCE_PACK";
+                  const isHigherMock =
+                    mock.requiresEntitlement === "HIGHER_PACK";
+                  const isLocked = isScienceMock
+                    ? !entitlements.hasSciencePack
+                    : isHigherMock
+                    ? !entitlements.hasHigherPack
+                    : !entitlements.hasFullPack;
                   const completedAttempt = attempts
                     .filter((a) => a.templateId === mock.id)
                     .slice(-1)[0];
@@ -539,9 +547,11 @@ export default function StudentDashboardPage() {
                       <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-3 text-xs text-[#6E6B64]">
                           <span className="font-mono font-semibold text-[#0F4C3A]">
-                            {mock.calculatorPolicy === "NON_CALCULATOR"
-                              ? "PAPER 1F · NON-CALCULATOR"
-                              : `PAPER ${mock.paperNumber}F · CALCULATOR`}
+                            {isScienceMock
+                              ? `SCIENCE PAPER ${mock.paperNumber} · CALCULATOR`
+                              : mock.calculatorPolicy === "NON_CALCULATOR"
+                              ? `PAPER 1${isHigherMock ? "H" : "F"} · NON-CALCULATOR`
+                              : `PAPER ${mock.paperNumber}${isHigherMock ? "H" : "F"} · CALCULATOR`}
                           </span>
                           <span className="inline-flex items-center gap-1">
                             <Clock className="h-3.5 w-3.5" />
@@ -565,7 +575,13 @@ export default function StudentDashboardPage() {
                           <button
                             type="button"
                             onClick={() =>
-                              openCheckout("prod-gcse-maths-grade4-pack")
+                              openCheckout(
+                                isScienceMock
+                                  ? "prod-gcse-combined-science-pack"
+                                  : isHigherMock
+                                  ? "prod-gcse-maths-higher-pack"
+                                  : "prod-gcse-maths-grade4-pack"
+                              )
                             }
                             className="inline-flex items-center gap-2 rounded-full border border-[#D5CFC2] px-5 py-2.5 text-xs font-semibold text-[#3D3B37] hover:border-[#141413]"
                           >
@@ -688,7 +704,11 @@ export default function StudentDashboardPage() {
                 {weeklyChallenges.map((wc) => {
                   const isHigherSprint =
                     wc.requiresEntitlement === "WEEKLY_HIGHER_MEMBERSHIP";
-                  const isLocked = isHigherSprint
+                  const isScienceSprint =
+                    wc.requiresEntitlement === "WEEKLY_SCIENCE_MEMBERSHIP";
+                  const isLocked = isScienceSprint
+                    ? !entitlements.hasScienceWeeklyMembership
+                    : isHigherSprint
                     ? !entitlements.hasHigherWeeklyMembership
                     : !entitlements.hasWeeklyMembership;
                   const sprintAttempt = attempts
@@ -726,7 +746,9 @@ export default function StudentDashboardPage() {
                             type="button"
                             onClick={() =>
                               openCheckout(
-                                isHigherSprint
+                                isScienceSprint
+                                  ? "prod-weekly-science-membership"
+                                  : isHigherSprint
                                   ? "prod-weekly-maths-higher-membership"
                                   : "prod-weekly-maths-membership"
                               )
@@ -735,7 +757,9 @@ export default function StudentDashboardPage() {
                           >
                             <Lock className="h-3.5 w-3.5" />
                             <span>
-                              {isHigherSprint
+                              {isScienceSprint
+                                ? "Unlock Weekly Science Membership · £7.99/mo"
+                                : isHigherSprint
                                 ? "Unlock Higher Weekly Membership · £7.99/mo"
                                 : "Unlock Weekly Membership · £7.99/mo"}
                             </span>

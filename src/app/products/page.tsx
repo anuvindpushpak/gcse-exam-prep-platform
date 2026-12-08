@@ -294,7 +294,9 @@ function ProductsTrustShowcaseContent() {
                         <span>Available Now</span>
                       </span>
                       <span className="rounded-full border border-[#E8E4DB] bg-white px-3 py-1 text-xs font-medium text-[#3D3B37]">
-                        {activeExam.id === "uk-gcse-maths-higher"
+                        {activeExam.id === "uk-gcse-combined-science"
+                          ? "£44.99 one-time · Biology, Chemistry & Physics"
+                          : activeExam.id === "uk-gcse-maths-higher"
                           ? "£44.99 one-time · Complete Grades 6–9 Higher Tier"
                           : "£39.99 one-time · Less than 1 hour of private tutoring"}
                       </span>
@@ -336,7 +338,9 @@ function ProductsTrustShowcaseContent() {
                         type="button"
                         onClick={() =>
                           openCheckout(
-                            activeExam.id === "uk-gcse-maths-higher"
+                            activeExam.id === "uk-gcse-combined-science"
+                              ? "prod-gcse-combined-science-pack"
+                              : activeExam.id === "uk-gcse-maths-higher"
                               ? "prod-gcse-maths-higher-pack"
                               : "prod-gcse-maths-grade4-pack"
                           )
@@ -346,7 +350,8 @@ function ProductsTrustShowcaseContent() {
                         <Sparkles className="h-3.5 w-3.5" />
                         <span>
                           Enrol ·{" "}
-                          {activeExam.id === "uk-gcse-maths-higher"
+                          {activeExam.id === "uk-gcse-combined-science" ||
+                          activeExam.id === "uk-gcse-maths-higher"
                             ? "£44.99"
                             : "£39.99"}
                         </span>

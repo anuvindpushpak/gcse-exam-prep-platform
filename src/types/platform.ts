@@ -13,8 +13,10 @@ export type EntitlementScope =
   | "DIAGNOSTIC_FREE"
   | "FULL_PACK"
   | "HIGHER_PACK"
+  | "SCIENCE_PACK"
   | "WEEKLY_MEMBERSHIP"
-  | "WEEKLY_HIGHER_MEMBERSHIP";
+  | "WEEKLY_HIGHER_MEMBERSHIP"
+  | "WEEKLY_SCIENCE_MEMBERSHIP";
 export type AssessmentMode = "DIAGNOSTIC" | "TOPIC_PRACTICE" | "TIMED_CHALLENGE" | "MOCK_EXAM" | "WEEKLY_CHALLENGE";
 export type MasteryStatus = "NOT_STARTED" | "NEEDS_FOCUS" | "DEVELOPING" | "SECURE_GRADE_4";
 
@@ -428,6 +430,7 @@ export interface StudentEntitlementState {
   hasFreeDiagnostic: boolean;
   hasFullPack: boolean;
   hasHigherPack?: boolean;
+  hasSciencePack?: boolean;
   hasWeeklyMembership: boolean;
   weeklySubscriptionStatus?: "ACTIVE" | "CANCELLED_IN_GRACE" | "EXPIRED" | "NONE";
   weeklyPeriodEnd?: string;
@@ -438,6 +441,13 @@ export interface StudentEntitlementState {
     | "EXPIRED"
     | "NONE";
   higherWeeklyPeriodEnd?: string;
+  hasScienceWeeklyMembership?: boolean;
+  scienceWeeklySubscriptionStatus?:
+    | "ACTIVE"
+    | "CANCELLED_IN_GRACE"
+    | "EXPIRED"
+    | "NONE";
+  scienceWeeklyPeriodEnd?: string;
   purchasedProducts: PurchaseRecord[];
 }
 

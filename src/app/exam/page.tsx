@@ -35,9 +35,15 @@ export default function ExamRoomSelectionPage() {
 
   const hasFullPack = isAuthenticated && entitlements.hasFullPack;
   const hasHigherPack = Boolean(isAuthenticated && entitlements.hasHigherPack);
+  const hasSciencePack = Boolean(
+    isAuthenticated && entitlements.hasSciencePack
+  );
   const hasWeeklyAccess = isAuthenticated && entitlements.hasWeeklyMembership;
   const hasHigherWeeklyAccess = Boolean(
     isAuthenticated && entitlements.hasHigherWeeklyMembership
+  );
+  const hasScienceWeeklyAccess = Boolean(
+    isAuthenticated && entitlements.hasScienceWeeklyMembership
   );
 
   const diagnosticTemplate =
@@ -47,14 +53,19 @@ export default function ExamRoomSelectionPage() {
   const higherDiagnosticTemplate = assessmentTemplates.find(
     (t) => t.id === "diag-edexcel-higher"
   );
+  const scienceDiagnosticTemplate = assessmentTemplates.find(
+    (t) => t.id === "diag-science-trilogy"
+  );
 
   const mockTemplates = assessmentTemplates.filter(
     (t) => t.mode === "MOCK_EXAM"
   );
 
-  const lockedMocks = mockTemplates.filter((m) =>
-    m.requiresEntitlement === "HIGHER_PACK" ? !hasHigherPack : !hasFullPack
-  );
+  const lockedMocks = mockTemplates.filter((m) => {
+    if (m.requiresEntitlement === "SCIENCE_PACK") return !hasSciencePack;
+    if (m.requiresEntitlement === "HIGHER_PACK") return !hasHigherPack;
+    return !hasFullPack;
+  });
 
   const weeklyTemplates = assessmentTemplates.filter(
     (t) => t.mode === "WEEKLY_CHALLENGE"
@@ -78,7 +89,8 @@ export default function ExamRoomSelectionPage() {
     for (const m of mockTemplates) {
       if (
         (m.requiresEntitlement === "FULL_PACK" && hasFullPack) ||
-        (m.requiresEntitlement === "HIGHER_PACK" && hasHigherPack)
+        (m.requiresEntitlement === "HIGHER_PACK" && hasHigherPack) ||
+        (m.requiresEntitlement === "SCIENCE_PACK" && hasSciencePack)
       ) {
         list.push(m);
       }
@@ -87,7 +99,9 @@ export default function ExamRoomSelectionPage() {
       if (
         (w.requiresEntitlement === "WEEKLY_MEMBERSHIP" && hasWeeklyAccess) ||
         (w.requiresEntitlement === "WEEKLY_HIGHER_MEMBERSHIP" &&
-          hasHigherWeeklyAccess)
+          hasHigherWeeklyAccess) ||
+        (w.requiresEntitlement === "WEEKLY_SCIENCE_MEMBERSHIP" &&
+          hasScienceWeeklyAccess)
       ) {
         list.push(w);
       }
@@ -99,8 +113,10 @@ export default function ExamRoomSelectionPage() {
     weeklyTemplates,
     hasFullPack,
     hasHigherPack,
+    hasSciencePack,
     hasWeeklyAccess,
     hasHigherWeeklyAccess,
+    hasScienceWeeklyAccess,
   ]);
 
   return (
@@ -341,8 +357,44 @@ export default function ExamRoomSelectionPage() {
               </div>
             )}
 
-            {/* If Signed In with Full Pack, Higher Pack, or Weekly Membership, Show Unlocked Mocks & Sprints Grid Right Here */}
-            {(hasFullPack || hasHigherPack || hasWeeklyAccess) &&
+            {/* Combined Science (Trilogy) Baseline Diagnostic (Free for All Visitors) */}
+            {scienceDiagnosticTemplate && (
+              <div className="rounded-3xl border border-[#E8E4DB] bg-white p-7 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                <div className="space-y-2 max-w-2xl">
+                  <div className="flex items-center gap-2.5 text-xs">
+                    <span className="rounded-full bg-[#E6F0EC] px-3 py-0.5 font-semibold text-[#0F4C3A]">
+                      FREE · Combined Science (Trilogy)
+                    </span>
+                    <span className="text-[#6E6B64]">
+                      {scienceDiagnosticTemplate.questionIds.length} Questions ·{" "}
+                      {scienceDiagnosticTemplate.timeLimitMinutes} mins
+                    </span>
+                  </div>
+                  <h3 className="font-serif text-xl font-medium text-[#141413]">
+                    {scienceDiagnosticTemplate.title}
+                  </h3>
+                  <p className="text-sm text-[#57554F]">
+                    {scienceDiagnosticTemplate.subtitle}
+                  </p>
+                </div>
+
+                <Link
+                  href={`/exam/${scienceDiagnosticTemplate.slug}`}
+                  className="shrink-0 inline-flex items-center gap-2 rounded-full bg-[#141413] px-6 py-3 text-xs font-semibold text-white hover:bg-[#0F4C3A] transition-colors"
+                >
+                  <span>Start Science Diagnostic</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            )}
+
+            {/* If Signed In with Full Pack, Higher Pack, Science Pack, or Weekly Membership, Show Unlocked Mocks & Sprints Grid Right Here */}
+            {(hasFullPack ||
+              hasHigherPack ||
+              hasSciencePack ||
+              hasWeeklyAccess ||
+              hasHigherWeeklyAccess ||
+              hasScienceWeeklyAccess) &&
               unlockedTemplates.length > 1 && (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {unlockedTemplates
@@ -471,6 +523,8 @@ export default function ExamRoomSelectionPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {lockedMocks.map((mock) => {
                 const isHigherMock = mock.requiresEntitlement === "HIGHER_PACK";
+                const isScienceMock =
+                  mock.requiresEntitlement === "SCIENCE_PACK";
                 return (
                   <div
                     key={mock.id}
@@ -486,7 +540,11 @@ export default function ExamRoomSelectionPage() {
                         <span className="inline-flex items-center gap-1 rounded-full bg-[#FAF9F5] border border-[#E8E4DB] px-2.5 py-0.5 text-[10px] font-semibold text-[#6E6B64]">
                           <Lock className="h-3 w-3" />
                           <span>
-                            {isHigherMock ? "Higher Pack" : "Grade 4 Pack"}
+                            {isScienceMock
+                              ? "Combined Science"
+                              : isHigherMock
+                              ? "Higher Pack"
+                              : "Grade 4 Pack"}
                           </span>
                         </span>
                       </div>
@@ -509,7 +567,9 @@ export default function ExamRoomSelectionPage() {
                         type="button"
                         onClick={() =>
                           openCheckout(
-                            isHigherMock
+                            isScienceMock
+                              ? "prod-gcse-combined-science-pack"
+                              : isHigherMock
                               ? "prod-gcse-maths-higher-pack"
                               : "prod-gcse-maths-grade4-pack"
                           )

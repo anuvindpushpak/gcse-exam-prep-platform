@@ -144,10 +144,40 @@ function ExaminationSimulatorInner({ slug }: { slug: string }) {
       !entitlements.hasFullPack) ||
     (template.requiresEntitlement === "HIGHER_PACK" &&
       !entitlements.hasHigherPack) ||
+    (template.requiresEntitlement === "SCIENCE_PACK" &&
+      !entitlements.hasSciencePack) ||
     (template.requiresEntitlement === "WEEKLY_MEMBERSHIP" &&
       !entitlements.hasWeeklyMembership) ||
     (template.requiresEntitlement === "WEEKLY_HIGHER_MEMBERSHIP" &&
-      !entitlements.hasHigherWeeklyMembership);
+      !entitlements.hasHigherWeeklyMembership) ||
+    (template.requiresEntitlement === "WEEKLY_SCIENCE_MEMBERSHIP" &&
+      !entitlements.hasScienceWeeklyMembership);
+
+  const lockProductId =
+    template.requiresEntitlement === "SCIENCE_PACK"
+      ? "prod-gcse-combined-science-pack"
+      : template.requiresEntitlement === "WEEKLY_SCIENCE_MEMBERSHIP"
+      ? "prod-weekly-science-membership"
+      : template.requiresEntitlement === "HIGHER_PACK"
+      ? "prod-gcse-maths-higher-pack"
+      : template.requiresEntitlement === "WEEKLY_HIGHER_MEMBERSHIP"
+      ? "prod-weekly-maths-higher-membership"
+      : template.requiresEntitlement === "WEEKLY_MEMBERSHIP"
+      ? "prod-weekly-maths-membership"
+      : "prod-gcse-maths-grade4-pack";
+
+  const lockCtaLabel =
+    template.requiresEntitlement === "SCIENCE_PACK"
+      ? "Unlock Combined Science Pack · £44.99"
+      : template.requiresEntitlement === "WEEKLY_SCIENCE_MEMBERSHIP"
+      ? "Join Weekly Science Membership · £7.99/mo"
+      : template.requiresEntitlement === "HIGHER_PACK"
+      ? "Unlock Higher Tier Pack · £39.99"
+      : template.requiresEntitlement === "WEEKLY_HIGHER_MEMBERSHIP"
+      ? "Join Weekly Higher Membership · £7.99/mo"
+      : template.requiresEntitlement === "WEEKLY_MEMBERSHIP"
+      ? "Join Weekly Maths Membership · £7.99/mo"
+      : "Unlock Grade 4 Pack · £39.99";
 
   if (isLocked && !submittedAttempt) {
     return (
@@ -159,18 +189,26 @@ function ExaminationSimulatorInner({ slug }: { slug: string }) {
           {template.title}
         </h1>
         <p className="text-base text-[#57554F] leading-relaxed">
-          This examination paper is included in the GCSE Maths Grade 4
-          Preparation Pack (£39.99). Unlock instant access to all three
-          full-length Mock Examinations and complete topic banks.
+          {template.requiresEntitlement === "SCIENCE_PACK"
+            ? "This examination paper is included in the GCSE Combined Science (Trilogy) Pack (£44.99). Unlock instant access to Biology, Chemistry & Physics mocks and complete topic banks."
+            : template.requiresEntitlement === "WEEKLY_SCIENCE_MEMBERSHIP"
+            ? "This weekly practice paper is included in the Weekly GCSE Combined Science Practice Membership (£7.99/month) with new Monday sprints."
+            : template.requiresEntitlement === "HIGHER_PACK"
+            ? "This examination paper is included in the GCSE Maths Higher Tier Pack (£39.99). Unlock instant access to all Higher Tier mocks and topic banks."
+            : template.requiresEntitlement === "WEEKLY_HIGHER_MEMBERSHIP"
+            ? "This weekly practice paper is included in the Weekly GCSE Maths Higher Tier Practice Membership (£7.99/month)."
+            : template.requiresEntitlement === "WEEKLY_MEMBERSHIP"
+            ? "This weekly practice paper is included in the Weekly GCSE Maths Practice Membership (£7.99/month)."
+            : "This examination paper is included in the GCSE Maths Grade 4 Preparation Pack (£39.99). Unlock instant access to all three full-length Mock Examinations and complete topic banks."}
         </p>
         <div className="flex justify-center gap-4 pt-2">
           <button
             type="button"
-            onClick={() => openCheckout("prod-gcse-maths-grade4-pack")}
+            onClick={() => openCheckout(lockProductId)}
             className="inline-flex items-center gap-2 rounded-full bg-[#0F4C3A] px-7 py-3.5 text-xs font-semibold text-white hover:bg-[#0B382B]"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            <span>Unlock Grade 4 Pack · £39.99</span>
+            <span>{lockCtaLabel}</span>
           </button>
           <Link
             href="/dashboard"

@@ -114,9 +114,11 @@ export const GLOBAL_EXAM_CATALOGUE: ExamCatalogueEntry[] = [
     valueOutcome:
       "Build exam readiness across Biology, Chemistry & Physics with step-marked quantitative drills.",
     description:
-      "Pinpoints cross-topic gaps across all six Combined Science papers, focusing on multi-step equation working, required practical variables, and extended-response precision.",
-    availabilityStatus: "In Curation",
-    isAvailable: false,
+      "Pinpoints cross-topic gaps across Biology, Chemistry, and Physics equations, focusing on Microscopy, Moles, Kinetic Energy, Ohm's Law, and required practical calculations.",
+    availabilityStatus: "Available Now",
+    isAvailable: true,
+    productHref: "/gcse-science",
+    diagnosticHref: "/exam/gcse-combined-science-baseline-diagnostic",
   },
   {
     id: "uk-11plus-entrance",
