@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   CheckCircle2,
   CreditCard,
@@ -77,10 +77,32 @@ export function CheckoutModal({
   const [isProcessing, setIsProcessing] = useState(false);
   const [copiedParentLink, setCopiedParentLink] = useState(false);
 
+  useEffect(() => {
+    if (isOpen && initialProductId) {
+      setSelectedId(initialProductId);
+    }
+  }, [isOpen, initialProductId]);
+
   if (!isOpen) return null;
 
+  const CATEGORY_GROUPS: string[][] = [
+    ["prod-gcse-maths-grade4-pack", "prod-weekly-maths-membership"],
+    ["prod-gcse-maths-higher-pack", "prod-weekly-maths-higher-membership"],
+    ["prod-gcse-combined-science-pack", "prod-weekly-science-membership"],
+    ["prod-gcse-english-language-pack", "prod-weekly-english-membership"],
+    ["prod-alevel-maths-pack", "prod-weekly-alevel-maths-membership"],
+    ["prod-11plus-entrance-pack", "prod-weekly-11plus-membership"],
+  ];
+
+  const activeGroup = CATEGORY_GROUPS.find((g) => g.includes(initialProductId));
+  const visibleProducts = activeGroup
+    ? products.filter((p) => activeGroup.includes(p.id))
+    : products;
+
   const selectedProduct =
-    products.find((p) => p.id === selectedId) || products[0];
+    visibleProducts.find((p) => p.id === selectedId) ||
+    visibleProducts[0] ||
+    products[0];
 
   const discountPercent = appliedCoupon ? appliedCoupon.discountPercent : 0;
   const originalPence = selectedProduct?.pricePence || 3999;
@@ -157,7 +179,7 @@ export function CheckoutModal({
                 id="checkout-modal-title"
                 className="font-serif text-lg font-semibold text-[#141413]"
               >
-                Enrol in GCSE Maths Grade 4 Preparation
+                Enrol in {selectedProduct?.name || "Examora Preparation"}
               </h2>
               <p className="text-xs text-[#78756E]">
                 {isAuthenticated
@@ -182,7 +204,7 @@ export function CheckoutModal({
             <div className="text-xs font-semibold uppercase tracking-widest text-[#78756E]">
               1. Select Preparation Edition
             </div>
-            {products.map((prod) => {
+            {visibleProducts.map((prod) => {
               const isSelected = prod.id === selectedProduct.id;
               const isOwned =
                 (prod.id === "prod-gcse-maths-grade4-pack" && hasFullPack) ||

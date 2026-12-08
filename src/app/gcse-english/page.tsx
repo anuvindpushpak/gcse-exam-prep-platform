@@ -13,14 +13,24 @@ import {
   Users,
 } from "lucide-react";
 import { usePlatform } from "@/components/providers/PlatformProvider";
+import { CategoryEnrolmentSection } from "@/components/commerce/CategoryEnrolmentSection";
 import { GCSE_ENGLISH_TOPICS } from "@/content/gcse-english-language/topics";
 
 export default function GcseEnglishProductPage() {
-  const { isAuthenticated, entitlements, openCheckout } = usePlatform();
+  const { isAuthenticated, products, entitlements, openCheckout } = usePlatform();
   const hasEnglishPack = Boolean(isAuthenticated && entitlements.hasEnglishPack);
   const hasWeeklyEnglish = Boolean(
     isAuthenticated && entitlements.hasEnglishWeeklyMembership
   );
+  const englishProducts = products.filter(
+    (p) =>
+      p.id === "prod-gcse-english-language-pack" ||
+      p.id === "prod-weekly-english-membership"
+  );
+  const ownedEnglishProductIds = [
+    ...(hasEnglishPack ? ["prod-gcse-english-language-pack"] : []),
+    ...(hasWeeklyEnglish ? ["prod-weekly-english-membership"] : []),
+  ];
 
   return (
     <div className="bg-[#FAF9F5] text-[#141413]">
@@ -241,6 +251,14 @@ export default function GcseEnglishProductPage() {
           </div>
         </section>
       </div>
+
+      <CategoryEnrolmentSection
+        badgeLabel="English Language Enrolment Options"
+        heading="Choose full-syllabus access or weekly Monday sprints."
+        products={englishProducts}
+        ownedProductIds={ownedEnglishProductIds}
+        onSelectProduct={openCheckout}
+      />
     </div>
   );
 }

@@ -13,16 +13,26 @@ import {
   Users,
 } from "lucide-react";
 import { usePlatform } from "@/components/providers/PlatformProvider";
+import { CategoryEnrolmentSection } from "@/components/commerce/CategoryEnrolmentSection";
 import { ELEVEN_PLUS_TOPICS } from "@/content/eleven-plus/topics";
 
 export default function ElevenPlusProductPage() {
-  const { isAuthenticated, entitlements, openCheckout } = usePlatform();
+  const { isAuthenticated, products, entitlements, openCheckout } = usePlatform();
   const hasElevenPlusPack = Boolean(
     isAuthenticated && entitlements.hasElevenPlusPack
   );
   const hasWeeklyElevenPlus = Boolean(
     isAuthenticated && entitlements.hasElevenPlusWeeklyMembership
   );
+  const elevenPlusProducts = products.filter(
+    (p) =>
+      p.id === "prod-11plus-entrance-pack" ||
+      p.id === "prod-weekly-11plus-membership"
+  );
+  const ownedElevenPlusProductIds = [
+    ...(hasElevenPlusPack ? ["prod-11plus-entrance-pack"] : []),
+    ...(hasWeeklyElevenPlus ? ["prod-weekly-11plus-membership"] : []),
+  ];
 
   return (
     <div className="bg-[#FAF9F5] text-[#141413]">
@@ -238,6 +248,14 @@ export default function ElevenPlusProductPage() {
           </div>
         </section>
       </div>
+
+      <CategoryEnrolmentSection
+        badgeLabel="11+ Grammar Entrance Enrolment Options"
+        heading="Choose full-syllabus access or weekly Monday sprints."
+        products={elevenPlusProducts}
+        ownedProductIds={ownedElevenPlusProductIds}
+        onSelectProduct={openCheckout}
+      />
     </div>
   );
 }

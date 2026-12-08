@@ -13,16 +13,26 @@ import {
   Users,
 } from "lucide-react";
 import { usePlatform } from "@/components/providers/PlatformProvider";
+import { CategoryEnrolmentSection } from "@/components/commerce/CategoryEnrolmentSection";
 import { ALEVEL_MATHS_TOPICS } from "@/content/alevel-maths/topics";
 
 export default function ALevelMathsProductPage() {
-  const { isAuthenticated, entitlements, openCheckout } = usePlatform();
+  const { isAuthenticated, products, entitlements, openCheckout } = usePlatform();
   const hasALevelPack = Boolean(
     isAuthenticated && entitlements.hasALevelMathsPack
   );
   const hasWeeklyALevel = Boolean(
     isAuthenticated && entitlements.hasALevelMathsWeeklyMembership
   );
+  const alevelProducts = products.filter(
+    (p) =>
+      p.id === "prod-alevel-maths-pack" ||
+      p.id === "prod-weekly-alevel-maths-membership"
+  );
+  const ownedALevelProductIds = [
+    ...(hasALevelPack ? ["prod-alevel-maths-pack"] : []),
+    ...(hasWeeklyALevel ? ["prod-weekly-alevel-maths-membership"] : []),
+  ];
 
   return (
     <div className="bg-[#FAF9F5] text-[#141413]">
@@ -240,6 +250,14 @@ export default function ALevelMathsProductPage() {
           </div>
         </section>
       </div>
+
+      <CategoryEnrolmentSection
+        badgeLabel="A-Level Mathematics Enrolment Options"
+        heading="Choose full-syllabus access or weekly Monday sprints."
+        products={alevelProducts}
+        ownedProductIds={ownedALevelProductIds}
+        onSelectProduct={openCheckout}
+      />
     </div>
   );
 }
