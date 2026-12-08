@@ -22,7 +22,9 @@ export default function GcseMathsHigherProductPage() {
     openAuth,
   } = usePlatform();
 
-  const higherTopics = topics.filter((t) => t.tier === "HIGHER");
+  const higherTopics = topics.filter(
+    (t) => t.tier === "HIGHER" && !t.id.startsWith("topic-al-")
+  );
   const higherProducts = products.filter(
     (p) =>
       p.id === "prod-gcse-maths-higher-pack" ||
