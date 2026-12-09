@@ -1,6 +1,14 @@
 import assert from "node:assert";
 import { EDEXCEL_FOUNDATION_QUESTIONS } from "../src/content/edexcel-1ma1-foundation/questions";
 import {
+  ALL_COURSE_BANK_SPECS,
+  GENERATED_500_QUESTIONS_BY_COURSE,
+} from "../src/content/question-banks/expand-500";
+import {
+  pickNonRepeatingQuestionsForSubscriber,
+  readDb,
+} from "../src/lib/db/store";
+import {
   areExpressionsEquivalent,
   checkFractionSimplification,
   gradeQuestionResponse,
@@ -98,7 +106,67 @@ for (const q of publishedQuestions) {
   );
 }
 
+// 9. Verify ALL 10 courses have 500+ unique published questions and every generated question grades cleanly
+const db = readDb();
+for (const spec of ALL_COURSE_BANK_SPECS) {
+  const topicSet = new Set(spec.topicIds);
+  const courseQuestions = db.questions.filter(
+    (q) => q.lifecycleStatus === "PUBLISHED" && topicSet.has(q.topicId)
+  );
+  assert.ok(
+    courseQuestions.length >= 500,
+    `Course ${spec.courseKey} has ${courseQuestions.length} questions, expected >= 500`
+  );
+  const generated = GENERATED_500_QUESTIONS_BY_COURSE[spec.courseKey] || [];
+  for (const gq of generated) {
+    const res = gradeQuestionResponse(gq, gq.markScheme.acceptedFinalAnswers[0], {});
+    assert.strictEqual(
+      res.isFullyCorrect,
+      true,
+      `Generated question ${gq.id} failed grading check: ${res.overallFeedback}`
+    );
+  }
+}
+
+// 10. Verify Weekly Subscriber Non-Repeating 500-Question Rule
+const seenWeeklyIds = new Set<string>();
+const simStudentId = "test-weekly-nonrepeat-student";
+for (let w = 0; w < 125; w++) {
+  const picked = pickNonRepeatingQuestionsForSubscriber(
+    db,
+    simStudentId,
+    "WEEKLY_HIGHER_MEMBERSHIP",
+    "gcse-maths-higher",
+    4
+  );
+  assert.strictEqual(picked.length, 4);
+  for (const id of picked) {
+    assert.strictEqual(
+      seenWeeklyIds.has(id),
+      false,
+      `Question ${id} repeated before 500 questions (at week ${w + 1})`
+    );
+    seenWeeklyIds.add(id);
+  }
+  db.assessmentTemplates.push({
+    id: `sim-sprint-${w}`,
+    specId: "spec-edexcel-1ma1",
+    slug: `sim-sprint-${w}`,
+    title: `Sim ${w}`,
+    subtitle: "Sim",
+    mode: "WEEKLY_CHALLENGE",
+    calculatorPolicy: "CALCULATOR_ALLOWED",
+    timeLimitMinutes: 25,
+    totalMarks: 8,
+    passMarkGrade4: 5,
+    requiresEntitlement: "WEEKLY_HIGHER_MEMBERSHIP",
+    ownerStudentId: simStudentId,
+    questionIds: picked,
+  });
+}
+assert.strictEqual(seenWeeklyIds.size, 500, "Should serve 500 unique questions with zero repeats");
+
 console.log(
-  `✅ All Grader unit tests and ${publishedQuestions.length} Question Bank symbolic validations passed!`
+  `✅ All Grader unit tests, ${publishedQuestions.length} flagship validations, and 10x500+ non-repeating question banks passed!`
 );
 

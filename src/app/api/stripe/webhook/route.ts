@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   cancelWeeklyMembership,
+  ensureDbReady,
+  flushDb,
   recordProductPurchase,
   renewWeeklyMembership,
 } from "@/lib/db/store";
@@ -9,6 +11,7 @@ import { verifyStripeWebhookSignature } from "@/lib/integrations/stripe";
 
 export async function POST(req: NextRequest) {
   try {
+    await ensureDbReady();
     const rawBody = await req.text();
     const signature = req.headers.get("stripe-signature");
     const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
@@ -87,6 +90,8 @@ export async function POST(req: NextRequest) {
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Webhook error";
     return NextResponse.json({ error: message }, { status: 500 });
+  } finally {
+    await flushDb();
   }
 }
 

@@ -1,5 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
+import {
+  isPostgresConfigured,
+  loadStateFromPostgres,
+  saveStateToPostgres,
+} from "@/lib/db/postgres";
 import { EDEXCEL_ASSESSMENT_TEMPLATES } from "@/content/edexcel-1ma1-foundation/assessments";
 import { EDEXCEL_LEARNING_RESOURCES } from "@/content/edexcel-1ma1-foundation/learning-resources";
 import { EDEXCEL_FOUNDATION_QUESTIONS } from "@/content/edexcel-1ma1-foundation/questions";
@@ -55,6 +60,10 @@ import {
   INDIA_QUESTIONS,
   INDIA_TOPICS,
 } from "@/content/india";
+import {
+  ALL_COURSE_BANK_SPECS,
+  ALL_GENERATED_500_QUESTIONS,
+} from "@/content/question-banks/expand-500";
 import {
   classifyMasteryStatus,
   estimateFoundationGrade,
@@ -208,6 +217,7 @@ function createInitialSeedState(): PlatformDatabaseState {
       ...ALEVEL_MATHS_QUESTIONS,
       ...ELEVEN_PLUS_QUESTIONS,
       ...INDIA_QUESTIONS,
+      ...ALL_GENERATED_500_QUESTIONS,
     ],
     assessmentTemplates: [
       ...EDEXCEL_ASSESSMENT_TEMPLATES,
@@ -241,28 +251,95 @@ function createInitialSeedState(): PlatformDatabaseState {
 }
 
 let memoryCache: PlatformDatabaseState | null = null;
+let pgInitialized = false;
+let pgInitPromise: Promise<void> | null = null;
+let pendingPgWrite: Promise<void> = Promise.resolve();
+
+function mergePersistedWithSeed(
+  persisted: PlatformDatabaseState
+): PlatformDatabaseState {
+  const seed = createInitialSeedState();
+
+  const customQuestions = (persisted.questions || []).filter(
+    (q) => !seed.questions.some((sq) => sq.id === q.id)
+  );
+  const customTemplates = (persisted.assessmentTemplates || []).filter(
+    (t) =>
+      Boolean(t.ownerStudentId) ||
+      !seed.assessmentTemplates.some((st) => st.id === t.id)
+  );
+
+  return {
+    users: persisted.users?.length ? persisted.users : seed.users,
+    activeUserId: persisted.activeUserId ?? "",
+    specifications: seed.specifications,
+    topics: seed.topics,
+    learningResources: seed.learningResources,
+    questions: [...seed.questions, ...customQuestions],
+    assessmentTemplates: [...customTemplates, ...seed.assessmentTemplates],
+    attempts: persisted.attempts || [],
+    products: seed.products,
+    purchases: persisted.purchases || [],
+    coupons:
+      persisted.coupons && persisted.coupons.length > 0
+        ? persisted.coupons
+        : seed.coupons,
+    enquiries: persisted.enquiries || [],
+    emailOtps: persisted.emailOtps || {},
+  };
+}
+
+export async function ensureDbReady(): Promise<void> {
+  if (!isPostgresConfigured()) return;
+  if (pgInitialized) {
+    await pendingPgWrite;
+    return;
+  }
+  if (pgInitPromise) {
+    await pgInitPromise;
+    return;
+  }
+  pgInitPromise = (async () => {
+    try {
+      const loaded = await loadStateFromPostgres<PlatformDatabaseState>();
+      if (loaded) {
+        memoryCache = mergePersistedWithSeed(loaded);
+      } else {
+        const initial = createInitialSeedState();
+        memoryCache = initial;
+        await saveStateToPostgres(initial);
+      }
+      pgInitialized = true;
+    } catch (err) {
+      console.error("[Postgres] Failed to initialize state, falling back:", err);
+    } finally {
+      pgInitPromise = null;
+    }
+  })();
+  await pgInitPromise;
+}
+
+export async function flushDb(): Promise<void> {
+  if (!isPostgresConfigured()) return;
+  await pendingPgWrite;
+}
 
 export function readDb(): PlatformDatabaseState {
   if (memoryCache) return memoryCache;
-  const filePath = getDbFilePath();
-  try {
-    if (fs.existsSync(filePath)) {
-      const raw = fs.readFileSync(filePath, "utf-8");
-      const parsed = JSON.parse(raw) as PlatformDatabaseState;
-      if (!parsed.coupons || parsed.coupons.length === 0) {
-        parsed.coupons = DEFAULT_COUPONS.map((c) => ({ ...c }));
+  if (!isPostgresConfigured()) {
+    const filePath = getDbFilePath();
+    try {
+      if (fs.existsSync(filePath)) {
+        const raw = fs.readFileSync(filePath, "utf-8");
+        const parsed = mergePersistedWithSeed(
+          JSON.parse(raw) as PlatformDatabaseState
+        );
+        memoryCache = parsed;
+        return parsed;
       }
-      if (!parsed.enquiries) {
-        parsed.enquiries = [];
-      }
-      if (!parsed.emailOtps) {
-        parsed.emailOtps = {};
-      }
-      memoryCache = parsed;
-      return parsed;
+    } catch {
+      // Fall back to fresh seed state
     }
-  } catch {
-    // Fall back to fresh seed state
   }
   const initial = createInitialSeedState();
   writeDb(initial);
@@ -271,6 +348,14 @@ export function readDb(): PlatformDatabaseState {
 
 export function writeDb(state: PlatformDatabaseState): PlatformDatabaseState {
   memoryCache = state;
+  if (isPostgresConfigured()) {
+    pendingPgWrite = pendingPgWrite
+      .then(() => saveStateToPostgres(state))
+      .catch((err) => {
+        console.error("[Postgres] Failed to save state:", err);
+      });
+    return state;
+  }
   const filePath = getDbFilePath();
   try {
     fs.writeFileSync(filePath, JSON.stringify(state, null, 2), "utf-8");
@@ -1443,6 +1528,51 @@ function getDueSprintDatesSince(subscribedAtIso: string, now: Date): string[] {
  * Generates a fresh, symbolically verified 5-question Weekly Exam Sprint
  * for a subscriber and stores it in `db.assessmentTemplates`.
  */
+export function pickNonRepeatingQuestionsForSubscriber(
+  db: PlatformDatabaseState,
+  studentId: string,
+  entitlementScope: EntitlementScope,
+  courseKey: string,
+  count: number
+): string[] {
+  const spec = ALL_COURSE_BANK_SPECS.find((s) => s.courseKey === courseKey);
+  if (!spec) return [];
+  const topicSet = new Set(spec.topicIds);
+  const fullPool = db.questions
+    .filter((q) => q.lifecycleStatus === "PUBLISHED" && topicSet.has(q.topicId))
+    .map((q) => q.id);
+
+  if (fullPool.length === 0) return [];
+
+  const usedIds = new Set<string>();
+  for (const t of db.assessmentTemplates) {
+    if (
+      t.ownerStudentId === studentId &&
+      t.requiresEntitlement === entitlementScope
+    ) {
+      for (const qId of t.questionIds) {
+        usedIds.add(qId);
+      }
+    }
+  }
+
+  const unseen = fullPool.filter((id) => !usedIds.has(id));
+  if (unseen.length >= count) {
+    return unseen.slice(0, count);
+  }
+
+  // After 500+ unique questions have been served, randomly combine & repeat from the full pool
+  const shuffled = [...fullPool];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return [...unseen, ...shuffled.filter((id) => !unseen.includes(id))].slice(
+    0,
+    count
+  );
+}
+
 export function createWeeklySprintForDate(
   studentId: string,
   releaseIso: string,
@@ -1458,27 +1588,19 @@ export function createWeeklySprintForDate(
     ? "NON_CALCULATOR"
     : "CALCULATOR_ALLOWED";
 
-  const selectedTopics: string[] = [];
-  for (let i = 0; i < 5; i++) {
-    const idx = (sprintNumber + i) % WEEKLY_TOPIC_ROTATION.length;
-    selectedTopics.push(WEEKLY_TOPIC_ROTATION[idx]);
-  }
+  const questionIds = pickNonRepeatingQuestionsForSubscriber(
+    db,
+    studentId,
+    "WEEKLY_MEMBERSHIP",
+    "gcse-maths-foundation",
+    5
+  );
+  const qMap = new Map(db.questions.map((q) => [q.id, q]));
+  const totalMarks = questionIds.reduce(
+    (sum, id) => sum + (qMap.get(id)?.totalMarks || 2),
+    0
+  );
 
-  const questionIds: string[] = [];
-  let totalMarks = 0;
-
-  for (const topicId of selectedTopics) {
-    const generated = generateValidatedAiQuestionDraft({
-      topicId,
-      calculatorPolicy: policy,
-      targetGrade: 4,
-      autoPublishForPractice: true,
-    });
-    questionIds.push(generated.id);
-    totalMarks += generated.totalMarks;
-  }
-
-  const freshDb = readDb();
   const readableDate = formatReadableMonday(releaseIso);
   const template: AssessmentTemplate = {
     id: sprintId,
@@ -1500,8 +1622,8 @@ export function createWeeklySprintForDate(
     questionIds,
   };
 
-  freshDb.assessmentTemplates.unshift(template);
-  writeDb(freshDb);
+  db.assessmentTemplates.unshift(template);
+  writeDb(db);
   return template;
 }
 
@@ -1543,20 +1665,17 @@ export function createHigherWeeklySprintForDate(
     : "CALCULATOR_ALLOWED";
 
   const questionMap = new Map(db.questions.map((q) => [q.id, q]));
-  const picked: string[] = [];
-  let totalMarks = 0;
-
-  for (let i = 0; i < 4; i++) {
-    const qId =
-      HIGHER_WEEKLY_QUESTION_POOL[
-        (sprintNumber * 2 + i) % HIGHER_WEEKLY_QUESTION_POOL.length
-      ];
-    const q = questionMap.get(qId);
-    if (q) {
-      picked.push(q.id);
-      totalMarks += q.totalMarks;
-    }
-  }
+  const picked = pickNonRepeatingQuestionsForSubscriber(
+    db,
+    studentId,
+    "WEEKLY_HIGHER_MEMBERSHIP",
+    "gcse-maths-higher",
+    4
+  );
+  const totalMarks = picked.reduce(
+    (sum, id) => sum + (questionMap.get(id)?.totalMarks || 2),
+    0
+  );
 
   const readableDate = formatReadableMonday(releaseIso);
   const template: AssessmentTemplate = {
@@ -1617,20 +1736,17 @@ export function createScienceWeeklySprintForDate(
   if (existing) return existing;
 
   const questionMap = new Map(db.questions.map((q) => [q.id, q]));
-  const picked: string[] = [];
-  let totalMarks = 0;
-
-  for (let i = 0; i < 4; i++) {
-    const qId =
-      SCIENCE_WEEKLY_QUESTION_POOL[
-        (sprintNumber * 3 + i) % SCIENCE_WEEKLY_QUESTION_POOL.length
-      ];
-    const q = questionMap.get(qId);
-    if (q) {
-      picked.push(q.id);
-      totalMarks += q.totalMarks;
-    }
-  }
+  const picked = pickNonRepeatingQuestionsForSubscriber(
+    db,
+    studentId,
+    "WEEKLY_SCIENCE_MEMBERSHIP",
+    "gcse-combined-science",
+    4
+  );
+  const totalMarks = picked.reduce(
+    (sum, id) => sum + (questionMap.get(id)?.totalMarks || 2),
+    0
+  );
 
   const readableDate = formatReadableMonday(releaseIso);
   const template: AssessmentTemplate = {
@@ -1685,20 +1801,17 @@ export function createEnglishWeeklySprintForDate(
   if (existing) return existing;
 
   const questionMap = new Map(db.questions.map((q) => [q.id, q]));
-  const picked: string[] = [];
-  let totalMarks = 0;
-
-  for (let i = 0; i < 4; i++) {
-    const qId =
-      ENGLISH_WEEKLY_QUESTION_POOL[
-        (sprintNumber * 3 + i) % ENGLISH_WEEKLY_QUESTION_POOL.length
-      ];
-    const q = questionMap.get(qId);
-    if (q) {
-      picked.push(q.id);
-      totalMarks += q.totalMarks;
-    }
-  }
+  const picked = pickNonRepeatingQuestionsForSubscriber(
+    db,
+    studentId,
+    "WEEKLY_ENGLISH_MEMBERSHIP",
+    "gcse-english-language",
+    4
+  );
+  const totalMarks = picked.reduce(
+    (sum, id) => sum + (questionMap.get(id)?.totalMarks || 2),
+    0
+  );
 
   const readableDate = formatReadableMonday(releaseIso);
   const template: AssessmentTemplate = {
@@ -1753,20 +1866,17 @@ export function createALevelWeeklySprintForDate(
   if (existing) return existing;
 
   const questionMap = new Map(db.questions.map((q) => [q.id, q]));
-  const picked: string[] = [];
-  let totalMarks = 0;
-
-  for (let i = 0; i < 4; i++) {
-    const qId =
-      ALEVEL_WEEKLY_QUESTION_POOL[
-        (sprintNumber * 3 + i) % ALEVEL_WEEKLY_QUESTION_POOL.length
-      ];
-    const q = questionMap.get(qId);
-    if (q) {
-      picked.push(q.id);
-      totalMarks += q.totalMarks;
-    }
-  }
+  const picked = pickNonRepeatingQuestionsForSubscriber(
+    db,
+    studentId,
+    "WEEKLY_ALEVEL_MATHS_MEMBERSHIP",
+    "alevel-maths",
+    4
+  );
+  const totalMarks = picked.reduce(
+    (sum, id) => sum + (questionMap.get(id)?.totalMarks || 2),
+    0
+  );
 
   const readableDate = formatReadableMonday(releaseIso);
   const template: AssessmentTemplate = {
@@ -1821,20 +1931,17 @@ export function createElevenPlusWeeklySprintForDate(
   if (existing) return existing;
 
   const questionMap = new Map(db.questions.map((q) => [q.id, q]));
-  const picked: string[] = [];
-  let totalMarks = 0;
-
-  for (let i = 0; i < 4; i++) {
-    const qId =
-      ELEVEN_PLUS_WEEKLY_QUESTION_POOL[
-        (sprintNumber * 3 + i) % ELEVEN_PLUS_WEEKLY_QUESTION_POOL.length
-      ];
-    const q = questionMap.get(qId);
-    if (q) {
-      picked.push(q.id);
-      totalMarks += q.totalMarks;
-    }
-  }
+  const picked = pickNonRepeatingQuestionsForSubscriber(
+    db,
+    studentId,
+    "WEEKLY_ELEVEN_PLUS_MEMBERSHIP",
+    "eleven-plus",
+    4
+  );
+  const totalMarks = picked.reduce(
+    (sum, id) => sum + (questionMap.get(id)?.totalMarks || 2),
+    0
+  );
 
   const readableDate = formatReadableMonday(releaseIso);
   const template: AssessmentTemplate = {
@@ -1926,18 +2033,23 @@ function createIndiaWeeklySprintForDate(
   if (existing) return existing;
 
   const questionMap = new Map(db.questions.map((q) => [q.id, q]));
-  const picked: string[] = [];
-  let totalMarks = 0;
-
-  for (let i = 0; i < 4; i++) {
-    const qId =
-      config.questionPool[(sprintNumber * 3 + i) % config.questionPool.length];
-    const q = questionMap.get(qId);
-    if (q) {
-      picked.push(q.id);
-      totalMarks += q.totalMarks;
-    }
-  }
+  const courseKeyMap: Record<string, string> = {
+    WEEKLY_IN_UPSC_MEMBERSHIP: "in-upsc-cse",
+    WEEKLY_IN_GMAT_MEMBERSHIP: "in-gmat-focus",
+    WEEKLY_IN_CAT_MEMBERSHIP: "in-cat-mba",
+    WEEKLY_IN_JEE_NEET_MEMBERSHIP: "in-jee-neet",
+  };
+  const picked = pickNonRepeatingQuestionsForSubscriber(
+    db,
+    studentId,
+    config.entitlementScope,
+    courseKeyMap[config.entitlementScope] || "in-upsc-cse",
+    4
+  );
+  const totalMarks = picked.reduce(
+    (sum, id) => sum + (questionMap.get(id)?.totalMarks || 2),
+    0
+  );
 
   const readableDate = formatReadableMonday(releaseIso);
   const template: AssessmentTemplate = {

@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   cancelWeeklyMembership,
   createOrUpdateCoupon,
+  ensureDbReady,
   ensureWeeklySprintsForStudent,
+  flushDb,
   generateValidatedAiQuestionDraft,
   getNextMondayIso,
   getStudentEntitlements,
@@ -140,12 +142,16 @@ function jsonWithSessionCookie(
 }
 
 export async function GET(req: NextRequest) {
+  await ensureDbReady();
   const sessionUserId = resolveSessionUserId(req);
-  return NextResponse.json(buildFullPayload(sessionUserId));
+  const payload = buildFullPayload(sessionUserId);
+  await flushDb();
+  return NextResponse.json(payload);
 }
 
 export async function POST(req: NextRequest) {
   try {
+    await ensureDbReady();
     const body = await req.json();
     const { action } = body;
     const currentSessionUserId = resolveSessionUserId(req);
@@ -539,5 +545,7 @@ export async function POST(req: NextRequest) {
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Server error";
     return NextResponse.json({ error: message }, { status: 500 });
+  } finally {
+    await flushDb();
   }
 }
