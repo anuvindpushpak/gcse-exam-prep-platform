@@ -3,6 +3,11 @@
 import React, { useState } from "react";
 import { CheckCircle2, Send } from "lucide-react";
 import { usePlatform } from "@/components/providers/PlatformProvider";
+import { GLOBAL_EXAM_CATALOGUE } from "@/content/catalogue";
+
+const AVAILABLE_EXAM_PACKAGES = GLOBAL_EXAM_CATALOGUE.filter(
+  (entry) => entry.isAvailable
+);
 
 export default function ContactPage() {
   const { submitContactEnquiry } = usePlatform();
@@ -11,16 +16,25 @@ export default function ContactPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [enquiryType, setEnquiryType] = useState("Parent / Student Support");
+  const [selectedPackage, setSelectedPackage] = useState(
+    AVAILABLE_EXAM_PACKAGES[0]
+      ? `${AVAILABLE_EXAM_PACKAGES[0].countryLabel} · ${AVAILABLE_EXAM_PACKAGES[0].examName} (${AVAILABLE_EXAM_PACKAGES[0].level})`
+      : "United Kingdom · GCSE Mathematics"
+  );
   const [message, setMessage] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     try {
+      const resolvedRole =
+        enquiryType === "Courses & Exam Packages"
+          ? `${enquiryType} (${selectedPackage})`
+          : enquiryType;
       await submitContactEnquiry({
         fullName: name,
         email,
-        role: enquiryType,
+        role: resolvedRole,
         message,
       });
       setSubmitted(true);
@@ -42,9 +56,9 @@ export default function ContactPage() {
         </h1>
 
         <p className="text-base text-[#57554F] leading-relaxed">
-          Have a question about our GCSE Mathematics preparation pack, diagnostic
-          assessments, or school licences? Send us a note below and our team
-          will respond within one working day.
+          Have a question about our UK or India exam preparation packs, weekly
+          practice memberships, diagnostic assessments, or school licences? Send
+          us a note below and our team will respond within one working day.
         </p>
       </div>
 
@@ -122,11 +136,33 @@ export default function ContactPage() {
                 className="w-full rounded-xl border border-[#E8E4DB] bg-[#FAF9F5] px-4 py-3 text-sm text-[#141413] focus:border-[#0F4C3A] focus:bg-white focus:outline-none"
               >
                 <option>Parent / Student Support</option>
-                <option>GCSE Mathematics Grade 4 Pack</option>
-                <option>School & Teacher Enquiries</option>
-                <option>Account & Billing</option>
+                <option>Courses &amp; Exam Packages</option>
+                <option>School &amp; Teacher Enquiries</option>
+                <option>Account &amp; Billing</option>
               </select>
             </div>
+
+            {enquiryType === "Courses & Exam Packages" && (
+              <div>
+                <label className="block text-xs font-semibold text-[#3D3B37] mb-2">
+                  Exam Package
+                </label>
+                <select
+                  value={selectedPackage}
+                  onChange={(e) => setSelectedPackage(e.target.value)}
+                  className="w-full rounded-xl border border-[#E8E4DB] bg-[#FAF9F5] px-4 py-3 text-sm text-[#141413] focus:border-[#0F4C3A] focus:bg-white focus:outline-none"
+                >
+                  {AVAILABLE_EXAM_PACKAGES.map((pkg) => {
+                    const label = `${pkg.countryLabel} · ${pkg.examName} (${pkg.level})`;
+                    return (
+                      <option key={pkg.id} value={label}>
+                        {label}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+            )}
 
             <div>
               <label className="block text-xs font-semibold text-[#3D3B37] mb-2">

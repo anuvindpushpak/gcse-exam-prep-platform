@@ -48,7 +48,39 @@ export function Footer() {
                   href="/gcse-maths"
                   className="hover:text-[#0F4C3A] font-medium text-[#141413] transition-colors"
                 >
-                  GCSE Mathematics (Grade 4)
+                  GCSE (Maths, Science &amp; English)
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/alevel-maths"
+                  className="hover:text-[#0F4C3A] transition-colors"
+                >
+                  A-Level Mathematics
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/eleven-plus"
+                  className="hover:text-[#0F4C3A] transition-colors"
+                >
+                  11+ Grammar Entrance
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/products"
+                  className="hover:text-[#0F4C3A] transition-colors"
+                >
+                  India Exams (UPSC, GMAT, CAT, JEE/NEET)
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/exam"
+                  className="hover:text-[#0F4C3A] transition-colors"
+                >
+                  Weekly Practice Memberships (£7.99/mo)
                 </Link>
               </li>
             </ul>
