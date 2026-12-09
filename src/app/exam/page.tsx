@@ -24,6 +24,8 @@ export default function ExamRoomSelectionPage() {
     activeUser,
     targetStudent,
     assessmentTemplates,
+    topics,
+    products,
     attempts,
     entitlements,
     intelligenceProfile,
@@ -725,142 +727,206 @@ export default function ExamRoomSelectionPage() {
           </div>
         )}
 
-        {/* SECTION 2: PAID MODULES AVAILABLE TO UNLOCK (Shown for Unsigned & Free-Tier Users) */}
+        {/* SECTION 2: FULL MOCK EXAMINATION SUITE (Actual Complete Pack Products) */}
         {showUnlockableSection && (
-          <div className="space-y-6 pt-2">
+          <div className="space-y-8 pt-2">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E8E4DB] pb-4">
               <div>
                 <div className="flex items-center gap-2">
                   <Lock className="h-4 w-4 text-[#6E6B64]" />
                   <h2 className="font-serif text-2xl font-medium text-[#141413]">
-                    Full Mock Examination Suite (Unlockable)
+                    Full Mock Examination Suite (Complete Exam Packs)
                   </h2>
                 </div>
                 <p className="text-xs sm:text-sm text-[#6E6B64] mt-1">
-                  Unlock all 3 timed Mock Papers + all 6 syllabus drills for{" "}
-                  <strong>£39.99 one-time</strong> (or £0.00 with early-adopter
-                  code <code className="font-mono text-[#0F4C3A]">EARLY100</code>).
+                  Choose a one-time Complete Pack below to unlock all timed Mock
+                  Papers, 500+ practice questions, and Mistake Journal retry (or
+                  test free with code{" "}
+                  <code className="font-mono text-[#0F4C3A]">EARLY100</code>).
                 </p>
               </div>
-
-              <button
-                type="button"
-                onClick={() => openCheckout("prod-gcse-maths-grade4-pack")}
-                className="shrink-0 inline-flex items-center gap-2 rounded-full bg-[#141413] px-6 py-3 text-xs font-semibold text-white hover:bg-[#0F4C3A] transition-colors"
+              <Link
+                href="/products"
+                className="shrink-0 text-xs font-semibold text-[#0F4C3A] underline underline-offset-4"
               >
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>Unlock Full Suite · £39.99</span>
-              </button>
+                Browse Full Product Catalogue →
+              </Link>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {lockedMocks.map((mock) => {
-                const isHigherMock = mock.requiresEntitlement === "HIGHER_PACK";
-                const isScienceMock =
-                  mock.requiresEntitlement === "SCIENCE_PACK";
-                const isEnglishMock =
-                  mock.requiresEntitlement === "ENGLISH_PACK";
-                const isALevelMock =
-                  mock.requiresEntitlement === "ALEVEL_MATHS_PACK";
-                const isElevenPlusMock =
-                  mock.requiresEntitlement === "ELEVEN_PLUS_PACK";
-                const isInUpscMock =
-                  mock.requiresEntitlement === "IN_UPSC_PACK";
-                const isInGmatMock =
-                  mock.requiresEntitlement === "IN_GMAT_PACK";
-                const isInCatMock =
-                  mock.requiresEntitlement === "IN_CAT_PACK";
-                const isInJnMock =
-                  mock.requiresEntitlement === "IN_JEE_NEET_PACK";
-                return (
-                  <div
-                    key={mock.id}
-                    className="rounded-3xl border border-[#E8E4DB] bg-white/80 p-7 flex flex-col justify-between space-y-6"
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-mono font-semibold uppercase text-[#0F4C3A]">
-                          {mock.calculatorPolicy === "NON_CALCULATOR"
-                            ? "Non-Calculator"
-                            : "Calculator"}
-                        </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#FAF9F5] border border-[#E8E4DB] px-2.5 py-0.5 text-[10px] font-semibold text-[#6E6B64]">
-                          <Lock className="h-3 w-3" />
-                          <span>
-                            {isInUpscMock
-                              ? "UPSC CSE"
-                              : isInGmatMock
-                              ? "GMAT India"
-                              : isInCatMock
-                              ? "CAT MBA"
-                              : isInJnMock
-                              ? "JEE & NEET"
-                              : isElevenPlusMock
-                              ? "11+ Entrance"
-                              : isALevelMock
-                              ? "A-Level Maths"
-                              : isEnglishMock
-                              ? "English Language"
-                              : isScienceMock
-                              ? "Combined Science"
-                              : isHigherMock
-                              ? "Higher Pack"
-                              : "Grade 4 Pack"}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {products
+                .filter((p) => p.type === "ONE_TIME_PACK")
+                .map((pack) => {
+                  const isOwned =
+                    isAuthenticated &&
+                    ((pack.entitlementScope === "FULL_PACK" && hasFullPack) ||
+                      (pack.entitlementScope === "HIGHER_PACK" &&
+                        hasHigherPack) ||
+                      (pack.entitlementScope === "SCIENCE_PACK" &&
+                        hasSciencePack) ||
+                      (pack.entitlementScope === "ENGLISH_PACK" &&
+                        hasEnglishPack) ||
+                      (pack.entitlementScope === "ALEVEL_MATHS_PACK" &&
+                        hasALevelMathsPack) ||
+                      (pack.entitlementScope === "ELEVEN_PLUS_PACK" &&
+                        hasElevenPlusPack) ||
+                      (pack.entitlementScope === "IN_UPSC_PACK" &&
+                        hasInUpscPack) ||
+                      (pack.entitlementScope === "IN_GMAT_PACK" &&
+                        hasInGmatPack) ||
+                      (pack.entitlementScope === "IN_CAT_PACK" &&
+                        hasInCatPack) ||
+                      (pack.entitlementScope === "IN_JEE_NEET_PACK" &&
+                        hasInJeeNeetPack));
+
+                  return (
+                    <div
+                      key={pack.id}
+                      className="rounded-3xl border border-[#E8E4DB] bg-white p-7 flex flex-col justify-between space-y-6 shadow-sm"
+                    >
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-mono font-semibold uppercase text-[#0F4C3A]">
+                            {pack.badge || "Complete Pack"}
                           </span>
-                        </span>
+                          <span className="font-serif text-lg font-semibold text-[#141413]">
+                            {pack.priceFormatted}
+                          </span>
+                        </div>
+
+                        <h3 className="font-serif text-xl font-medium text-[#141413]">
+                          {pack.name}
+                        </h3>
+
+                        <p className="text-xs text-[#57554F] leading-relaxed">
+                          {pack.tagline}
+                        </p>
+
+                        <ul className="space-y-1.5 pt-2 text-[11px] text-[#3D3B37]">
+                          {pack.features.slice(0, 3).map((feat, idx) => (
+                            <li key={idx} className="flex items-start gap-2">
+                              <CheckCircle2 className="h-3.5 w-3.5 text-[#0F4C3A] shrink-0 mt-0.5" />
+                              <span>{feat}</span>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
 
-                      <h3 className="font-serif text-xl font-medium text-[#141413]">
-                        {mock.title}
-                      </h3>
-
-                      <p className="text-xs text-[#57554F] leading-relaxed">
-                        {mock.subtitle}
-                      </p>
-
-                      <div className="text-xs text-[#6E6B64]">
-                        {mock.timeLimitMinutes} mins · {mock.totalMarks} marks
+                      <div className="pt-4 border-t border-[#E8E4DB]">
+                        {isOwned ? (
+                          <Link
+                            href="/dashboard"
+                            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#E6F0EC] px-5 py-2.5 text-xs font-semibold text-[#0F4C3A]"
+                          >
+                            <span>Active · Open Student Hub</span>
+                          </Link>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => openCheckout(pack.id)}
+                            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#141413] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0F4C3A] transition-colors"
+                          >
+                            <Sparkles className="h-3.5 w-3.5" />
+                            <span>Unlock Pack · {pack.priceFormatted}</span>
+                          </button>
+                        )}
                       </div>
                     </div>
-
-                    <div className="pt-4 border-t border-[#E8E4DB]">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          openCheckout(
-                            isInUpscMock
-                              ? "prod-in-upsc-pack"
-                              : isInGmatMock
-                              ? "prod-in-gmat-pack"
-                              : isInCatMock
-                              ? "prod-in-cat-pack"
-                              : isInJnMock
-                              ? "prod-in-jee-neet-pack"
-                              : isElevenPlusMock
-                              ? "prod-11plus-entrance-pack"
-                              : isALevelMock
-                              ? "prod-alevel-maths-pack"
-                              : isEnglishMock
-                              ? "prod-gcse-english-language-pack"
-                              : isScienceMock
-                              ? "prod-gcse-combined-science-pack"
-                              : isHigherMock
-                              ? "prod-gcse-maths-higher-pack"
-                              : "prod-gcse-maths-grade4-pack"
-                          )
-                        }
-                        className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#141413] bg-white px-5 py-2.5 text-xs font-semibold text-[#141413] hover:bg-[#141413] hover:text-white transition-colors"
-                      >
-                        <Lock className="h-3.5 w-3.5" />
-                        <span>Unlock to Sit Paper</span>
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
             </div>
           </div>
         )}
+
+        {/* SECTION 3: LOWER-COST MODULE TESTS & £7.99/MO WEEKLY PRACTICE SPRINTS */}
+        <div className="space-y-8 pt-4 border-t border-[#E8E4DB]">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#E8E4DB] bg-white px-3.5 py-1 text-xs font-medium text-[#0F4C3A] mb-2">
+                <span>Lower-Price Option · £7.99/mo &amp; Free Module Drills</span>
+              </div>
+              <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[#141413]">
+                Module Tests &amp; Weekly Practice Memberships
+              </h2>
+              <p className="text-xs sm:text-sm text-[#6E6B64] mt-1">
+                Prefer a lower-cost weekly plan or targeted topic tests? Start
+                any free Module 01 drill below or join a £7.99/mo Weekly
+                Membership for 500+ non-repeating Monday sprints.
+              </p>
+            </div>
+          </div>
+
+          {/* £7.99/mo Weekly Practice Memberships */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {products
+              .filter((p) => p.type === "SUBSCRIPTION")
+              .map((sub) => (
+                <div
+                  key={sub.id}
+                  className="rounded-3xl border border-[#E8E4DB] bg-white/90 p-6 flex flex-col justify-between space-y-4"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-mono font-semibold text-[#0F4C3A]">
+                        {sub.badge || "Weekly Sprint"}
+                      </span>
+                      <span className="font-serif text-lg font-semibold text-[#141413]">
+                        {sub.priceFormatted}
+                      </span>
+                    </div>
+                    <h3 className="font-serif text-lg font-medium text-[#141413]">
+                      {sub.name}
+                    </h3>
+                    <p className="text-xs text-[#57554F]">{sub.tagline}</p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => openCheckout(sub.id)}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#0F4C3A] bg-white px-4 py-2.5 text-xs font-semibold text-[#0F4C3A] hover:bg-[#0F4C3A] hover:text-white transition-colors"
+                  >
+                    <span>Start Weekly Plan · {sub.priceFormatted}</span>
+                  </button>
+                </div>
+              ))}
+          </div>
+
+          {/* Sample Module Tests Across All Courses */}
+          <div className="rounded-3xl border border-[#E8E4DB] bg-white p-7 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h3 className="font-serif text-xl font-medium text-[#141413]">
+                Targeted Module Drills &amp; Topic Tests
+              </h3>
+              <span className="text-xs text-[#6E6B64]">
+                Module 01 of every course is 100% free to practise right now
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {topics
+                .filter((t) => t.isFreeSample)
+                .map((topic) => (
+                  <Link
+                    key={topic.id}
+                    href={`/topics/${topic.id}`}
+                    className="group rounded-2xl border border-[#E8E4DB] bg-[#FAF9F5] p-4 hover:border-[#0F4C3A] hover:bg-white transition-all flex flex-col justify-between space-y-2"
+                  >
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="font-mono font-semibold text-[#0F4C3A]">
+                        {topic.code} · {topic.domain}
+                      </span>
+                      <span className="rounded-full bg-[#E6F0EC] px-2 py-0.5 font-semibold text-[#0F4C3A]">
+                        Free Test
+                      </span>
+                    </div>
+                    <div className="text-sm font-medium text-[#141413] group-hover:text-[#0F4C3A]">
+                      {topic.name}
+                    </div>
+                  </Link>
+                ))}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
