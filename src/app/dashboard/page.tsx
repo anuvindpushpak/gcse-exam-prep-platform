@@ -526,6 +526,14 @@ export default function StudentDashboardPage() {
               </h2>
               <div className="space-y-4">
                 {mockExams.map((mock) => {
+                  const isInUpscMock =
+                    mock.requiresEntitlement === "IN_UPSC_PACK";
+                  const isInGmatMock =
+                    mock.requiresEntitlement === "IN_GMAT_PACK";
+                  const isInCatMock =
+                    mock.requiresEntitlement === "IN_CAT_PACK";
+                  const isInJnMock =
+                    mock.requiresEntitlement === "IN_JEE_NEET_PACK";
                   const isElevenPlusMock =
                     mock.requiresEntitlement === "ELEVEN_PLUS_PACK";
                   const isALevelMock =
@@ -536,7 +544,15 @@ export default function StudentDashboardPage() {
                     mock.requiresEntitlement === "SCIENCE_PACK";
                   const isHigherMock =
                     mock.requiresEntitlement === "HIGHER_PACK";
-                  const isLocked = isElevenPlusMock
+                  const isLocked = isInUpscMock
+                    ? !entitlements.hasInUpscPack
+                    : isInGmatMock
+                    ? !entitlements.hasInGmatPack
+                    : isInCatMock
+                    ? !entitlements.hasInCatPack
+                    : isInJnMock
+                    ? !entitlements.hasInJeeNeetPack
+                    : isElevenPlusMock
                     ? !entitlements.hasElevenPlusPack
                     : isALevelMock
                     ? !entitlements.hasALevelMathsPack
@@ -559,7 +575,15 @@ export default function StudentDashboardPage() {
                       <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-3 text-xs text-[#6E6B64]">
                           <span className="font-mono font-semibold text-[#0F4C3A]">
-                            {isElevenPlusMock
+                            {isInUpscMock
+                              ? `UPSC PAPER ${mock.paperNumber} · PRELIMS`
+                              : isInGmatMock
+                              ? `GMAT FOCUS PAPER ${mock.paperNumber}`
+                              : isInCatMock
+                              ? `CAT SECTION ${mock.paperNumber}`
+                              : isInJnMock
+                              ? `JEE / NEET PAPER ${mock.paperNumber}`
+                              : isElevenPlusMock
                               ? `11+ PAPER ${mock.paperNumber} · GL & CEM`
                               : isALevelMock
                               ? `A-LEVEL PAPER ${mock.paperNumber} · PURE & APPLIED`
@@ -594,7 +618,15 @@ export default function StudentDashboardPage() {
                             type="button"
                             onClick={() =>
                               openCheckout(
-                                isElevenPlusMock
+                                isInUpscMock
+                                  ? "prod-in-upsc-pack"
+                                  : isInGmatMock
+                                  ? "prod-in-gmat-pack"
+                                  : isInCatMock
+                                  ? "prod-in-cat-pack"
+                                  : isInJnMock
+                                  ? "prod-in-jee-neet-pack"
+                                  : isElevenPlusMock
                                   ? "prod-11plus-entrance-pack"
                                   : isALevelMock
                                   ? "prod-alevel-maths-pack"
@@ -736,7 +768,23 @@ export default function StudentDashboardPage() {
                     wc.requiresEntitlement === "WEEKLY_ALEVEL_MATHS_MEMBERSHIP";
                   const isElevenPlusSprint =
                     wc.requiresEntitlement === "WEEKLY_ELEVEN_PLUS_MEMBERSHIP";
-                  const isLocked = isElevenPlusSprint
+                  const isInUpscSprint =
+                    wc.requiresEntitlement === "WEEKLY_IN_UPSC_MEMBERSHIP";
+                  const isInGmatSprint =
+                    wc.requiresEntitlement === "WEEKLY_IN_GMAT_MEMBERSHIP";
+                  const isInCatSprint =
+                    wc.requiresEntitlement === "WEEKLY_IN_CAT_MEMBERSHIP";
+                  const isInJnSprint =
+                    wc.requiresEntitlement === "WEEKLY_IN_JEE_NEET_MEMBERSHIP";
+                  const isLocked = isInUpscSprint
+                    ? !entitlements.hasInUpscWeeklyMembership
+                    : isInGmatSprint
+                    ? !entitlements.hasInGmatWeeklyMembership
+                    : isInCatSprint
+                    ? !entitlements.hasInCatWeeklyMembership
+                    : isInJnSprint
+                    ? !entitlements.hasInJeeNeetWeeklyMembership
+                    : isElevenPlusSprint
                     ? !entitlements.hasElevenPlusWeeklyMembership
                     : isALevelSprint
                     ? !entitlements.hasALevelMathsWeeklyMembership
@@ -782,7 +830,15 @@ export default function StudentDashboardPage() {
                             type="button"
                             onClick={() =>
                               openCheckout(
-                                isElevenPlusSprint
+                                isInUpscSprint
+                                  ? "prod-weekly-in-upsc-membership"
+                                  : isInGmatSprint
+                                  ? "prod-weekly-in-gmat-membership"
+                                  : isInCatSprint
+                                  ? "prod-weekly-in-cat-membership"
+                                  : isInJnSprint
+                                  ? "prod-weekly-in-jee-neet-membership"
+                                  : isElevenPlusSprint
                                   ? "prod-weekly-11plus-membership"
                                   : isALevelSprint
                                   ? "prod-weekly-alevel-maths-membership"
@@ -799,7 +855,15 @@ export default function StudentDashboardPage() {
                           >
                             <Lock className="h-3.5 w-3.5" />
                             <span>
-                              {isElevenPlusSprint
+                              {isInUpscSprint
+                                ? "Unlock Weekly UPSC Membership · £7.99/mo"
+                                : isInGmatSprint
+                                ? "Unlock Weekly GMAT Membership · £7.99/mo"
+                                : isInCatSprint
+                                ? "Unlock Weekly CAT Membership · £7.99/mo"
+                                : isInJnSprint
+                                ? "Unlock Weekly JEE & NEET Membership · £7.99/mo"
+                                : isElevenPlusSprint
                                 ? "Unlock Weekly 11+ Membership · £7.99/mo"
                                 : isALevelSprint
                                 ? "Unlock Weekly A-Level Membership · £7.99/mo"

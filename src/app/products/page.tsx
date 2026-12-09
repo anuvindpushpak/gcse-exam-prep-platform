@@ -294,7 +294,15 @@ function ProductsTrustShowcaseContent() {
                         <span>Available Now</span>
                       </span>
                       <span className="rounded-full border border-[#E8E4DB] bg-white px-3 py-1 text-xs font-medium text-[#3D3B37]">
-                        {activeExam.id === "uk-11plus-entrance"
+                        {activeExam.id === "in-upsc-cse"
+                          ? "£44.99 one-time · Prelims GS Paper I & CSAT"
+                          : activeExam.id === "in-gmat-focus"
+                          ? "£49.99 one-time · Quant, Verbal & Data Insights"
+                          : activeExam.id === "in-cat-mba"
+                          ? "£44.99 one-time · QA, DILR & VARC"
+                          : activeExam.id === "in-jee-neet-foundation"
+                          ? "£49.99 one-time · Physics, Chemistry, Maths & Bio"
+                          : activeExam.id === "uk-11plus-entrance"
                           ? "£34.99 one-time · Maths, Verbal & Non-Verbal Reasoning"
                           : activeExam.id === "uk-alevel-maths"
                           ? "£49.99 one-time · Pure, Mechanics & Statistics"
@@ -344,7 +352,15 @@ function ProductsTrustShowcaseContent() {
                         type="button"
                         onClick={() =>
                           openCheckout(
-                            activeExam.id === "uk-11plus-entrance"
+                            activeExam.id === "in-upsc-cse"
+                              ? "prod-in-upsc-pack"
+                              : activeExam.id === "in-gmat-focus"
+                              ? "prod-in-gmat-pack"
+                              : activeExam.id === "in-cat-mba"
+                              ? "prod-in-cat-pack"
+                              : activeExam.id === "in-jee-neet-foundation"
+                              ? "prod-in-jee-neet-pack"
+                              : activeExam.id === "uk-11plus-entrance"
                               ? "prod-11plus-entrance-pack"
                               : activeExam.id === "uk-alevel-maths"
                               ? "prod-alevel-maths-pack"
@@ -364,10 +380,14 @@ function ProductsTrustShowcaseContent() {
                           Enrol ·{" "}
                           {activeExam.id === "uk-11plus-entrance"
                             ? "£34.99"
-                            : activeExam.id === "uk-alevel-maths"
+                            : activeExam.id === "uk-alevel-maths" ||
+                              activeExam.id === "in-gmat-focus" ||
+                              activeExam.id === "in-jee-neet-foundation"
                             ? "£49.99"
                             : activeExam.id === "uk-gcse-combined-science" ||
-                              activeExam.id === "uk-gcse-maths-higher"
+                              activeExam.id === "uk-gcse-maths-higher" ||
+                              activeExam.id === "in-upsc-cse" ||
+                              activeExam.id === "in-cat-mba"
                             ? "£44.99"
                             : "£39.99"}
                         </span>

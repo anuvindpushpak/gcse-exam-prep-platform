@@ -55,9 +55,21 @@ export default function TopicLearningAndPracticePage({
   const isEnglishTopic = Boolean(currentTopic?.id.startsWith("topic-eng-"));
   const isALevelTopic = Boolean(currentTopic?.id.startsWith("topic-al-"));
   const isElevenPlusTopic = Boolean(currentTopic?.id.startsWith("topic-11p-"));
+  const isInUpscTopic = Boolean(currentTopic?.id.startsWith("topic-in-upsc-"));
+  const isInGmatTopic = Boolean(currentTopic?.id.startsWith("topic-in-gmat-"));
+  const isInCatTopic = Boolean(currentTopic?.id.startsWith("topic-in-cat-"));
+  const isInJnTopic = Boolean(currentTopic?.id.startsWith("topic-in-jn-"));
   const isTopicUnlocked =
     Boolean(currentTopic?.isFreeSample) ||
-    (isElevenPlusTopic
+    (isInUpscTopic
+      ? Boolean(entitlements.hasInUpscPack)
+      : isInGmatTopic
+      ? Boolean(entitlements.hasInGmatPack)
+      : isInCatTopic
+      ? Boolean(entitlements.hasInCatPack)
+      : isInJnTopic
+      ? Boolean(entitlements.hasInJeeNeetPack)
+      : isElevenPlusTopic
       ? Boolean(entitlements.hasElevenPlusPack)
       : isALevelTopic
       ? Boolean(entitlements.hasALevelMathsPack)
@@ -177,7 +189,15 @@ export default function TopicLearningAndPracticePage({
       <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-[#E8E4DB]">
         {topics
           .filter((t) =>
-            isElevenPlusTopic
+            isInUpscTopic
+              ? t.id.startsWith("topic-in-upsc-")
+              : isInGmatTopic
+              ? t.id.startsWith("topic-in-gmat-")
+              : isInCatTopic
+              ? t.id.startsWith("topic-in-cat-")
+              : isInJnTopic
+              ? t.id.startsWith("topic-in-jn-")
+              : isElevenPlusTopic
               ? t.id.startsWith("topic-11p-")
               : isALevelTopic
               ? t.id.startsWith("topic-al-")
@@ -189,13 +209,22 @@ export default function TopicLearningAndPracticePage({
                 !t.id.startsWith("topic-eng-") &&
                 !t.id.startsWith("topic-al-") &&
                 !t.id.startsWith("topic-11p-") &&
+                !t.id.startsWith("topic-in-") &&
                 t.tier === (currentTopic?.tier || "FOUNDATION")
           )
           .map((t, i) => {
             const active = t.id === currentTopic.id;
             const unlocked =
               t.isFreeSample ||
-              (t.id.startsWith("topic-11p-")
+              (t.id.startsWith("topic-in-upsc-")
+                ? Boolean(entitlements.hasInUpscPack)
+                : t.id.startsWith("topic-in-gmat-")
+                ? Boolean(entitlements.hasInGmatPack)
+                : t.id.startsWith("topic-in-cat-")
+                ? Boolean(entitlements.hasInCatPack)
+                : t.id.startsWith("topic-in-jn-")
+                ? Boolean(entitlements.hasInJeeNeetPack)
+                : t.id.startsWith("topic-11p-")
                 ? Boolean(entitlements.hasElevenPlusPack)
                 : t.id.startsWith("topic-al-")
                 ? Boolean(entitlements.hasALevelMathsPack)
@@ -516,7 +545,15 @@ export default function TopicLearningAndPracticePage({
                 </h3>
                 <p className="text-sm text-[#57554F]">
                   Question 1 is available as a free preview. Unlock the{" "}
-                  {isElevenPlusTopic
+                  {isInUpscTopic
+                    ? "UPSC CSE Complete Pack (£44.99)"
+                    : isInGmatTopic
+                    ? "GMAT India (Focus Edition) Complete Pack (£49.99)"
+                    : isInCatTopic
+                    ? "CAT MBA Complete Pack (£44.99)"
+                    : isInJnTopic
+                    ? "JEE Main & NEET Foundation Complete Pack (£49.99)"
+                    : isElevenPlusTopic
                     ? "11+ Grammar Entrance Complete Pack (£34.99)"
                     : isALevelTopic
                     ? "A-Level Mathematics Complete Pack (£49.99)"
@@ -533,7 +570,15 @@ export default function TopicLearningAndPracticePage({
                   type="button"
                   onClick={() =>
                     openCheckout(
-                      isElevenPlusTopic
+                      isInUpscTopic
+                        ? "prod-in-upsc-pack"
+                        : isInGmatTopic
+                        ? "prod-in-gmat-pack"
+                        : isInCatTopic
+                        ? "prod-in-cat-pack"
+                        : isInJnTopic
+                        ? "prod-in-jee-neet-pack"
+                        : isElevenPlusTopic
                         ? "prod-11plus-entrance-pack"
                         : isALevelTopic
                         ? "prod-alevel-maths-pack"
@@ -550,7 +595,15 @@ export default function TopicLearningAndPracticePage({
                 >
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>
-                    {isElevenPlusTopic
+                    {isInUpscTopic
+                      ? "Unlock UPSC CSE Pack · £44.99"
+                      : isInGmatTopic
+                      ? "Unlock GMAT India Pack · £49.99"
+                      : isInCatTopic
+                      ? "Unlock CAT MBA Pack · £44.99"
+                      : isInJnTopic
+                      ? "Unlock JEE & NEET Pack · £49.99"
+                      : isElevenPlusTopic
                       ? "Unlock 11+ Complete Pack · £34.99"
                       : isALevelTopic
                       ? "Unlock A-Level Maths Pack · £49.99"

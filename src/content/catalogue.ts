@@ -170,8 +170,10 @@ export const GLOBAL_EXAM_CATALOGUE: ExamCatalogueEntry[] = [
       "Pinpoint syllabus gaps across Polity, Economy, History, Geography & CSAT aptitude.",
     description:
       "Disciplined diagnostic testing, PYQ trend mapping, elimination-trap analysis, and timed Prelims GS + CSAT simulations built for serious UPSC aspirants.",
-    availabilityStatus: "Planned Release",
-    isAvailable: false,
+    availabilityStatus: "Available Now",
+    isAvailable: true,
+    productHref: "/upsc-cse",
+    diagnosticHref: "/exam/upsc-cse-prelims-baseline-diagnostic",
   },
   {
     id: "in-gmat-focus",
@@ -185,8 +187,10 @@ export const GLOBAL_EXAM_CATALOGUE: ExamCatalogueEntry[] = [
       "Achieve top global MBA percentiles with adaptive quantitative and data insights mastery.",
     description:
       "Calibrated for Indian applicants targeting ISB, IIM PGPX, and international business schools, with step-level quantitative error diagnosis and pacing analytics.",
-    availabilityStatus: "Planned Release",
-    isAvailable: false,
+    availabilityStatus: "Available Now",
+    isAvailable: true,
+    productHref: "/gmat-india",
+    diagnosticHref: "/exam/gmat-india-focus-baseline-diagnostic",
   },
   {
     id: "in-cat-mba",
@@ -200,8 +204,10 @@ export const GLOBAL_EXAM_CATALOGUE: ExamCatalogueEntry[] = [
       "Build section-wise speed and accuracy across Quantitative Ability and Data Interpretation.",
     description:
       "Topic-by-topic diagnostics, timed sectional sprints, and question-selection strategy tracking tailored for IIM and Tier-1 Indian MBA admissions.",
-    availabilityStatus: "Planned Release",
-    isAvailable: false,
+    availabilityStatus: "Available Now",
+    isAvailable: true,
+    productHref: "/cat-mba",
+    diagnosticHref: "/exam/cat-mba-baseline-diagnostic",
   },
   {
     id: "in-jee-neet-foundation",
@@ -215,8 +221,10 @@ export const GLOBAL_EXAM_CATALOGUE: ExamCatalogueEntry[] = [
       "Eliminate negative-marking traps and strengthen conceptual problem solving.",
     description:
       "Symbolic numerical validation, formula-derivation checkpoints, and timed NTA-pattern mock simulations with Mistake Journal spaced retry.",
-    availabilityStatus: "Planned Release",
-    isAvailable: false,
+    availabilityStatus: "Available Now",
+    isAvailable: true,
+    productHref: "/jee-neet",
+    diagnosticHref: "/exam/jee-neet-foundation-baseline-diagnostic",
   },
 
   // UNITED STATES

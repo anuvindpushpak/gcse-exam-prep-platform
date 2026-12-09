@@ -17,12 +17,20 @@ export type EntitlementScope =
   | "ENGLISH_PACK"
   | "ALEVEL_MATHS_PACK"
   | "ELEVEN_PLUS_PACK"
+  | "IN_UPSC_PACK"
+  | "IN_GMAT_PACK"
+  | "IN_CAT_PACK"
+  | "IN_JEE_NEET_PACK"
   | "WEEKLY_MEMBERSHIP"
   | "WEEKLY_HIGHER_MEMBERSHIP"
   | "WEEKLY_SCIENCE_MEMBERSHIP"
   | "WEEKLY_ENGLISH_MEMBERSHIP"
   | "WEEKLY_ALEVEL_MATHS_MEMBERSHIP"
-  | "WEEKLY_ELEVEN_PLUS_MEMBERSHIP";
+  | "WEEKLY_ELEVEN_PLUS_MEMBERSHIP"
+  | "WEEKLY_IN_UPSC_MEMBERSHIP"
+  | "WEEKLY_IN_GMAT_MEMBERSHIP"
+  | "WEEKLY_IN_CAT_MEMBERSHIP"
+  | "WEEKLY_IN_JEE_NEET_MEMBERSHIP";
 export type AssessmentMode = "DIAGNOSTIC" | "TOPIC_PRACTICE" | "TIMED_CHALLENGE" | "MOCK_EXAM" | "WEEKLY_CHALLENGE";
 export type MasteryStatus = "NOT_STARTED" | "NEEDS_FOCUS" | "DEVELOPING" | "SECURE_GRADE_4";
 
@@ -440,6 +448,10 @@ export interface StudentEntitlementState {
   hasEnglishPack?: boolean;
   hasALevelMathsPack?: boolean;
   hasElevenPlusPack?: boolean;
+  hasInUpscPack?: boolean;
+  hasInGmatPack?: boolean;
+  hasInCatPack?: boolean;
+  hasInJeeNeetPack?: boolean;
   hasWeeklyMembership: boolean;
   weeklySubscriptionStatus?: "ACTIVE" | "CANCELLED_IN_GRACE" | "EXPIRED" | "NONE";
   weeklyPeriodEnd?: string;
@@ -478,6 +490,34 @@ export interface StudentEntitlementState {
     | "EXPIRED"
     | "NONE";
   elevenPlusWeeklyPeriodEnd?: string;
+  hasInUpscWeeklyMembership?: boolean;
+  inUpscWeeklySubscriptionStatus?:
+    | "ACTIVE"
+    | "CANCELLED_IN_GRACE"
+    | "EXPIRED"
+    | "NONE";
+  inUpscWeeklyPeriodEnd?: string;
+  hasInGmatWeeklyMembership?: boolean;
+  inGmatWeeklySubscriptionStatus?:
+    | "ACTIVE"
+    | "CANCELLED_IN_GRACE"
+    | "EXPIRED"
+    | "NONE";
+  inGmatWeeklyPeriodEnd?: string;
+  hasInCatWeeklyMembership?: boolean;
+  inCatWeeklySubscriptionStatus?:
+    | "ACTIVE"
+    | "CANCELLED_IN_GRACE"
+    | "EXPIRED"
+    | "NONE";
+  inCatWeeklyPeriodEnd?: string;
+  hasInJeeNeetWeeklyMembership?: boolean;
+  inJeeNeetWeeklySubscriptionStatus?:
+    | "ACTIVE"
+    | "CANCELLED_IN_GRACE"
+    | "EXPIRED"
+    | "NONE";
+  inJeeNeetWeeklyPeriodEnd?: string;
   purchasedProducts: PurchaseRecord[];
 }
 

@@ -28,12 +28,20 @@ interface CheckoutModalProps {
   hasEnglishPack?: boolean;
   hasALevelMathsPack?: boolean;
   hasElevenPlusPack?: boolean;
+  hasInUpscPack?: boolean;
+  hasInGmatPack?: boolean;
+  hasInCatPack?: boolean;
+  hasInJeeNeetPack?: boolean;
   hasWeeklyMembership: boolean;
   hasHigherWeeklyMembership?: boolean;
   hasScienceWeeklyMembership?: boolean;
   hasEnglishWeeklyMembership?: boolean;
   hasALevelMathsWeeklyMembership?: boolean;
   hasElevenPlusWeeklyMembership?: boolean;
+  hasInUpscWeeklyMembership?: boolean;
+  hasInGmatWeeklyMembership?: boolean;
+  hasInCatWeeklyMembership?: boolean;
+  hasInJeeNeetWeeklyMembership?: boolean;
   onPurchaseSuccess: (
     productId: string,
     buyerEmail: string,
@@ -58,12 +66,20 @@ export function CheckoutModal({
   hasEnglishPack = false,
   hasALevelMathsPack = false,
   hasElevenPlusPack = false,
+  hasInUpscPack = false,
+  hasInGmatPack = false,
+  hasInCatPack = false,
+  hasInJeeNeetPack = false,
   hasWeeklyMembership,
   hasHigherWeeklyMembership = false,
   hasScienceWeeklyMembership = false,
   hasEnglishWeeklyMembership = false,
   hasALevelMathsWeeklyMembership = false,
   hasElevenPlusWeeklyMembership = false,
+  hasInUpscWeeklyMembership = false,
+  hasInGmatWeeklyMembership = false,
+  hasInCatWeeklyMembership = false,
+  hasInJeeNeetWeeklyMembership = false,
   onPurchaseSuccess,
 }: CheckoutModalProps) {
   const [selectedId, setSelectedId] = useState(initialProductId);
@@ -92,6 +108,10 @@ export function CheckoutModal({
     ["prod-gcse-english-language-pack", "prod-weekly-english-membership"],
     ["prod-alevel-maths-pack", "prod-weekly-alevel-maths-membership"],
     ["prod-11plus-entrance-pack", "prod-weekly-11plus-membership"],
+    ["prod-in-upsc-pack", "prod-weekly-in-upsc-membership"],
+    ["prod-in-gmat-pack", "prod-weekly-in-gmat-membership"],
+    ["prod-in-cat-pack", "prod-weekly-in-cat-membership"],
+    ["prod-in-jee-neet-pack", "prod-weekly-in-jee-neet-membership"],
   ];
 
   const activeGroup = CATEGORY_GROUPS.find((g) => g.includes(initialProductId));
@@ -217,6 +237,10 @@ export function CheckoutModal({
                   hasALevelMathsPack) ||
                 (prod.id === "prod-11plus-entrance-pack" &&
                   hasElevenPlusPack) ||
+                (prod.id === "prod-in-upsc-pack" && hasInUpscPack) ||
+                (prod.id === "prod-in-gmat-pack" && hasInGmatPack) ||
+                (prod.id === "prod-in-cat-pack" && hasInCatPack) ||
+                (prod.id === "prod-in-jee-neet-pack" && hasInJeeNeetPack) ||
                 (prod.id === "prod-weekly-maths-membership" &&
                   hasWeeklyMembership) ||
                 (prod.id === "prod-weekly-maths-higher-membership" &&
@@ -228,7 +252,15 @@ export function CheckoutModal({
                 (prod.id === "prod-weekly-alevel-maths-membership" &&
                   hasALevelMathsWeeklyMembership) ||
                 (prod.id === "prod-weekly-11plus-membership" &&
-                  hasElevenPlusWeeklyMembership);
+                  hasElevenPlusWeeklyMembership) ||
+                (prod.id === "prod-weekly-in-upsc-membership" &&
+                  hasInUpscWeeklyMembership) ||
+                (prod.id === "prod-weekly-in-gmat-membership" &&
+                  hasInGmatWeeklyMembership) ||
+                (prod.id === "prod-weekly-in-cat-membership" &&
+                  hasInCatWeeklyMembership) ||
+                (prod.id === "prod-weekly-in-jee-neet-membership" &&
+                  hasInJeeNeetWeeklyMembership);
 
               return (
                 <div

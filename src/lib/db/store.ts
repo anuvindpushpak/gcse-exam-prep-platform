@@ -49,6 +49,13 @@ import {
   ELEVEN_PLUS_WEEKLY_PRODUCT_ITEM,
 } from "@/content/eleven-plus/topics";
 import {
+  INDIA_ASSESSMENTS,
+  INDIA_LEARNING_RESOURCES,
+  INDIA_PRODUCTS,
+  INDIA_QUESTIONS,
+  INDIA_TOPICS,
+} from "@/content/india";
+import {
   classifyMasteryStatus,
   estimateFoundationGrade,
 } from "@/lib/engine/intelligence";
@@ -59,6 +66,7 @@ import {
   ContactEnquiryRecord,
   ContentLifecycleStatus,
   CouponRule,
+  EntitlementScope,
   ExamBoardCode,
   ExamBoardSpecification,
   LearningResource,
@@ -181,6 +189,7 @@ function createInitialSeedState(): PlatformDatabaseState {
       ...GCSE_ENGLISH_TOPICS,
       ...ALEVEL_MATHS_TOPICS,
       ...ELEVEN_PLUS_TOPICS,
+      ...INDIA_TOPICS,
     ],
     learningResources: [
       ...EDEXCEL_LEARNING_RESOURCES,
@@ -189,6 +198,7 @@ function createInitialSeedState(): PlatformDatabaseState {
       ...GCSE_ENGLISH_LEARNING_RESOURCES,
       ...ALEVEL_MATHS_LEARNING_RESOURCES,
       ...ELEVEN_PLUS_LEARNING_RESOURCES,
+      ...INDIA_LEARNING_RESOURCES,
     ],
     questions: [
       ...EDEXCEL_FOUNDATION_QUESTIONS,
@@ -197,6 +207,7 @@ function createInitialSeedState(): PlatformDatabaseState {
       ...GCSE_ENGLISH_QUESTIONS,
       ...ALEVEL_MATHS_QUESTIONS,
       ...ELEVEN_PLUS_QUESTIONS,
+      ...INDIA_QUESTIONS,
     ],
     assessmentTemplates: [
       ...EDEXCEL_ASSESSMENT_TEMPLATES,
@@ -205,6 +216,7 @@ function createInitialSeedState(): PlatformDatabaseState {
       ...GCSE_ENGLISH_ASSESSMENTS,
       ...ALEVEL_MATHS_ASSESSMENTS,
       ...ELEVEN_PLUS_ASSESSMENTS,
+      ...INDIA_ASSESSMENTS,
     ],
     attempts: [],
     products: [
@@ -219,6 +231,7 @@ function createInitialSeedState(): PlatformDatabaseState {
       ALEVEL_MATHS_WEEKLY_PRODUCT_ITEM,
       ELEVEN_PLUS_PACK_PRODUCT_ITEM,
       ELEVEN_PLUS_WEEKLY_PRODUCT_ITEM,
+      ...INDIA_PRODUCTS,
     ],
     purchases: [],
     coupons: DEFAULT_COUPONS.map((c) => ({ ...c })),
@@ -339,6 +352,18 @@ export function getStudentEntitlements(
   const hasElevenPlusPack = studentPurchases.some(
     (p) => p.productId === "prod-11plus-entrance-pack"
   );
+  const hasInUpscPack = studentPurchases.some(
+    (p) => p.productId === "prod-in-upsc-pack"
+  );
+  const hasInGmatPack = studentPurchases.some(
+    (p) => p.productId === "prod-in-gmat-pack"
+  );
+  const hasInCatPack = studentPurchases.some(
+    (p) => p.productId === "prod-in-cat-pack"
+  );
+  const hasInJeeNeetPack = studentPurchases.some(
+    (p) => p.productId === "prod-in-jee-neet-pack"
+  );
 
   const foundationWeekly = resolveWeeklySubState(
     state.purchases,
@@ -376,6 +401,30 @@ export function getStudentEntitlements(
     "prod-weekly-11plus-membership",
     now
   );
+  const inUpscWeekly = resolveWeeklySubState(
+    state.purchases,
+    studentId,
+    "prod-weekly-in-upsc-membership",
+    now
+  );
+  const inGmatWeekly = resolveWeeklySubState(
+    state.purchases,
+    studentId,
+    "prod-weekly-in-gmat-membership",
+    now
+  );
+  const inCatWeekly = resolveWeeklySubState(
+    state.purchases,
+    studentId,
+    "prod-weekly-in-cat-membership",
+    now
+  );
+  const inJeeNeetWeekly = resolveWeeklySubState(
+    state.purchases,
+    studentId,
+    "prod-weekly-in-jee-neet-membership",
+    now
+  );
 
   return {
     hasFreeDiagnostic: true,
@@ -385,6 +434,10 @@ export function getStudentEntitlements(
     hasEnglishPack,
     hasALevelMathsPack,
     hasElevenPlusPack,
+    hasInUpscPack,
+    hasInGmatPack,
+    hasInCatPack,
+    hasInJeeNeetPack,
     hasWeeklyMembership: foundationWeekly.hasAccess,
     weeklySubscriptionStatus: foundationWeekly.status,
     weeklyPeriodEnd: foundationWeekly.periodEnd,
@@ -403,6 +456,18 @@ export function getStudentEntitlements(
     hasElevenPlusWeeklyMembership: elevenPlusWeekly.hasAccess,
     elevenPlusWeeklySubscriptionStatus: elevenPlusWeekly.status,
     elevenPlusWeeklyPeriodEnd: elevenPlusWeekly.periodEnd,
+    hasInUpscWeeklyMembership: inUpscWeekly.hasAccess,
+    inUpscWeeklySubscriptionStatus: inUpscWeekly.status,
+    inUpscWeeklyPeriodEnd: inUpscWeekly.periodEnd,
+    hasInGmatWeeklyMembership: inGmatWeekly.hasAccess,
+    inGmatWeeklySubscriptionStatus: inGmatWeekly.status,
+    inGmatWeeklyPeriodEnd: inGmatWeekly.periodEnd,
+    hasInCatWeeklyMembership: inCatWeekly.hasAccess,
+    inCatWeeklySubscriptionStatus: inCatWeekly.status,
+    inCatWeeklyPeriodEnd: inCatWeekly.periodEnd,
+    hasInJeeNeetWeeklyMembership: inJeeNeetWeekly.hasAccess,
+    inJeeNeetWeeklySubscriptionStatus: inJeeNeetWeekly.status,
+    inJeeNeetWeeklyPeriodEnd: inJeeNeetWeekly.periodEnd,
     purchasedProducts: studentPurchases,
   };
 }
@@ -632,7 +697,11 @@ export function recordProductPurchase(params: {
     params.productId === "prod-weekly-science-membership" ||
     params.productId === "prod-weekly-english-membership" ||
     params.productId === "prod-weekly-alevel-maths-membership" ||
-    params.productId === "prod-weekly-11plus-membership";
+    params.productId === "prod-weekly-11plus-membership" ||
+    params.productId === "prod-weekly-in-upsc-membership" ||
+    params.productId === "prod-weekly-in-gmat-membership" ||
+    params.productId === "prod-weekly-in-cat-membership" ||
+    params.productId === "prod-weekly-in-jee-neet-membership";
   if (existing) {
     if (isWeekly) {
       const nowIso = new Date().toISOString();
@@ -1791,6 +1860,109 @@ export function createElevenPlusWeeklySprintForDate(
   return template;
 }
 
+interface IndiaWeeklyConfig {
+  prefix: string;
+  productId: string;
+  entitlementScope: EntitlementScope;
+  hasAccess: (e: StudentEntitlementState) => boolean;
+  titlePrefix: string;
+  subtitleSubject: string;
+  labelPrefix: string;
+  questionPool: string[];
+}
+
+const INDIA_WEEKLY_CONFIGS: IndiaWeeklyConfig[] = [
+  {
+    prefix: "weekly-in-upsc-auto",
+    productId: "prod-weekly-in-upsc-membership",
+    entitlementScope: "WEEKLY_IN_UPSC_MEMBERSHIP",
+    hasAccess: (e) => Boolean(e.hasInUpscWeeklyMembership),
+    titlePrefix: "UPSC Monday Sprint",
+    subtitleSubject: "UPSC CSE Prelims",
+    labelPrefix: "UPSC",
+    questionPool: Array.from({ length: 12 }, (_, i) => `q-in-upsc-${i + 1}`),
+  },
+  {
+    prefix: "weekly-in-gmat-auto",
+    productId: "prod-weekly-in-gmat-membership",
+    entitlementScope: "WEEKLY_IN_GMAT_MEMBERSHIP",
+    hasAccess: (e) => Boolean(e.hasInGmatWeeklyMembership),
+    titlePrefix: "GMAT Focus Monday Sprint",
+    subtitleSubject: "GMAT India (Focus Edition)",
+    labelPrefix: "GMAT",
+    questionPool: Array.from({ length: 12 }, (_, i) => `q-in-gmat-${i + 1}`),
+  },
+  {
+    prefix: "weekly-in-cat-auto",
+    productId: "prod-weekly-in-cat-membership",
+    entitlementScope: "WEEKLY_IN_CAT_MEMBERSHIP",
+    hasAccess: (e) => Boolean(e.hasInCatWeeklyMembership),
+    titlePrefix: "CAT Monday Sprint",
+    subtitleSubject: "CAT (QA, DILR & VARC)",
+    labelPrefix: "CAT",
+    questionPool: Array.from({ length: 12 }, (_, i) => `q-in-cat-${i + 1}`),
+  },
+  {
+    prefix: "weekly-in-jn-auto",
+    productId: "prod-weekly-in-jee-neet-membership",
+    entitlementScope: "WEEKLY_IN_JEE_NEET_MEMBERSHIP",
+    hasAccess: (e) => Boolean(e.hasInJeeNeetWeeklyMembership),
+    titlePrefix: "JEE & NEET Monday Sprint",
+    subtitleSubject: "JEE Main & NEET Foundation",
+    labelPrefix: "JEE/NEET",
+    questionPool: Array.from({ length: 12 }, (_, i) => `q-in-jn-${i + 1}`),
+  },
+];
+
+function createIndiaWeeklySprintForDate(
+  config: IndiaWeeklyConfig,
+  studentId: string,
+  releaseIso: string,
+  sprintNumber: number
+): AssessmentTemplate {
+  const db = readDb();
+  const sprintId = `${config.prefix}-${studentId}-${releaseIso}`;
+  const existing = db.assessmentTemplates.find((t) => t.id === sprintId);
+  if (existing) return existing;
+
+  const questionMap = new Map(db.questions.map((q) => [q.id, q]));
+  const picked: string[] = [];
+  let totalMarks = 0;
+
+  for (let i = 0; i < 4; i++) {
+    const qId =
+      config.questionPool[(sprintNumber * 3 + i) % config.questionPool.length];
+    const q = questionMap.get(qId);
+    if (q) {
+      picked.push(q.id);
+      totalMarks += q.totalMarks;
+    }
+  }
+
+  const readableDate = formatReadableMonday(releaseIso);
+  const template: AssessmentTemplate = {
+    id: sprintId,
+    specId: "spec-edexcel-1ma1",
+    slug: sprintId,
+    title: `${config.titlePrefix} #${sprintNumber}`,
+    subtitle: `20-minute ${config.subtitleSubject} weekly exam generated for Monday ${readableDate}.`,
+    mode: "WEEKLY_CHALLENGE",
+    calculatorPolicy: "NON_CALCULATOR",
+    timeLimitMinutes: 20,
+    totalMarks,
+    passMarkGrade4: Math.max(1, Math.round(totalMarks * 0.6)),
+    requiresEntitlement: config.entitlementScope,
+    releaseWeekLabel: `${config.labelPrefix} · Monday ${readableDate}`,
+    ownerStudentId: studentId,
+    releasedAt: `${releaseIso}T06:00:00Z`,
+    questionIds: picked,
+  };
+
+  db.assessmentTemplates.unshift(template);
+  writeDb(db);
+  return template;
+}
+
 export function ensureWeeklySprintsForStudent(studentId: string): void {
   const db = readDb();
   const entitlements = getStudentEntitlements(db, studentId);
@@ -1989,6 +2161,40 @@ export function ensureWeeklySprintsForStudent(studentId: string): void {
         const expectedId = `weekly-11plus-auto-${studentId}-${isoDate}`;
         if (!currentDb.assessmentTemplates.some((t) => t.id === expectedId)) {
           createElevenPlusWeeklySprintForDate(studentId, isoDate, index + 1);
+        }
+      });
+    }
+  }
+
+  for (const cfg of INDIA_WEEKLY_CONFIGS) {
+    if (!cfg.hasAccess(entitlements)) continue;
+    const subs = db.purchases.filter(
+      (p) =>
+        p.beneficiaryStudentId === studentId &&
+        p.productId === cfg.productId &&
+        (p.status === "COMPLETED" ||
+          (p.status === "CANCELLED" &&
+            now <= new Date(p.currentPeriodEnd || addOneMonthIso(p.createdAt))))
+    );
+    if (subs.length > 0) {
+      const earliest = [...subs].sort((a, b) =>
+        a.createdAt.localeCompare(b.createdAt)
+      )[0];
+      const latest = [...subs].sort((a, b) =>
+        b.createdAt.localeCompare(a.createdAt)
+      )[0];
+      const cutoffDate =
+        latest.status === "CANCELLED" && latest.currentPeriodEnd
+          ? new Date(
+              Math.min(now.getTime(), new Date(latest.currentPeriodEnd).getTime())
+            )
+          : now;
+      const dueDates = getDueSprintDatesSince(earliest.createdAt, cutoffDate);
+      dueDates.forEach((isoDate, index) => {
+        const currentDb = readDb();
+        const expectedId = `${cfg.prefix}-${studentId}-${isoDate}`;
+        if (!currentDb.assessmentTemplates.some((t) => t.id === expectedId)) {
+          createIndiaWeeklySprintForDate(cfg, studentId, isoDate, index + 1);
         }
       });
     }

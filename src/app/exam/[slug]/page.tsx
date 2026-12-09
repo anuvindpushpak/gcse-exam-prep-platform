@@ -152,6 +152,14 @@ function ExaminationSimulatorInner({ slug }: { slug: string }) {
       !entitlements.hasALevelMathsPack) ||
     (template.requiresEntitlement === "ELEVEN_PLUS_PACK" &&
       !entitlements.hasElevenPlusPack) ||
+    (template.requiresEntitlement === "IN_UPSC_PACK" &&
+      !entitlements.hasInUpscPack) ||
+    (template.requiresEntitlement === "IN_GMAT_PACK" &&
+      !entitlements.hasInGmatPack) ||
+    (template.requiresEntitlement === "IN_CAT_PACK" &&
+      !entitlements.hasInCatPack) ||
+    (template.requiresEntitlement === "IN_JEE_NEET_PACK" &&
+      !entitlements.hasInJeeNeetPack) ||
     (template.requiresEntitlement === "WEEKLY_MEMBERSHIP" &&
       !entitlements.hasWeeklyMembership) ||
     (template.requiresEntitlement === "WEEKLY_HIGHER_MEMBERSHIP" &&
@@ -163,10 +171,34 @@ function ExaminationSimulatorInner({ slug }: { slug: string }) {
     (template.requiresEntitlement === "WEEKLY_ALEVEL_MATHS_MEMBERSHIP" &&
       !entitlements.hasALevelMathsWeeklyMembership) ||
     (template.requiresEntitlement === "WEEKLY_ELEVEN_PLUS_MEMBERSHIP" &&
-      !entitlements.hasElevenPlusWeeklyMembership);
+      !entitlements.hasElevenPlusWeeklyMembership) ||
+    (template.requiresEntitlement === "WEEKLY_IN_UPSC_MEMBERSHIP" &&
+      !entitlements.hasInUpscWeeklyMembership) ||
+    (template.requiresEntitlement === "WEEKLY_IN_GMAT_MEMBERSHIP" &&
+      !entitlements.hasInGmatWeeklyMembership) ||
+    (template.requiresEntitlement === "WEEKLY_IN_CAT_MEMBERSHIP" &&
+      !entitlements.hasInCatWeeklyMembership) ||
+    (template.requiresEntitlement === "WEEKLY_IN_JEE_NEET_MEMBERSHIP" &&
+      !entitlements.hasInJeeNeetWeeklyMembership);
 
   const lockProductId =
-    template.requiresEntitlement === "ELEVEN_PLUS_PACK"
+    template.requiresEntitlement === "IN_UPSC_PACK"
+      ? "prod-in-upsc-pack"
+      : template.requiresEntitlement === "WEEKLY_IN_UPSC_MEMBERSHIP"
+      ? "prod-weekly-in-upsc-membership"
+      : template.requiresEntitlement === "IN_GMAT_PACK"
+      ? "prod-in-gmat-pack"
+      : template.requiresEntitlement === "WEEKLY_IN_GMAT_MEMBERSHIP"
+      ? "prod-weekly-in-gmat-membership"
+      : template.requiresEntitlement === "IN_CAT_PACK"
+      ? "prod-in-cat-pack"
+      : template.requiresEntitlement === "WEEKLY_IN_CAT_MEMBERSHIP"
+      ? "prod-weekly-in-cat-membership"
+      : template.requiresEntitlement === "IN_JEE_NEET_PACK"
+      ? "prod-in-jee-neet-pack"
+      : template.requiresEntitlement === "WEEKLY_IN_JEE_NEET_MEMBERSHIP"
+      ? "prod-weekly-in-jee-neet-membership"
+      : template.requiresEntitlement === "ELEVEN_PLUS_PACK"
       ? "prod-11plus-entrance-pack"
       : template.requiresEntitlement === "WEEKLY_ELEVEN_PLUS_MEMBERSHIP"
       ? "prod-weekly-11plus-membership"
@@ -191,7 +223,23 @@ function ExaminationSimulatorInner({ slug }: { slug: string }) {
       : "prod-gcse-maths-grade4-pack";
 
   const lockCtaLabel =
-    template.requiresEntitlement === "ELEVEN_PLUS_PACK"
+    template.requiresEntitlement === "IN_UPSC_PACK"
+      ? "Unlock UPSC CSE Pack · £44.99"
+      : template.requiresEntitlement === "WEEKLY_IN_UPSC_MEMBERSHIP"
+      ? "Join Weekly UPSC Membership · £7.99/mo"
+      : template.requiresEntitlement === "IN_GMAT_PACK"
+      ? "Unlock GMAT India Pack · £49.99"
+      : template.requiresEntitlement === "WEEKLY_IN_GMAT_MEMBERSHIP"
+      ? "Join Weekly GMAT Membership · £7.99/mo"
+      : template.requiresEntitlement === "IN_CAT_PACK"
+      ? "Unlock CAT MBA Pack · £44.99"
+      : template.requiresEntitlement === "WEEKLY_IN_CAT_MEMBERSHIP"
+      ? "Join Weekly CAT Membership · £7.99/mo"
+      : template.requiresEntitlement === "IN_JEE_NEET_PACK"
+      ? "Unlock JEE & NEET Pack · £49.99"
+      : template.requiresEntitlement === "WEEKLY_IN_JEE_NEET_MEMBERSHIP"
+      ? "Join Weekly JEE & NEET Membership · £7.99/mo"
+      : template.requiresEntitlement === "ELEVEN_PLUS_PACK"
       ? "Unlock 11+ Complete Pack · £34.99"
       : template.requiresEntitlement === "WEEKLY_ELEVEN_PLUS_MEMBERSHIP"
       ? "Join Weekly 11+ Membership · £7.99/mo"

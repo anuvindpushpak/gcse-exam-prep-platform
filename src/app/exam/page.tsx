@@ -47,6 +47,12 @@ export default function ExamRoomSelectionPage() {
   const hasElevenPlusPack = Boolean(
     isAuthenticated && entitlements.hasElevenPlusPack
   );
+  const hasInUpscPack = Boolean(isAuthenticated && entitlements.hasInUpscPack);
+  const hasInGmatPack = Boolean(isAuthenticated && entitlements.hasInGmatPack);
+  const hasInCatPack = Boolean(isAuthenticated && entitlements.hasInCatPack);
+  const hasInJeeNeetPack = Boolean(
+    isAuthenticated && entitlements.hasInJeeNeetPack
+  );
   const hasWeeklyAccess = isAuthenticated && entitlements.hasWeeklyMembership;
   const hasHigherWeeklyAccess = Boolean(
     isAuthenticated && entitlements.hasHigherWeeklyMembership
@@ -62,6 +68,18 @@ export default function ExamRoomSelectionPage() {
   );
   const hasElevenPlusWeeklyAccess = Boolean(
     isAuthenticated && entitlements.hasElevenPlusWeeklyMembership
+  );
+  const hasInUpscWeeklyAccess = Boolean(
+    isAuthenticated && entitlements.hasInUpscWeeklyMembership
+  );
+  const hasInGmatWeeklyAccess = Boolean(
+    isAuthenticated && entitlements.hasInGmatWeeklyMembership
+  );
+  const hasInCatWeeklyAccess = Boolean(
+    isAuthenticated && entitlements.hasInCatWeeklyMembership
+  );
+  const hasInJeeNeetWeeklyAccess = Boolean(
+    isAuthenticated && entitlements.hasInJeeNeetWeeklyMembership
   );
 
   const diagnosticTemplate =
@@ -83,12 +101,19 @@ export default function ExamRoomSelectionPage() {
   const elevenPlusDiagnosticTemplate = assessmentTemplates.find(
     (t) => t.id === "diag-11plus-entrance"
   );
+  const indiaDiagnostics = assessmentTemplates.filter((t) =>
+    t.id.startsWith("diag-in-")
+  );
 
   const mockTemplates = assessmentTemplates.filter(
     (t) => t.mode === "MOCK_EXAM"
   );
 
   const lockedMocks = mockTemplates.filter((m) => {
+    if (m.requiresEntitlement === "IN_UPSC_PACK") return !hasInUpscPack;
+    if (m.requiresEntitlement === "IN_GMAT_PACK") return !hasInGmatPack;
+    if (m.requiresEntitlement === "IN_CAT_PACK") return !hasInCatPack;
+    if (m.requiresEntitlement === "IN_JEE_NEET_PACK") return !hasInJeeNeetPack;
     if (m.requiresEntitlement === "ELEVEN_PLUS_PACK") {
       return !hasElevenPlusPack;
     }
@@ -127,7 +152,11 @@ export default function ExamRoomSelectionPage() {
         (m.requiresEntitlement === "SCIENCE_PACK" && hasSciencePack) ||
         (m.requiresEntitlement === "ENGLISH_PACK" && hasEnglishPack) ||
         (m.requiresEntitlement === "ALEVEL_MATHS_PACK" && hasALevelMathsPack) ||
-        (m.requiresEntitlement === "ELEVEN_PLUS_PACK" && hasElevenPlusPack)
+        (m.requiresEntitlement === "ELEVEN_PLUS_PACK" && hasElevenPlusPack) ||
+        (m.requiresEntitlement === "IN_UPSC_PACK" && hasInUpscPack) ||
+        (m.requiresEntitlement === "IN_GMAT_PACK" && hasInGmatPack) ||
+        (m.requiresEntitlement === "IN_CAT_PACK" && hasInCatPack) ||
+        (m.requiresEntitlement === "IN_JEE_NEET_PACK" && hasInJeeNeetPack)
       ) {
         list.push(m);
       }
@@ -144,7 +173,15 @@ export default function ExamRoomSelectionPage() {
         (w.requiresEntitlement === "WEEKLY_ALEVEL_MATHS_MEMBERSHIP" &&
           hasALevelMathsWeeklyAccess) ||
         (w.requiresEntitlement === "WEEKLY_ELEVEN_PLUS_MEMBERSHIP" &&
-          hasElevenPlusWeeklyAccess)
+          hasElevenPlusWeeklyAccess) ||
+        (w.requiresEntitlement === "WEEKLY_IN_UPSC_MEMBERSHIP" &&
+          hasInUpscWeeklyAccess) ||
+        (w.requiresEntitlement === "WEEKLY_IN_GMAT_MEMBERSHIP" &&
+          hasInGmatWeeklyAccess) ||
+        (w.requiresEntitlement === "WEEKLY_IN_CAT_MEMBERSHIP" &&
+          hasInCatWeeklyAccess) ||
+        (w.requiresEntitlement === "WEEKLY_IN_JEE_NEET_MEMBERSHIP" &&
+          hasInJeeNeetWeeklyAccess)
       ) {
         list.push(w);
       }
@@ -160,12 +197,20 @@ export default function ExamRoomSelectionPage() {
     hasEnglishPack,
     hasALevelMathsPack,
     hasElevenPlusPack,
+    hasInUpscPack,
+    hasInGmatPack,
+    hasInCatPack,
+    hasInJeeNeetPack,
     hasWeeklyAccess,
     hasHigherWeeklyAccess,
     hasScienceWeeklyAccess,
     hasEnglishWeeklyAccess,
     hasALevelMathsWeeklyAccess,
     hasElevenPlusWeeklyAccess,
+    hasInUpscWeeklyAccess,
+    hasInGmatWeeklyAccess,
+    hasInCatWeeklyAccess,
+    hasInJeeNeetWeeklyAccess,
   ]);
 
   return (
@@ -530,19 +575,59 @@ export default function ExamRoomSelectionPage() {
               </div>
             )}
 
-            {/* If Signed In with Full Pack, Higher Pack, Science Pack, English Pack, A-Level Pack, 11+ Pack, or Weekly Membership, Show Unlocked Mocks & Sprints Grid Right Here */}
+            {/* India Baseline Diagnostics (Free for All Visitors) */}
+            {indiaDiagnostics.map((diag) => (
+              <div
+                key={diag.id}
+                className="rounded-3xl border border-[#E8E4DB] bg-white p-7 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-6"
+              >
+                <div className="space-y-2 max-w-2xl">
+                  <div className="flex items-center gap-2.5 text-xs">
+                    <span className="rounded-full bg-[#E6F0EC] px-3 py-0.5 font-semibold text-[#0F4C3A]">
+                      FREE · India Entrance
+                    </span>
+                    <span className="text-[#6E6B64]">
+                      {diag.questionIds.length} Questions ·{" "}
+                      {diag.timeLimitMinutes} mins
+                    </span>
+                  </div>
+                  <h3 className="font-serif text-xl font-medium text-[#141413]">
+                    {diag.title}
+                  </h3>
+                  <p className="text-sm text-[#57554F]">{diag.subtitle}</p>
+                </div>
+
+                <Link
+                  href={`/exam/${diag.slug}`}
+                  className="shrink-0 inline-flex items-center gap-2 rounded-full bg-[#141413] px-6 py-3 text-xs font-semibold text-white hover:bg-[#0F4C3A] transition-colors"
+                >
+                  <span>Start Diagnostic</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            ))}
+
+            {/* If Signed In with Any Pack or Weekly Membership, Show Unlocked Mocks & Sprints Grid Right Here */}
             {(hasFullPack ||
               hasHigherPack ||
               hasSciencePack ||
               hasEnglishPack ||
               hasALevelMathsPack ||
               hasElevenPlusPack ||
+              hasInUpscPack ||
+              hasInGmatPack ||
+              hasInCatPack ||
+              hasInJeeNeetPack ||
               hasWeeklyAccess ||
               hasHigherWeeklyAccess ||
               hasScienceWeeklyAccess ||
               hasEnglishWeeklyAccess ||
               hasALevelMathsWeeklyAccess ||
-              hasElevenPlusWeeklyAccess) &&
+              hasElevenPlusWeeklyAccess ||
+              hasInUpscWeeklyAccess ||
+              hasInGmatWeeklyAccess ||
+              hasInCatWeeklyAccess ||
+              hasInJeeNeetWeeklyAccess) &&
               unlockedTemplates.length > 1 && (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {unlockedTemplates
@@ -679,6 +764,14 @@ export default function ExamRoomSelectionPage() {
                   mock.requiresEntitlement === "ALEVEL_MATHS_PACK";
                 const isElevenPlusMock =
                   mock.requiresEntitlement === "ELEVEN_PLUS_PACK";
+                const isInUpscMock =
+                  mock.requiresEntitlement === "IN_UPSC_PACK";
+                const isInGmatMock =
+                  mock.requiresEntitlement === "IN_GMAT_PACK";
+                const isInCatMock =
+                  mock.requiresEntitlement === "IN_CAT_PACK";
+                const isInJnMock =
+                  mock.requiresEntitlement === "IN_JEE_NEET_PACK";
                 return (
                   <div
                     key={mock.id}
@@ -694,7 +787,15 @@ export default function ExamRoomSelectionPage() {
                         <span className="inline-flex items-center gap-1 rounded-full bg-[#FAF9F5] border border-[#E8E4DB] px-2.5 py-0.5 text-[10px] font-semibold text-[#6E6B64]">
                           <Lock className="h-3 w-3" />
                           <span>
-                            {isElevenPlusMock
+                            {isInUpscMock
+                              ? "UPSC CSE"
+                              : isInGmatMock
+                              ? "GMAT India"
+                              : isInCatMock
+                              ? "CAT MBA"
+                              : isInJnMock
+                              ? "JEE & NEET"
+                              : isElevenPlusMock
                               ? "11+ Entrance"
                               : isALevelMock
                               ? "A-Level Maths"
@@ -727,7 +828,15 @@ export default function ExamRoomSelectionPage() {
                         type="button"
                         onClick={() =>
                           openCheckout(
-                            isElevenPlusMock
+                            isInUpscMock
+                              ? "prod-in-upsc-pack"
+                              : isInGmatMock
+                              ? "prod-in-gmat-pack"
+                              : isInCatMock
+                              ? "prod-in-cat-pack"
+                              : isInJnMock
+                              ? "prod-in-jee-neet-pack"
+                              : isElevenPlusMock
                               ? "prod-11plus-entrance-pack"
                               : isALevelMock
                               ? "prod-alevel-maths-pack"
