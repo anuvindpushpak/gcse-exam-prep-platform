@@ -13,7 +13,7 @@ import crypto from "node:crypto";
 
 export function isLiveStripeConfigured(): boolean {
   const key = process.env.STRIPE_SECRET_KEY?.trim();
-  return Boolean(key && key.startsWith("sk_"));
+  return Boolean(key && (key.startsWith("sk_") || key.startsWith("rk_")));
 }
 
 export async function createStripeCheckoutSession(params: {
