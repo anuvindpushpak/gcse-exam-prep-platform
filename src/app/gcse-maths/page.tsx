@@ -116,7 +116,7 @@ export default function GcseMathsProductPage() {
               </Link>
             </div>
 
-            <div className="grid grid-cols-3 gap-6 pt-6 border-t border-[#E8E4DB]">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 pt-6 border-t border-[#E8E4DB]">
               <div>
                 <div className="font-serif text-xl sm:text-2xl font-medium text-[#141413] whitespace-nowrap">
                   6 Modules

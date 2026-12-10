@@ -238,7 +238,7 @@ export default function HomePage() {
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 rounded-2xl border border-white/70 bg-white/85 backdrop-blur-md px-6 py-4 shadow-sm">
-              <div className="grid grid-cols-3 gap-6 sm:gap-10">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-10">
                 <div>
                   <div className="font-serif text-base sm:text-lg font-medium text-[#141413] whitespace-nowrap">
                     Pinpoint Gaps

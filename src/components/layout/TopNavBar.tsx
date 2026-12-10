@@ -7,8 +7,10 @@ import {
   ArrowLeftRight,
   ChevronDown,
   LogOut,
+  Menu,
   RotateCcw,
   User,
+  X,
 } from "lucide-react";
 import {
   ExamBoardCode,
@@ -37,6 +39,7 @@ export function TopNavBar({
 }: TopNavBarProps) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const isLoggedIn = Boolean(activeUser);
   const NON_UK_GCSE_ROUTES = [
@@ -112,7 +115,7 @@ export function TopNavBar({
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E8E4DB] bg-[#FAF9F5]/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 py-4">
         {/* Placeholder Business Logo: Examora */}
         <Link href="/" className="flex items-center gap-3 group">
           <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[#0F4C3A]/20 bg-[#0F4C3A] text-[#FAF9F5] font-serif text-lg font-medium tracking-tight transition-transform group-hover:scale-105">
@@ -159,24 +162,37 @@ export function TopNavBar({
 
         {/* Right Controls: Sign-in / Sign-up for Visitors OR User Profile for Logged-in Users */}
         {!isLoggedIn ? (
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => onOpenAuth?.("SIGN_IN")}
-              className="rounded-full border border-[#D5CFC2] bg-white px-4 py-2 text-xs font-semibold text-[#141413] hover:border-[#141413] transition-colors"
+              className="rounded-full border border-[#D5CFC2] bg-white px-3 sm:px-4 py-2 text-xs font-semibold text-[#141413] hover:border-[#141413] transition-colors"
             >
               Sign in
             </button>
             <button
               type="button"
               onClick={() => onOpenAuth?.("SIGN_UP")}
-              className="rounded-full bg-[#0F4C3A] px-5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#0B382B] transition-colors"
+              className="rounded-full bg-[#0F4C3A] px-3.5 sm:px-5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#0B382B] transition-colors"
             >
               Sign up
             </button>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E8E4DB] bg-white text-[#141413]"
+              aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? (
+                <X className="h-4 w-4" />
+              ) : (
+                <Menu className="h-4 w-4" />
+              )}
+            </button>
           </div>
         ) : (
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             {/* Quick Student <-> Parent Demo Toggle Pill (ONLY visible in Demo Session) */}
             {isPublicDemoSession && onSwitchUser && (
               <button
@@ -382,9 +398,55 @@ export function TopNavBar({
                 </div>
               )}
             </div>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E8E4DB] bg-white text-[#141413]"
+              aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? (
+                <X className="h-4 w-4" />
+              ) : (
+                <Menu className="h-4 w-4" />
+              )}
+            </button>
           </div>
         )}
       </div>
+
+      {/* Mobile Navigation Drawer */}
+      {mobileMenuOpen && (
+        <nav
+          className="md:hidden border-t border-[#E8E4DB] bg-white px-4 py-4 space-y-1.5"
+          aria-label="Mobile navigation"
+        >
+          {navLinks.map((item) => {
+            const isActive =
+              item.label === "Products"
+                ? pathname?.startsWith("/products") ||
+                  pathname?.startsWith("/gcse-maths") ||
+                  pathname?.startsWith("/topics")
+                : pathname?.startsWith(item.matchPrefix);
+
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`block rounded-xl px-3.5 py-2.5 text-sm transition-colors ${
+                  isActive
+                    ? "bg-[#E6F0EC] font-semibold text-[#0F4C3A]"
+                    : "font-medium text-[#3D3B37] hover:bg-[#FAF9F5]"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
     </header>
   );
 }

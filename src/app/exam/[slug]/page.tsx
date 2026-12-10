@@ -788,7 +788,7 @@ function ExaminationSimulatorInner({ slug }: { slug: string }) {
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-6 border-y border-[#E8E4DB] py-6">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 border-y border-[#E8E4DB] py-6">
             <div>
               <div className="text-xs text-[#6E6B64]">Questions</div>
               <div className="font-serif text-2xl font-medium text-[#141413] mt-1">
