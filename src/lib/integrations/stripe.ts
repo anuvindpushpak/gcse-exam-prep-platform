@@ -21,6 +21,7 @@ export async function createStripeCheckoutSession(params: {
   productName: string;
   isSubscription: boolean;
   amountPence: number;
+  currency?: "gbp" | "inr" | "usd";
   buyerEmail: string;
   beneficiaryStudentId: string;
   buyerUserId: string;
@@ -41,7 +42,10 @@ export async function createStripeCheckoutSession(params: {
   );
   form.append("cancel_url", `${params.originUrl}/gcse-maths?checkout=cancelled`);
   form.append("line_items[0][quantity]", "1");
-  form.append("line_items[0][price_data][currency]", "gbp");
+  form.append(
+    "line_items[0][price_data][currency]",
+    params.currency || "gbp"
+  );
   form.append(
     "line_items[0][price_data][unit_amount]",
     String(params.amountPence)

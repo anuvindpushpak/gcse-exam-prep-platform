@@ -20,7 +20,7 @@ export default function GmatIndiaProductPage() {
         packProductId: "prod-in-gmat-pack",
         weeklyProductId: "prod-weekly-in-gmat-membership",
         packCardTitle: "GMAT Focus Complete Pack",
-        packPriceLabel: "£49.99",
+        packPriceLabel: "₹1,999",
         packBulletPoints: [
           "Free 12-question GMAT Focus Baseline Diagnostic",
           "All 6 Quant, Critical Reasoning, RC & Data Insights Guides",
@@ -48,8 +48,8 @@ export default function GmatIndiaProductPage() {
             a: "By pinpointing subtle traps—such as linear percentage addition, Data Sufficiency negative roots, and CR assumption gaps—and scheduling them in your Mistake Journal.",
           },
           {
-            q: "What is the difference between £49.99 one-time and £7.99/mo?",
-            a: "The £49.99 Complete Pack unlocks all 6 modules and both Mock Papers at once. The £7.99/mo membership generates a fresh 20-minute sprint every Monday.",
+            q: "What is the difference between ₹1,999 one-time and ₹399/mo?",
+            a: "The ₹1,999 Complete Pack unlocks all 6 modules and both Mock Papers at once. The ₹399/mo membership generates a fresh 20-minute sprint every Monday.",
           },
           {
             q: "Are step-by-step Quant solutions included?",

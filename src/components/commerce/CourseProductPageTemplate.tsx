@@ -34,6 +34,7 @@ export interface CourseProductPageConfig {
   packBulletPoints: string[];
   weeklyCardTitle: string;
   weeklyCardDescription: string;
+  weeklyPriceLabel?: string;
   modulesBadge: string;
   modulesHeading: string;
   enrolmentBadge: string;
@@ -64,6 +65,7 @@ export function CourseProductPageTemplate({
   const courseProducts = products.filter(
     (p) => p.id === config.packProductId || p.id === config.weeklyProductId
   );
+  const weeklyProduct = products.find((p) => p.id === config.weeklyProductId);
   const ownedIds = [
     ...(hasPack ? [config.packProductId] : []),
     ...(hasWeekly ? [config.weeklyProductId] : []),
@@ -201,7 +203,10 @@ export function CourseProductPageTemplate({
             <div className="rounded-3xl border border-[#E8E4DB] bg-white/80 p-6 flex items-center justify-between gap-4">
               <div className="space-y-1">
                 <div className="text-xs font-semibold text-[#0F4C3A]">
-                  {config.weeklyCardTitle} · £7.99/mo
+                  {config.weeklyCardTitle} ·{" "}
+                  {weeklyProduct?.priceFormatted ||
+                    config.weeklyPriceLabel ||
+                    "£7.99/mo"}
                 </div>
                 <p className="text-xs text-[#6E6B64]">
                   {config.weeklyCardDescription}

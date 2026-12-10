@@ -699,8 +699,9 @@ export const IN_JEE_NEET_PACK_PRODUCT: ProductCatalogItem = {
   description:
     "One-time purchase unlocking all 6 JEE & NEET modules (Physics, Chemistry, Maths & Biology), NTA-pattern PCM & PCB Mock Papers, Mistake Journal, and Readiness Dashboard.",
   type: "ONE_TIME_PACK",
-  pricePence: 4999,
-  priceFormatted: "£49.99",
+  currency: "INR",
+  pricePence: 199900,
+  priceFormatted: "₹1,999",
   billingLabel: "One-time purchase · Full Class 11–12 & Dropper access",
   entitlementScope: "IN_JEE_NEET_PACK",
   badge: "India · JEE & NEET",
@@ -722,9 +723,10 @@ export const IN_JEE_NEET_WEEKLY_PRODUCT: ProductCatalogItem = {
   description:
     "Ongoing weekly accountability membership generating a fresh 20-minute JEE Main & NEET sprint every Monday across Physics, Chemistry, Maths, and Biology.",
   type: "SUBSCRIPTION",
-  pricePence: 799,
-  priceFormatted: "£7.99/mo",
-  billingLabel: "£7.99 per month · Cancel anytime",
+  currency: "INR",
+  pricePence: 39900,
+  priceFormatted: "₹399/mo",
+  billingLabel: "₹399 per month · Cancel anytime",
   entitlementScope: "WEEKLY_IN_JEE_NEET_MEMBERSHIP",
   badge: "New Every Monday",
   features: [

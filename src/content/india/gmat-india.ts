@@ -707,8 +707,9 @@ export const IN_GMAT_PACK_PRODUCT: ProductCatalogItem = {
   description:
     "One-time purchase unlocking all 6 GMAT Focus modules (Quant, CR, RC & Data Insights), timed Mock Papers, Mistake Journal, and Pacing Readiness Dashboard.",
   type: "ONE_TIME_PACK",
-  pricePence: 4999,
-  priceFormatted: "£49.99",
+  currency: "INR",
+  pricePence: 199900,
+  priceFormatted: "₹1,999",
   billingLabel: "One-time purchase · Full MBA admissions cycle",
   entitlementScope: "IN_GMAT_PACK",
   badge: "India · ISB / IIM PGPX",
@@ -730,9 +731,10 @@ export const IN_GMAT_WEEKLY_PRODUCT: ProductCatalogItem = {
   description:
     "Ongoing weekly accountability membership generating a fresh 20-minute GMAT Focus sprint every Monday across Quant, Critical Reasoning, and Data Sufficiency.",
   type: "SUBSCRIPTION",
-  pricePence: 799,
-  priceFormatted: "£7.99/mo",
-  billingLabel: "£7.99 per month · Cancel anytime",
+  currency: "INR",
+  pricePence: 39900,
+  priceFormatted: "₹399/mo",
+  billingLabel: "₹399 per month · Cancel anytime",
   entitlementScope: "WEEKLY_IN_GMAT_MEMBERSHIP",
   badge: "New Every Monday",
   features: [

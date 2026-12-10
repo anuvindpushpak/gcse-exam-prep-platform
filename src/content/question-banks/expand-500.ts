@@ -277,6 +277,320 @@ const ENGLISH_SCENARIOS = [
   },
 ];
 
+const SCIENCE_CONCEPTS: Array<{
+  domain: string;
+  q: string;
+  opts: [string, string, string, string];
+  ans: number;
+  exp: string;
+  hint: string;
+}> = [
+  {
+    domain: "Biology · Cell Division",
+    q: "Which statement accurately contrasts **mitosis** and **meiosis** in human cells?",
+    opts: [
+      "A) Mitosis produces four genetically varied haploid cells; meiosis produces two identical diploid cells.",
+      "B) Mitosis produces two genetically identical diploid cells; meiosis produces four genetically varied haploid gametes.",
+      "C) Both mitosis and meiosis halve the chromosome number.",
+      "D) Meiosis occurs in body tissue repair while mitosis forms gametes.",
+    ],
+    ans: 1,
+    exp: "Mitosis creates 2 genetically identical diploid (2n) daughter cells for growth/repair; meiosis creates 4 genetically distinct haploid (n) gametes.",
+    hint: "Think 'M' for Mitosis = Make identical; 'Me' for Meiosis = gametes.",
+  },
+  {
+    domain: "Biology · Enzymes",
+    q: "Why does the rate of an enzyme-catalysed reaction drop sharply above **45°C** for most human enzymes?",
+    opts: [
+      "A) The substrate molecules freeze and stop colliding.",
+      "B) Hydrogen bonds break, altering the active site shape (denaturation) so the substrate no longer fits.",
+      "C) The enzyme is consumed as a reactant.",
+      "D) Water evaporates and turns the enzyme into an acid.",
+    ],
+    ans: 1,
+    exp: "High thermal energy breaks intramolecular bonds, denaturing the 3D active site so it is no longer complementary to the substrate.",
+    hint: "Enzymes are proteins whose active site shape depends on temperature-sensitive bonds.",
+  },
+  {
+    domain: "Chemistry · Bonding",
+    q: "Why does **solid sodium chloride (NaCl)** not conduct electricity, whereas **molten NaCl** does?",
+    opts: [
+      "A) Solid NaCl contains no ions, only neutral atoms.",
+      "B) In solid NaCl, ions are fixed in a giant lattice; when molten, the ions are free to move and carry charge.",
+      "C) Molten NaCl releases delocalised electrons from sodium metal.",
+      "D) Water is required to create ions in solid NaCl.",
+    ],
+    ans: 1,
+    exp: "Ionic compounds conduct only when molten or aqueous because their ions become mobile.",
+    hint: "Conduction requires mobile charged particles (ions or electrons).",
+  },
+  {
+    domain: "Chemistry · Energetics",
+    q: "In an **exothermic** reaction profile, how does the energy of the products compare to the reactants?",
+    opts: [
+      "A) Products have higher energy than reactants; ΔH is positive.",
+      "B) Products have lower energy than reactants; energy is released to the surroundings (ΔH < 0).",
+      "C) Reactants and products have identical energy.",
+      "D) Activation energy is negative.",
+    ],
+    ans: 1,
+    exp: "Exothermic reactions transfer energy to the surroundings, leaving products at lower enthalpy (negative ΔH).",
+    hint: "'Exo' means exit — heat exits to the surroundings.",
+  },
+  {
+    domain: "Physics · Waves & Optics",
+    q: "When a light wave enters **glass** from **air** at an angle, what happens to its speed and direction?",
+    opts: [
+      "A) It speeds up and bends away from the normal.",
+      "B) It slows down and bends towards the normal.",
+      "C) Its frequency increases while speed stays constant.",
+      "D) It slows down and bends away from the normal.",
+    ],
+    ans: 1,
+    exp: "Glass is optically denser than air, so light slows down and refracts towards the normal (frequency stays constant).",
+    hint: "Slower medium → bends towards the normal.",
+  },
+  {
+    domain: "Physics · Forces",
+    q: "A car travels at a **constant velocity** of 20 m/s along a straight flat road. What is the **resultant force** acting on it?",
+    opts: [
+      "A) 20 N forwards",
+      "B) Greater than air resistance",
+      "C) 0 N (driving force balances resistive forces)",
+      "D) Equal to its weight",
+    ],
+    ans: 2,
+    exp: "By Newton's First Law, zero acceleration (constant velocity) means resultant force is 0 N.",
+    hint: "Constant velocity means acceleration a = 0, so F = ma = 0.",
+  },
+];
+
+const ENGLISH_PASSAGES: Array<{
+  ao: string;
+  extract: string;
+  q: string;
+  opts: [string, string, string, string];
+  ans: number;
+  exp: string;
+  hint: string;
+}> = [
+  {
+    ao: "AO1 · Implicit Inference",
+    extract: "Every morning at six, Clara swept the threshold—not because dust settled overnight, but because the rhythm kept the silence from growing teeth.",
+    q: "What does the phrase *'kept the silence from growing teeth'* suggest about Clara?",
+    opts: [
+      "A) She enjoys cleaning the porch early in the morning.",
+      "B) She uses routine to ward off an oppressive, threatening sense of loneliness or grief.",
+      "C) There are wild animals outside her door.",
+      "D) She is worried about neighbours judging her doorstep.",
+    ],
+    ans: 1,
+    exp: "Personifying silence as 'growing teeth' implies her quiet isolation feels menacing, and sweeping is a coping ritual.",
+    hint: "Look at why she sweeps—it is explicitly NOT because of dust.",
+  },
+  {
+    ao: "AO2 · Structural Shift",
+    extract: "At first, the market square hummed with bargaining; then a single siren sliced across the roofs, and every shutter fell in unison.",
+    q: "How does the writer use **sentence structure** to convey a sudden change in atmosphere?",
+    opts: [
+      "A) By listing dozens of market stalls in detail.",
+      "B) By pivoting across a semicolon from lively sound ('hummed') to abrupt, synchronised fear ('sliced', 'fell in unison').",
+      "C) By using a rhetorical question.",
+      "D) By repeating the word 'market' three times.",
+    ],
+    ans: 1,
+    exp: "The semicolon creates an immediate pivot between bustling normality and collective alarm.",
+    hint: "Notice the contrast before and after the semicolon.",
+  },
+  {
+    ao: "AO3 · Writer's Perspective",
+    extract: "While city planners celebrate another glass tower, residents watch the last corner bakery vanish behind hoarding boards.",
+    q: "Which statement best summarises the writer's **attitude** toward urban redevelopment?",
+    opts: [
+      "A) Enthusiastic about modern glass architecture.",
+      "B) Neutral and purely statistical.",
+      "C) Critical of redevelopment that prioritises prestige buildings over everyday community spaces.",
+      "D) Optimistic that the bakery will reopen inside the tower.",
+    ],
+    ans: 2,
+    exp: "Contrasting planners' celebration with residents losing a local bakery signals critical concern for community loss.",
+    hint: "Compare 'celebrate' with 'watch... vanish'.",
+  },
+  {
+    ao: "AO6 · Colon & Punctuation",
+    extract: "The expedition failed for one clear reason",
+    q: "Which completion uses a **colon** accurately for impact?",
+    opts: [
+      "A) The expedition failed for: one clear reason, the maps were outdated.",
+      "B) The expedition failed for one clear reason: the maps were fifty years out of date.",
+      "C) The expedition failed: because the maps were outdated.",
+      "D) The expedition, failed for one clear reason: outdated maps.",
+    ],
+    ans: 1,
+    exp: "A colon follows an independent clause to introduce an explanation or elaboration.",
+    hint: "The clause before the colon must be able to stand alone.",
+  },
+];
+
+const UPSC_CONCEPT_BANK: Array<{
+  subject: string;
+  q: string;
+  opts: [string, string, string, string];
+  ans: number;
+  exp: string;
+  hint: string;
+}> = [
+  {
+    subject: "Polity · Constitutional Provisions",
+    q: "Under **Article 110** of the Indian Constitution, which House has exclusive power to introduce a **Money Bill**?",
+    opts: ["A) Rajya Sabha", "B) Lok Sabha", "C) Both Houses jointly", "D) State Legislative Council"],
+    ans: 1,
+    exp: "A Money Bill can only be introduced in the Lok Sabha with prior Presidential recommendation.",
+    hint: "Rajya Sabha can only recommend amendments within 14 days.",
+  },
+  {
+    subject: "Geography · Drainage Systems",
+    q: "Which Peninsular river flows **westward** through a rift valley into the Arabian Sea?",
+    opts: ["A) Godavari", "B) Krishna", "C) Tapi", "D) Kaveri"],
+    ans: 2,
+    exp: "Narmada and Tapi flow westwards through rift valleys into the Arabian Sea.",
+    hint: "Most Peninsular rivers drain east into the Bay of Bengal; Narmada and Tapi are key exceptions.",
+  },
+  {
+    subject: "Modern History · Constitutional Acts",
+    q: "Which Act abolished dyarchy in the provinces and introduced **Provincial Autonomy** in British India?",
+    opts: ["A) Indian Councils Act, 1909", "B) Government of India Act, 1919", "C) Government of India Act, 1935", "D) Charter Act, 1833"],
+    ans: 2,
+    exp: "The Government of India Act, 1935 introduced Provincial Autonomy and proposed an All-India Federation.",
+    hint: "1919 introduced provincial dyarchy; 1935 replaced it with autonomy.",
+  },
+  {
+    subject: "Economy · Monetary Policy",
+    q: "When the **Reserve Bank of India (RBI)** raises the **Repo Rate**, what is the primary intended macroeconomic effect?",
+    opts: [
+      "A) Increase money supply and encourage borrowing",
+      "B) Absorb excess liquidity and curb demand-pull inflation",
+      "C) Automatically depreciate the Rupee",
+      "D) Reduce Statutory Liquidity Ratio (SLR) to zero",
+    ],
+    ans: 1,
+    exp: "Higher Repo Rate increases commercial banks' borrowing cost, tightening credit and curbing inflation.",
+    hint: "Repo rate is the rate at which banks borrow short-term funds from the RBI.",
+  },
+  {
+    subject: "Environment · Biodiversity",
+    q: "Which international convention specifically governs the **conservation and wise use of wetlands**?",
+    opts: ["A) Basel Convention", "B) Ramsar Convention", "C) Stockholm Convention", "D) Vienna Convention"],
+    ans: 1,
+    exp: "The Ramsar Convention (1971) is the intergovernmental treaty for wetland conservation.",
+    hint: "Signed in Ramsar, Iran in 1971.",
+  },
+  {
+    subject: "CSAT · Logical Deduction",
+    q: "Statement: *'All renewable microgrids reduce peak transmission loss. Village X installed a solar microgrid.'* Which conclusion necessarily follows?",
+    opts: [
+      "A) Village X has zero electricity outages.",
+      "B) Village X's solar microgrid contributes to reducing peak transmission loss.",
+      "C) Fossil fuel plants will shut down immediately.",
+      "D) Only solar energy qualifies as renewable.",
+    ],
+    ans: 1,
+    exp: "If all renewable microgrids reduce peak transmission loss and a solar microgrid is renewable, the property applies.",
+    hint: "Stick strictly to what the premise guarantees.",
+  },
+];
+
+const SAT_RW_BANK: Array<{
+  domain: string;
+  q: string;
+  opts: [string, string, string, string];
+  ans: number;
+  exp: string;
+  hint: string;
+}> = [
+  {
+    domain: "Reading & Writing · Transitions",
+    q: "Early tidal turbines suffered from severe biofouling in warm coastal waters. ______, modern composite coatings have extended maintenance intervals to over five years.",
+    opts: ["A) Conversely", "B) Consequently", "C) Nevertheless", "D) In other words"],
+    ans: 2,
+    exp: "'Nevertheless' (or 'However') signals a contrast between a past limitation and a modern breakthrough.",
+    hint: "The first sentence describes a problem; the second describes overcoming it.",
+  },
+  {
+    domain: "Reading & Writing · Conventions",
+    q: "Because the migratory warblers rely on geomagnetic cues during overcast nights, ______ navigation remains remarkably accurate even without starlight.",
+    opts: ["A) they're", "B) their", "C) there", "D) it's"],
+    ans: 1,
+    exp: "'their' is the possessive pronoun referring to the plural noun 'migratory warblers'.",
+    hint: "Check plural agreement with 'warblers'.",
+  },
+  {
+    domain: "Reading & Writing · Words in Context",
+    q: "Unlike the ornate, sprawling prose of her early novels, the author's final memoir is strikingly ______, distilling decades of exile into brief, unadorned sentences.",
+    opts: ["A) verbose", "B) laconic", "C) convoluted", "D) bombastic"],
+    ans: 1,
+    exp: "'Laconic' means using very few words, contrasting directly with 'ornate, sprawling'.",
+    hint: "Look for a word matching 'brief, unadorned'.",
+  },
+  {
+    domain: "Reading & Writing · Command of Evidence",
+    q: "A botanist claims that alpine mosses absorb nitrogen faster after snowmelt than in mid-summer. Which finding would most directly **support** this claim?",
+    opts: [
+      "A) Snowmelt water contains higher dissolved minerals than rainwater.",
+      "B) Isotopic tracing shows 68% of annual nitrogen uptake occurs within 14 days of snowmelt.",
+      "C) Alpine mosses grow slowly compared to lowland ferns.",
+      "D) Mid-summer temperatures exceed 15°C on south-facing slopes.",
+    ],
+    ans: 1,
+    exp: "Isotopic tracing directly measures and compares nitrogen uptake timing after snowmelt.",
+    hint: "Choose the evidence that directly measures nitrogen absorption rate.",
+  },
+];
+
+const GRE_VERBAL_QC_BANK: Array<{
+  domain: string;
+  q: string;
+  opts: [string, string, string, string];
+  ans: number;
+  exp: string;
+  hint: string;
+}> = [
+  {
+    domain: "GRE Verbal · Text Completion",
+    q: "Far from being ______, the committee's final report offered an unsparing critique of the agency's budgetary lapses.",
+    opts: ["A) trenchant", "B) sycophantic", "C) incisive", "D) scathing"],
+    ans: 1,
+    exp: "'Far from being ___' requires the opposite of 'unsparing critique'; 'sycophantic' means overly flattering.",
+    hint: "Contrast 'far from' with 'unsparing critique'.",
+  },
+  {
+    domain: "GRE Verbal · Critical Reasoning",
+    q: "City transit ridership rose 18% after express bus lanes opened, yet total car traffic remained unchanged. Which fact best explains this apparent paradox?",
+    opts: [
+      "A) Bus fares remained constant throughout the year.",
+      "B) Most new bus riders previously walked or cycled, while regional population growth added new drivers.",
+      "C) Express buses run every 10 minutes during rush hour.",
+      "D) Subway stations were repainted in the same quarter.",
+    ],
+    ans: 1,
+    exp: "If new riders came from non-car modes and population grew, ridership can rise without reducing car volume.",
+    hint: "Look for a mechanism that decouples bus ridership from car numbers.",
+  },
+  {
+    domain: "GRE Quant · Quantitative Comparison",
+    q: "Given $x > 1$: **Quantity A:** $\\frac{x + 1}{x}$ vs **Quantity B:** $\\frac{x + 2}{x + 1}$.",
+    opts: [
+      "A) Quantity A is greater",
+      "B) Quantity B is greater",
+      "C) The two quantities are equal",
+      "D) The relationship cannot be determined",
+    ],
+    ans: 0,
+    exp: "Quantity A $= 1 + \\frac{1}{x}$ and Quantity B $= 1 + \\frac{1}{x + 1}$. Since $x > 1$, $\\frac{1}{x} > \\frac{1}{x+1}$, so A > B.",
+    hint: "Rewrite each fraction as 1 + (1/denominator).",
+  },
+];
+
 const VR_SYNONYMS: Array<[string, string, string, string, string]> = [
   ["CANDID", "Frank and honest", "Secretive", "Exhausted", "Fragile"],
   ["RESILIENT", "Able to recover quickly", "Easily broken", "Always silent", "Overly proud"],
@@ -417,8 +731,22 @@ function generateQuestionForCourse(
     }
 
     case "SCIENCE": {
-      const kind = index % 3;
+      const kind = index % 4;
       if (kind === 0) {
+        const sc = SCIENCE_CONCEPTS[index % SCIENCE_CONCEPTS.length];
+        return makeMcqVariant(
+          id,
+          spec,
+          topicId,
+          `${sc.domain} (Set ${n})`,
+          `${sc.q} *(Drill #${n})*`,
+          sc.opts,
+          sc.ans,
+          sc.exp,
+          sc.hint
+        );
+      }
+      if (kind === 1) {
         // Kinetic energy: m = 2*a kg, v = b m/s
         const m = 2 * a;
         const ke = a * b * b;
@@ -436,7 +764,7 @@ function generateQuestionForCourse(
           "J"
         );
       }
-      if (kind === 1) {
+      if (kind === 2) {
         // Ohm's law V = I * R
         const v = a * b;
         return makeNumericVariant(
@@ -471,8 +799,22 @@ function generateQuestionForCourse(
     }
 
     case "ENGLISH": {
+      if (index % 3 === 0) {
+        const ep = ENGLISH_PASSAGES[index % ENGLISH_PASSAGES.length];
+        return makeMcqVariant(
+          id,
+          spec,
+          topicId,
+          `${ep.ao} (Set ${n})`,
+          `Read the extract *(Passage #${n})*:\n> "${ep.extract}"\n\n${ep.q}`,
+          ep.opts,
+          ep.ans,
+          ep.exp,
+          ep.hint
+        );
+      }
       const sc = ENGLISH_SCENARIOS[index % ENGLISH_SCENARIOS.length];
-      if (index % 2 === 0) {
+      if (index % 3 === 1) {
         return makeMcqVariant(
           id,
           spec,
@@ -597,14 +939,14 @@ function generateQuestionForCourse(
     }
 
     case "UPSC": {
-      if (index % 2 === 0) {
-        // Fiscal deficit - interest = primary deficit
+      if (index % 5 === 4) {
+        // CSAT / Economy quantitative drill (1 in 5)
         const fd = a + b;
         return makeNumericVariant(
           id,
           spec,
           topicId,
-          `Fiscal & Primary Deficit (Set ${n})`,
+          `UPSC Economy & CSAT · Primary Deficit (Set ${n})`,
           `If Fiscal Deficit is ₹$${fd}$ lakh crore and Interest Payments are ₹$${b}$ lakh crore, find the **Primary Deficit** (in ₹ lakh crore).`,
           String(a),
           "Step 1: State Fiscal Deficit",
@@ -613,37 +955,17 @@ function generateQuestionForCourse(
           "Primary Deficit = Fiscal Deficit − Interest Payments."
         );
       }
-      const upscFacts = [
-        {
-          q: "Under Article 110, which House has exclusive power to introduce a Money Bill?",
-          opts: ["A) Rajya Sabha", "B) Lok Sabha", "C) Both Houses jointly", "D) State Legislative Council"],
-          ans: 1,
-          exp: "A Money Bill can only be introduced in the Lok Sabha with prior Presidential recommendation.",
-        },
-        {
-          q: "Which Peninsular river flows westward through a rift valley into the Arabian Sea?",
-          opts: ["A) Godavari", "B) Krishna", "C) Tapi", "D) Kaveri"],
-          ans: 2,
-          exp: "Narmada and Tapi flow west through rift valleys into the Arabian Sea.",
-        },
-        {
-          q: "Which Act introduced Provincial Autonomy in British India?",
-          opts: ["A) Act of 1909", "B) Act of 1919", "C) Government of India Act, 1935", "D) Charter Act, 1833"],
-          ans: 2,
-          exp: "The Government of India Act, 1935 abolished provincial dyarchy and introduced Provincial Autonomy.",
-        },
-      ];
-      const f = upscFacts[index % upscFacts.length];
+      const f = UPSC_CONCEPT_BANK[index % UPSC_CONCEPT_BANK.length];
       return makeMcqVariant(
         id,
         spec,
         topicId,
-        `UPSC Prelims Concept Check (Set ${n})`,
-        `${f.q} *(Practice #${n})*`,
+        `${f.subject} (Set ${n})`,
+        `${f.q} *(UPSC Prelims #${n})*`,
         f.opts,
         f.ans,
         f.exp,
-        "Recall the exact constitutional/geographical distinction."
+        f.hint
       );
     }
 
@@ -725,7 +1047,22 @@ function generateQuestionForCourse(
     }
 
     case "US_SAT": {
-      if (index % 2 === 0) {
+      const kind = index % 3;
+      if (kind === 0) {
+        const rw = SAT_RW_BANK[index % SAT_RW_BANK.length];
+        return makeMcqVariant(
+          id,
+          spec,
+          topicId,
+          `Digital SAT ${rw.domain} (Set ${n})`,
+          `${rw.q} *(Module Drill #${n})*`,
+          rw.opts,
+          rw.ans,
+          rw.exp,
+          rw.hint
+        );
+      }
+      if (kind === 1) {
         // Circle radius: (x - a)^2 + (y + b)^2 = c^2 -> radius = c
         const r = a + 2;
         return makeNumericVariant(
@@ -758,6 +1095,20 @@ function generateQuestionForCourse(
     }
 
     case "US_GRE": {
+      if (index % 2 === 0) {
+        const gq = GRE_VERBAL_QC_BANK[index % GRE_VERBAL_QC_BANK.length];
+        return makeMcqVariant(
+          id,
+          spec,
+          topicId,
+          `${gq.domain} (Set ${n})`,
+          `${gq.q} *(GRE Drill #${n})*`,
+          gq.opts,
+          gq.ans,
+          gq.exp,
+          gq.hint
+        );
+      }
       // Difference of squares: (a+b)^2 - a^2 = b*(2a+b)
       const x = a + b;
       const y = a;

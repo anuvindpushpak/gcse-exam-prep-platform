@@ -77,6 +77,7 @@ import {
 import {
   ALL_COURSE_BANK_SPECS,
   ALL_GENERATED_500_QUESTIONS,
+  GENERATED_500_QUESTIONS_BY_COURSE,
 } from "@/content/question-banks/expand-500";
 import {
   classifyMasteryStatus,
@@ -166,6 +167,65 @@ function getDbFilePath(): string {
   }
 }
 
+const MOCK_ENTITLEMENT_TO_COURSE_KEY: Record<string, string> = {
+  FULL_PACK: "gcse-maths-foundation",
+  HIGHER_PACK: "gcse-maths-higher",
+  SCIENCE_PACK: "gcse-combined-science",
+  ENGLISH_PACK: "gcse-english-language",
+  ALEVEL_MATHS_PACK: "alevel-maths",
+  ELEVEN_PLUS_PACK: "eleven-plus",
+  IN_UPSC_PACK: "in-upsc-cse",
+  IN_GMAT_PACK: "in-gmat-focus",
+  IN_CAT_PACK: "in-cat-mba",
+  IN_JEE_NEET_PACK: "in-jee-neet",
+  US_GMAT_PACK: "us-gmat-focus",
+  US_SAT_PACK: "us-digital-sat",
+  US_GRE_PACK: "us-gre-general",
+  GL_IGCSE_PACK: "gl-igcse-0580",
+};
+
+function expandMockPapersToRealisticLength(
+  templates: AssessmentTemplate[],
+  allQuestions: QuestionItem[]
+): AssessmentTemplate[] {
+  const questionMap = new Map(allQuestions.map((q) => [q.id, q]));
+  const TARGET_MOCK_QUESTIONS = 24;
+
+  return templates.map((t) => {
+    if (t.mode !== "MOCK_EXAM" || t.questionIds.length >= TARGET_MOCK_QUESTIONS) {
+      return t;
+    }
+    const courseKey = MOCK_ENTITLEMENT_TO_COURSE_KEY[t.requiresEntitlement];
+    const bank = courseKey ? GENERATED_500_QUESTIONS_BY_COURSE[courseKey] || [] : [];
+    if (bank.length === 0) return t;
+
+    const mergedIds = [...t.questionIds];
+    const seen = new Set(mergedIds);
+    const startOffset = ((t.paperNumber || 1) - 1) * 25;
+
+    for (let i = startOffset; i < bank.length && mergedIds.length < TARGET_MOCK_QUESTIONS; i++) {
+      const qId = bank[i].id;
+      if (!seen.has(qId)) {
+        seen.add(qId);
+        mergedIds.push(qId);
+      }
+    }
+
+    const totalMarks = mergedIds.reduce(
+      (sum, id) => sum + (questionMap.get(id)?.totalMarks || 2),
+      0
+    );
+
+    return {
+      ...t,
+      questionIds: mergedIds,
+      timeLimitMinutes: Math.max(t.timeLimitMinutes, 45),
+      totalMarks,
+      passMarkGrade4: Math.round(totalMarks * 0.65),
+    };
+  });
+}
+
 function createInitialSeedState(): PlatformDatabaseState {
   const users: UserAccount[] = [
     {
@@ -239,17 +299,31 @@ function createInitialSeedState(): PlatformDatabaseState {
       ...GLOBAL_QUESTIONS,
       ...ALL_GENERATED_500_QUESTIONS,
     ],
-    assessmentTemplates: [
-      ...EDEXCEL_ASSESSMENT_TEMPLATES,
-      ...EDEXCEL_HIGHER_ASSESSMENTS,
-      ...GCSE_SCIENCE_ASSESSMENTS,
-      ...GCSE_ENGLISH_ASSESSMENTS,
-      ...ALEVEL_MATHS_ASSESSMENTS,
-      ...ELEVEN_PLUS_ASSESSMENTS,
-      ...INDIA_ASSESSMENTS,
-      ...USA_ASSESSMENTS,
-      ...GLOBAL_ASSESSMENTS,
-    ],
+    assessmentTemplates: expandMockPapersToRealisticLength(
+      [
+        ...EDEXCEL_ASSESSMENT_TEMPLATES,
+        ...EDEXCEL_HIGHER_ASSESSMENTS,
+        ...GCSE_SCIENCE_ASSESSMENTS,
+        ...GCSE_ENGLISH_ASSESSMENTS,
+        ...ALEVEL_MATHS_ASSESSMENTS,
+        ...ELEVEN_PLUS_ASSESSMENTS,
+        ...INDIA_ASSESSMENTS,
+        ...USA_ASSESSMENTS,
+        ...GLOBAL_ASSESSMENTS,
+      ],
+      [
+        ...EDEXCEL_FOUNDATION_QUESTIONS,
+        ...EDEXCEL_HIGHER_QUESTIONS,
+        ...GCSE_SCIENCE_QUESTIONS,
+        ...GCSE_ENGLISH_QUESTIONS,
+        ...ALEVEL_MATHS_QUESTIONS,
+        ...ELEVEN_PLUS_QUESTIONS,
+        ...INDIA_QUESTIONS,
+        ...USA_QUESTIONS,
+        ...GLOBAL_QUESTIONS,
+        ...ALL_GENERATED_500_QUESTIONS,
+      ]
+    ),
     attempts: [],
     products: [
       ...PRODUCT_CATALOG,

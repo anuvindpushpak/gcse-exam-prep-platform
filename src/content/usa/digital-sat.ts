@@ -555,8 +555,9 @@ export const US_SAT_PACK_PRODUCT: ProductCatalogItem = {
   description:
     "One-time purchase unlocking all 6 Digital SAT modules (Algebra, Advanced Math, Geometry/Trig, Data, Reading & Writing), 500+ practice items, Mock Modules, and Guardian Readiness Dashboard.",
   type: "ONE_TIME_PACK",
-  pricePence: 4499,
-  priceFormatted: "£44.99",
+  currency: "USD",
+  pricePence: 4999,
+  priceFormatted: "$49.99",
   billingLabel: "One-time purchase · Full SAT admissions season",
   entitlementScope: "US_SAT_PACK",
   badge: "USA · Digital SAT",
@@ -577,9 +578,10 @@ export const US_SAT_WEEKLY_PRODUCT: ProductCatalogItem = {
   description:
     "Ongoing weekly membership generating a fresh 20-minute Digital SAT sprint every Monday from 500+ non-repeating questions.",
   type: "SUBSCRIPTION",
-  pricePence: 799,
-  priceFormatted: "£7.99/mo",
-  billingLabel: "£7.99 per month · Cancel anytime",
+  currency: "USD",
+  pricePence: 999,
+  priceFormatted: "$9.99/mo",
+  billingLabel: "$9.99 per month · Cancel anytime",
   entitlementScope: "WEEKLY_US_SAT_MEMBERSHIP",
   badge: "New Every Monday",
   features: [

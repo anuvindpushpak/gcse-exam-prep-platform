@@ -131,6 +131,7 @@ export function CheckoutModal({
     ["prod-us-gmat-pack", "prod-weekly-us-gmat-membership"],
     ["prod-us-sat-pack", "prod-weekly-us-sat-membership"],
     ["prod-us-gre-pack", "prod-weekly-us-gre-membership"],
+    ["prod-gl-igcse-pack", "prod-weekly-gl-igcse-membership"],
   ];
 
   const activeGroup = CATEGORY_GROUPS.find((g) => g.includes(initialProductId));
@@ -149,7 +150,13 @@ export function CheckoutModal({
     0,
     Math.round(originalPence * (1 - discountPercent / 100))
   );
-  const formattedFinalPrice = `£${(finalPence / 100).toFixed(2)}`;
+  const currency = selectedProduct?.currency || "GBP";
+  const formattedFinalPrice =
+    currency === "INR"
+      ? `₹${Math.round(finalPence / 100).toLocaleString("en-IN")}`
+      : currency === "USD"
+      ? `$${(finalPence / 100).toFixed(2)}`
+      : `£${(finalPence / 100).toFixed(2)}`;
   const isFreeWithCoupon = finalPence === 0;
 
   const handleApplyCoupon = () => {

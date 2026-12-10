@@ -20,7 +20,7 @@ export default function GmatUsaProductPage() {
         packProductId: "prod-us-gmat-pack",
         weeklyProductId: "prod-weekly-us-gmat-membership",
         packCardTitle: "GMAT USA Complete Pack",
-        packPriceLabel: "£49.99",
+        packPriceLabel: "$59.99",
         packBulletPoints: [
           "Free 12-question GMAT USA Baseline Diagnostic",
           "All 6 Quant, CR, RC & Data Insights Study Guides",
@@ -48,8 +48,8 @@ export default function GmatUsaProductPage() {
             a: "Over 500 verified questions across all 6 modules, with zero repeats for weekly subscribers until all 500+ unique items are served.",
           },
           {
-            q: "What is the difference between £49.99 one-time and £7.99/mo?",
-            a: "The £49.99 Complete Pack unlocks all 6 modules and Mock Papers at once. The £7.99/mo membership delivers a fresh 20-minute sprint every Monday.",
+            q: "What is the difference between $59.99 one-time and $9.99/mo?",
+            a: "The $59.99 Complete Pack unlocks all 6 modules and Mock Papers at once. The $9.99/mo membership delivers a fresh 20-minute sprint every Monday.",
           },
           {
             q: "Are step-by-step Quant solutions included?",

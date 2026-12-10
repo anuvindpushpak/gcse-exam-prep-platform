@@ -20,7 +20,7 @@ export default function JeeNeetProductPage() {
         packProductId: "prod-in-jee-neet-pack",
         weeklyProductId: "prod-weekly-in-jee-neet-membership",
         packCardTitle: "JEE & NEET Complete Pack",
-        packPriceLabel: "£49.99",
+        packPriceLabel: "₹1,999",
         packBulletPoints: [
           "Free 12-question JEE & NEET Baseline Diagnostic",
           "All 6 Physics, Chemistry, Maths & Biology Study Guides",
@@ -48,8 +48,8 @@ export default function JeeNeetProductPage() {
             a: "Our symbolic engine awards M1 method credit for intermediate steps (such as finding u_y or moles) alongside A1 final numerical accuracy.",
           },
           {
-            q: "What is the difference between £49.99 one-time and £7.99/mo?",
-            a: "The £49.99 Complete Pack unlocks all 6 modules and both PCM & PCB Mock Papers at once. The £7.99/mo membership delivers a fresh sprint every Monday.",
+            q: "What is the difference between ₹1,999 one-time and ₹399/mo?",
+            a: "The ₹1,999 Complete Pack unlocks all 6 modules and both PCM & PCB Mock Papers at once. The ₹399/mo membership delivers a fresh sprint every Monday.",
           },
           {
             q: "How do parents monitor Class 11–12 preparation?",

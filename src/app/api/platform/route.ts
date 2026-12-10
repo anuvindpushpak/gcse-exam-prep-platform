@@ -431,6 +431,9 @@ export async function POST(req: NextRequest) {
             productName: product.name,
             isSubscription: product.type === "SUBSCRIPTION",
             amountPence: finalAmountPence,
+            currency:
+              (product.currency?.toLowerCase() as "gbp" | "inr" | "usd") ||
+              "gbp",
             buyerEmail: body.buyerEmail || activeUser.email,
             beneficiaryStudentId,
             buyerUserId: activeUser.id,

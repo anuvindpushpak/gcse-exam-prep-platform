@@ -404,6 +404,7 @@ export interface ProductCatalogItem {
   tagline: string;
   description: string;
   type: "ONE_TIME_PACK" | "SUBSCRIPTION";
+  currency?: "GBP" | "INR" | "USD";
   pricePence: number;
   priceFormatted: string;
   billingLabel: string;

@@ -20,7 +20,7 @@ export default function CatMbaProductPage() {
         packProductId: "prod-in-cat-pack",
         weeklyProductId: "prod-weekly-in-cat-membership",
         packCardTitle: "CAT MBA Complete Pack",
-        packPriceLabel: "£44.99",
+        packPriceLabel: "₹1,499",
         packBulletPoints: [
           "Free 12-question CAT Baseline Diagnostic (QA, DILR & VARC)",
           "All 6 QA, DILR & VARC Study Guides & Shortcut Frameworks",
@@ -48,8 +48,8 @@ export default function CatMbaProductPage() {
             a: "By training fast mental shortcuts (km/h to m/s, Vieta root sums, N-1 knockout rules) and capturing errors into your Mistake Journal.",
           },
           {
-            q: "What is the difference between £44.99 one-time and £7.99/mo?",
-            a: "The £44.99 Complete Pack unlocks all 6 modules and sectional mocks immediately. The £7.99/mo membership delivers a fresh 20-minute sprint every Monday.",
+            q: "What is the difference between ₹1,499 one-time and ₹299/mo?",
+            a: "The ₹1,499 Complete Pack unlocks all 6 modules and sectional mocks immediately. The ₹299/mo membership delivers a fresh 20-minute sprint every Monday.",
           },
           {
             q: "Can I review missed questions after a timed mock?",

@@ -576,8 +576,9 @@ export const US_GMAT_PACK_PRODUCT: ProductCatalogItem = {
   description:
     "One-time purchase unlocking all 6 GMAT USA Focus modules (Quant, CR, RC & Data Insights), 500+ non-repeating practice items, Mock Papers, and Mistake Journal.",
   type: "ONE_TIME_PACK",
-  pricePence: 4999,
-  priceFormatted: "£49.99",
+  currency: "USD",
+  pricePence: 5999,
+  priceFormatted: "$59.99",
   billingLabel: "One-time purchase · Full MBA admissions cycle",
   entitlementScope: "US_GMAT_PACK",
   badge: "USA · M7 MBA Target",
@@ -598,9 +599,10 @@ export const US_GMAT_WEEKLY_PRODUCT: ProductCatalogItem = {
   description:
     "Ongoing weekly membership generating a fresh 20-minute GMAT USA Focus sprint every Monday from 500+ non-repeating items.",
   type: "SUBSCRIPTION",
-  pricePence: 799,
-  priceFormatted: "£7.99/mo",
-  billingLabel: "£7.99 per month · Cancel anytime",
+  currency: "USD",
+  pricePence: 999,
+  priceFormatted: "$9.99/mo",
+  billingLabel: "$9.99 per month · Cancel anytime",
   entitlementScope: "WEEKLY_US_GMAT_MEMBERSHIP",
   badge: "New Every Monday",
   features: [

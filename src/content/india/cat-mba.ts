@@ -677,8 +677,9 @@ export const IN_CAT_PACK_PRODUCT: ProductCatalogItem = {
   description:
     "One-time purchase unlocking all 6 CAT modules (QA Arithmetic/Algebra/Geometry, DILR Sets, VARC), sectional Mock Tests, Mistake Journal, and Readiness Dashboard.",
   type: "ONE_TIME_PACK",
-  pricePence: 4499,
-  priceFormatted: "£44.99",
+  currency: "INR",
+  pricePence: 149900,
+  priceFormatted: "₹1,499",
   billingLabel: "One-time purchase · Full CAT season access",
   entitlementScope: "IN_CAT_PACK",
   badge: "India · IIM CAT",
@@ -700,9 +701,10 @@ export const IN_CAT_WEEKLY_PRODUCT: ProductCatalogItem = {
   description:
     "Ongoing weekly accountability membership generating a fresh 20-minute CAT sprint every Monday across Quantitative Ability, DILR, and VARC.",
   type: "SUBSCRIPTION",
-  pricePence: 799,
-  priceFormatted: "£7.99/mo",
-  billingLabel: "£7.99 per month · Cancel anytime",
+  currency: "INR",
+  pricePence: 29900,
+  priceFormatted: "₹299/mo",
+  billingLabel: "₹299 per month · Cancel anytime",
   entitlementScope: "WEEKLY_IN_CAT_MEMBERSHIP",
   badge: "New Every Monday",
   features: [

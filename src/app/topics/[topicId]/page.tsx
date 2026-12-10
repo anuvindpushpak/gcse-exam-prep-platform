@@ -578,19 +578,19 @@ export default function TopicLearningAndPracticePage({
                   {isGlIgcseTopic
                     ? "Cambridge IGCSE Maths (0580) Complete Pack (£44.99)"
                     : isUsGmatTopic
-                    ? "GMAT USA (Focus Edition) Complete Pack (£49.99)"
+                    ? "GMAT USA (Focus Edition) Complete Pack ($59.99)"
                     : isUsSatTopic
-                    ? "Digital SAT Complete Preparation Pack (£44.99)"
+                    ? "Digital SAT Complete Preparation Pack ($49.99)"
                     : isUsGreTopic
-                    ? "GRE General Test Complete Pack (£44.99)"
+                    ? "GRE General Test Complete Pack ($49.99)"
                     : isInUpscTopic
-                    ? "UPSC CSE Complete Pack (£44.99)"
+                    ? "UPSC CSE Complete Pack (₹1,499)"
                     : isInGmatTopic
-                    ? "GMAT India (Focus Edition) Complete Pack (£49.99)"
+                    ? "GMAT India (Focus Edition) Complete Pack (₹1,999)"
                     : isInCatTopic
-                    ? "CAT MBA Complete Pack (£44.99)"
+                    ? "CAT MBA Complete Pack (₹1,499)"
                     : isInJnTopic
-                    ? "JEE Main & NEET Foundation Complete Pack (£49.99)"
+                    ? "JEE Main & NEET Foundation Complete Pack (₹1,999)"
                     : isElevenPlusTopic
                     ? "11+ Grammar Entrance Complete Pack (£34.99)"
                     : isALevelTopic

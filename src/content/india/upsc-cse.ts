@@ -716,8 +716,9 @@ export const IN_UPSC_PACK_PRODUCT: ProductCatalogItem = {
   description:
     "One-time purchase unlocking all 6 UPSC CSE modules (Polity, Economy, History, Geography, Science & CSAT), Prelims GS & CSAT Mock Papers, Mistake Journal, and Progress Dashboard.",
   type: "ONE_TIME_PACK",
-  pricePence: 4499,
-  priceFormatted: "£44.99",
+  currency: "INR",
+  pricePence: 149900,
+  priceFormatted: "₹1,499",
   billingLabel: "One-time purchase · Full exam-cycle access",
   entitlementScope: "IN_UPSC_PACK",
   badge: "India · UPSC CSE",
@@ -739,9 +740,10 @@ export const IN_UPSC_WEEKLY_PRODUCT: ProductCatalogItem = {
   description:
     "Ongoing weekly accountability membership generating a fresh 20-minute UPSC CSE Prelims sprint every Monday across Polity, Economy, History, Geography, and CSAT.",
   type: "SUBSCRIPTION",
-  pricePence: 799,
-  priceFormatted: "£7.99/mo",
-  billingLabel: "£7.99 per month · Cancel anytime",
+  currency: "INR",
+  pricePence: 29900,
+  priceFormatted: "₹299/mo",
+  billingLabel: "₹299 per month · Cancel anytime",
   entitlementScope: "WEEKLY_IN_UPSC_MEMBERSHIP",
   badge: "New Every Monday",
   features: [

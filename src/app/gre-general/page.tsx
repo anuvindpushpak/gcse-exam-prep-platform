@@ -20,7 +20,7 @@ export default function GreGeneralProductPage() {
         packProductId: "prod-us-gre-pack",
         weeklyProductId: "prod-weekly-us-gre-membership",
         packCardTitle: "GRE General Complete Pack",
-        packPriceLabel: "£44.99",
+        packPriceLabel: "$49.99",
         packBulletPoints: [
           "Free 12-question GRE General Baseline Diagnostic",
           "All 6 Quantitative & Verbal Study Guides",
@@ -48,8 +48,8 @@ export default function GreGeneralProductPage() {
             a: "Over 500 verified questions, with non-repeating weekly Monday sprints until all 500+ items are completed.",
           },
           {
-            q: "What is the difference between £44.99 one-time and £7.99/mo?",
-            a: "The £44.99 Complete Pack unlocks all 6 modules and Mock Sections immediately. The £7.99/mo membership delivers a fresh sprint every Monday.",
+            q: "What is the difference between $49.99 one-time and $9.99/mo?",
+            a: "The $49.99 Complete Pack unlocks all 6 modules and Mock Sections immediately. The $9.99/mo membership delivers a fresh sprint every Monday.",
           },
           {
             q: "Can I review missed questions after a timed section?",

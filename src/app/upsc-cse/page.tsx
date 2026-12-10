@@ -20,7 +20,7 @@ export default function UpscCseProductPage() {
         packProductId: "prod-in-upsc-pack",
         weeklyProductId: "prod-weekly-in-upsc-membership",
         packCardTitle: "UPSC CSE Complete Pack",
-        packPriceLabel: "£44.99",
+        packPriceLabel: "₹1,499",
         packBulletPoints: [
           "Free 12-question UPSC Prelims Baseline Diagnostic",
           "All 6 GS Paper I & CSAT Study Guides & Constitutional Notes",
@@ -48,8 +48,8 @@ export default function UpscCseProductPage() {
             a: "Every question diagnoses common UPSC elimination traps and logs missed items into your Mistake Journal for spaced retry.",
           },
           {
-            q: "What is the difference between £44.99 one-time and £7.99/mo?",
-            a: "The £44.99 Complete Pack unlocks all 6 modules and both Mock Papers immediately. The £7.99/mo membership delivers a fresh 20-minute sprint every Monday.",
+            q: "What is the difference between ₹1,499 one-time and ₹299/mo?",
+            a: "The ₹1,499 Complete Pack unlocks all 6 modules and both Mock Papers immediately. The ₹299/mo membership delivers a fresh 20-minute sprint every Monday.",
           },
           {
             q: "Can mentors or parents track Prelims readiness?",

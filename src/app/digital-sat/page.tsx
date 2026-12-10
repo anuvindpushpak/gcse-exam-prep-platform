@@ -20,7 +20,7 @@ export default function DigitalSatProductPage() {
         packProductId: "prod-us-sat-pack",
         weeklyProductId: "prod-weekly-us-sat-membership",
         packCardTitle: "Digital SAT Complete Pack",
-        packPriceLabel: "£44.99",
+        packPriceLabel: "$49.99",
         packBulletPoints: [
           "Free 12-question Digital SAT Baseline Diagnostic",
           "All 6 Math & Reading/Writing Study Guides",
@@ -48,8 +48,8 @@ export default function DigitalSatProductPage() {
             a: "Over 500 verified questions, and weekly subscribers never see a repeated question before 500 unique items are served.",
           },
           {
-            q: "What is the difference between £44.99 one-time and £7.99/mo?",
-            a: "The £44.99 Complete Pack unlocks all 6 modules and Mock Modules immediately. The £7.99/mo membership delivers a fresh sprint every Monday.",
+            q: "What is the difference between $49.99 one-time and $9.99/mo?",
+            a: "The $49.99 Complete Pack unlocks all 6 modules and Mock Modules immediately. The $9.99/mo membership delivers a fresh sprint every Monday.",
           },
           {
             q: "Can parents track Digital SAT readiness?",

@@ -105,6 +105,31 @@ assert.strictEqual(
 );
 
 // 5. Step 4 of Spine: Student sits Mock Examination Paper 1F (Non-Calculator)
+const mockTemplate = initialDb.assessmentTemplates.find(
+  (t) => t.id === "mock-edexcel-p1-noncalc"
+);
+assert.ok(
+  mockTemplate && mockTemplate.questionIds.length >= 20,
+  "Mock paper must be expanded to realistic 20+ question length"
+);
+const extraMockResponses: Record<
+  string,
+  { studentFinalAnswer: string; workingSteps?: Record<string, string> }
+> = {};
+for (const qId of mockTemplate.questionIds) {
+  const q = initialDb.questions.find((item) => item.id === qId);
+  if (q && qId.startsWith("q-gen-")) {
+    const workingSteps: Record<string, string> = {};
+    for (const s of q.markScheme.workingSteps) {
+      workingSteps[s.id] = s.acceptedAnswers[0];
+    }
+    extraMockResponses[qId] = {
+      studentFinalAnswer: q.markScheme.acceptedFinalAnswers[0],
+      workingSteps,
+    };
+  }
+}
+
 const mockAttempt = submitAndGradeAssessment({
   studentId,
   templateId: "mock-edexcel-p1-noncalc",
@@ -125,6 +150,7 @@ const mockAttempt = submitAndGradeAssessment({
     "q-rat-2": { studentFinalAnswer: "70" },
     "q-num-4": { studentFinalAnswer: "2.4 * 10^9" },
     "q-fdp-4b": { studentFinalAnswer: "20" },
+    ...extraMockResponses,
   },
 });
 assert.strictEqual(mockAttempt.percentageScore, 100);

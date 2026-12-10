@@ -295,21 +295,21 @@ function ProductsTrustShowcaseContent() {
                       </span>
                       <span className="rounded-full border border-[#E8E4DB] bg-white px-3 py-1 text-xs font-medium text-[#3D3B37]">
                         {activeExam.id === "us-gmat-focus"
-                          ? "£49.99 one-time · Quant, Verbal & Data Insights"
+                          ? "$59.99 one-time · Quant, Verbal & Data Insights"
                           : activeExam.id === "us-digital-sat"
-                          ? "£44.99 one-time · Math & Reading / Writing"
+                          ? "$49.99 one-time · Math & Reading / Writing"
                           : activeExam.id === "us-gre-general"
-                          ? "£44.99 one-time · Quantitative & Verbal Reasoning"
+                          ? "$49.99 one-time · Quantitative & Verbal Reasoning"
                           : activeExam.id === "gl-igcse-0580"
                           ? "£44.99 one-time · Core & Extended (Grades A*–C)"
                           : activeExam.id === "in-upsc-cse"
-                          ? "£44.99 one-time · Prelims GS Paper I & CSAT"
+                          ? "₹1,499 one-time · Prelims GS Paper I & CSAT"
                           : activeExam.id === "in-gmat-focus"
-                          ? "£49.99 one-time · Quant, Verbal & Data Insights"
+                          ? "₹1,999 one-time · Quant, Verbal & Data Insights"
                           : activeExam.id === "in-cat-mba"
-                          ? "£44.99 one-time · QA, DILR & VARC"
+                          ? "₹1,499 one-time · QA, DILR & VARC"
                           : activeExam.id === "in-jee-neet-foundation"
-                          ? "£49.99 one-time · Physics, Chemistry, Maths & Bio"
+                          ? "₹1,999 one-time · Physics, Chemistry, Maths & Bio"
                           : activeExam.id === "uk-11plus-entrance"
                           ? "£34.99 one-time · Maths, Verbal & Non-Verbal Reasoning"
                           : activeExam.id === "uk-alevel-maths"
@@ -394,19 +394,23 @@ function ProductsTrustShowcaseContent() {
                         <Sparkles className="h-3.5 w-3.5" />
                         <span>
                           Enrol ·{" "}
-                          {activeExam.id === "uk-11plus-entrance"
+                          {activeExam.id === "in-upsc-cse" ||
+                          activeExam.id === "in-cat-mba"
+                            ? "₹1,499"
+                            : activeExam.id === "in-gmat-focus" ||
+                              activeExam.id === "in-jee-neet-foundation"
+                            ? "₹1,999"
+                            : activeExam.id === "us-gmat-focus"
+                            ? "$59.99"
+                            : activeExam.id === "us-digital-sat" ||
+                              activeExam.id === "us-gre-general"
+                            ? "$49.99"
+                            : activeExam.id === "uk-11plus-entrance"
                             ? "£34.99"
-                            : activeExam.id === "uk-alevel-maths" ||
-                              activeExam.id === "in-gmat-focus" ||
-                              activeExam.id === "in-jee-neet-foundation" ||
-                              activeExam.id === "us-gmat-focus"
+                            : activeExam.id === "uk-alevel-maths"
                             ? "£49.99"
                             : activeExam.id === "uk-gcse-combined-science" ||
                               activeExam.id === "uk-gcse-maths-higher" ||
-                              activeExam.id === "in-upsc-cse" ||
-                              activeExam.id === "in-cat-mba" ||
-                              activeExam.id === "us-digital-sat" ||
-                              activeExam.id === "us-gre-general" ||
                               activeExam.id === "gl-igcse-0580"
                             ? "£44.99"
                             : "£39.99"}

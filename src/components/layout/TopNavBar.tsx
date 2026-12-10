@@ -39,6 +39,21 @@ export function TopNavBar({
   const [menuOpen, setMenuOpen] = useState(false);
 
   const isLoggedIn = Boolean(activeUser);
+  const NON_UK_GCSE_ROUTES = [
+    "/alevel-maths",
+    "/eleven-plus",
+    "/upsc-cse",
+    "/gmat-india",
+    "/cat-mba",
+    "/jee-neet",
+    "/gmat-usa",
+    "/digital-sat",
+    "/gre-general",
+    "/igcse-maths",
+  ];
+  const showUkGcseBoardSelector = !NON_UK_GCSE_ROUTES.some((route) =>
+    pathname?.startsWith(route)
+  );
 
   // Check if the user is currently in the public Student/Parent Demo Mode
   const isPublicDemoSession =
@@ -197,8 +212,10 @@ export function TopNavBar({
                 <span className="hidden sm:flex flex-col items-start leading-tight">
                   <span className="font-semibold text-[#141413]">{fullName}</span>
                   <span className="text-[10px] text-[#6E6B64]">
-                    {isPublicDemoSession ? `Demo ${roleLabel}` : roleLabel} ·{" "}
-                    {activeUser?.selectedBoard || "Edexcel"}
+                    {isPublicDemoSession ? `Demo ${roleLabel}` : roleLabel}
+                    {showUkGcseBoardSelector
+                      ? ` · ${activeUser?.selectedBoard || "Edexcel"}`
+                      : ""}
                   </span>
                 </span>
                 <ChevronDown className="h-3.5 w-3.5 text-[#6E6B64]" />
@@ -257,7 +274,7 @@ export function TopNavBar({
                     </div>
                   </div>
 
-                  {activeUser && onSwitchUser && (
+                  {showUkGcseBoardSelector && activeUser && onSwitchUser && (
                     <div>
                       <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#6E6B64] mb-1.5">
                         Examination Board
