@@ -1,4 +1,10 @@
 import { ExamTier, QuestionItem } from "@/types/platform";
+import {
+  ENGLISH_PASSAGES_50,
+  GRE_VERBAL_QC_BANK_50,
+  SAT_RW_BANK_50,
+  UPSC_CONCEPT_BANK_50,
+} from "./verbal-gs-banks";
 
 export interface CourseBankSpec {
   courseKey: string;
@@ -799,8 +805,8 @@ function generateQuestionForCourse(
     }
 
     case "ENGLISH": {
-      if (index % 3 === 0) {
-        const ep = ENGLISH_PASSAGES[index % ENGLISH_PASSAGES.length];
+      if (index % 5 !== 4) {
+        const ep = ENGLISH_PASSAGES_50[index % ENGLISH_PASSAGES_50.length];
         return makeMcqVariant(
           id,
           spec,
@@ -955,12 +961,12 @@ function generateQuestionForCourse(
           "Primary Deficit = Fiscal Deficit − Interest Payments."
         );
       }
-      const f = UPSC_CONCEPT_BANK[index % UPSC_CONCEPT_BANK.length];
+      const f = UPSC_CONCEPT_BANK_50[index % UPSC_CONCEPT_BANK_50.length];
       return makeMcqVariant(
         id,
         spec,
         topicId,
-        `${f.subject} (Set ${n})`,
+        `${f.domain} (Set ${n})`,
         `${f.q} *(UPSC Prelims #${n})*`,
         f.opts,
         f.ans,
@@ -1049,7 +1055,7 @@ function generateQuestionForCourse(
     case "US_SAT": {
       const kind = index % 3;
       if (kind === 0) {
-        const rw = SAT_RW_BANK[index % SAT_RW_BANK.length];
+        const rw = SAT_RW_BANK_50[index % SAT_RW_BANK_50.length];
         return makeMcqVariant(
           id,
           spec,
@@ -1096,7 +1102,7 @@ function generateQuestionForCourse(
 
     case "US_GRE": {
       if (index % 2 === 0) {
-        const gq = GRE_VERBAL_QC_BANK[index % GRE_VERBAL_QC_BANK.length];
+        const gq = GRE_VERBAL_QC_BANK_50[index % GRE_VERBAL_QC_BANK_50.length];
         return makeMcqVariant(
           id,
           spec,
