@@ -221,8 +221,36 @@ export function TopNavBar({
                       <div className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-[#FAF9F5] border border-[#E8E4DB] px-2.5 py-0.5 text-[10px] font-semibold text-[#0F4C3A]">
                         <User className="h-2.5 w-2.5" />
                         <span>
-                          {entitlements?.hasFullPack
-                            ? "Grade 4 Pack Active"
+                          {entitlements?.hasFullPack ||
+                          entitlements?.hasHigherPack ||
+                          entitlements?.hasSciencePack ||
+                          entitlements?.hasEnglishPack ||
+                          entitlements?.hasALevelMathsPack ||
+                          entitlements?.hasElevenPlusPack ||
+                          entitlements?.hasInUpscPack ||
+                          entitlements?.hasInGmatPack ||
+                          entitlements?.hasInCatPack ||
+                          entitlements?.hasInJeeNeetPack ||
+                          entitlements?.hasUsGmatPack ||
+                          entitlements?.hasUsSatPack ||
+                          entitlements?.hasUsGrePack ||
+                          entitlements?.hasGlIgcsePack
+                            ? "Complete Pack Active"
+                            : entitlements?.hasWeeklyMembership ||
+                              entitlements?.hasHigherWeeklyMembership ||
+                              entitlements?.hasScienceWeeklyMembership ||
+                              entitlements?.hasEnglishWeeklyMembership ||
+                              entitlements?.hasALevelMathsWeeklyMembership ||
+                              entitlements?.hasElevenPlusWeeklyMembership ||
+                              entitlements?.hasInUpscWeeklyMembership ||
+                              entitlements?.hasInGmatWeeklyMembership ||
+                              entitlements?.hasInCatWeeklyMembership ||
+                              entitlements?.hasInJeeNeetWeeklyMembership ||
+                              entitlements?.hasUsGmatWeeklyMembership ||
+                              entitlements?.hasUsSatWeeklyMembership ||
+                              entitlements?.hasUsGreWeeklyMembership ||
+                              entitlements?.hasGlIgcseWeeklyMembership
+                            ? "Weekly Membership Active"
                             : "Free Diagnostic Tier"}
                         </span>
                       </div>

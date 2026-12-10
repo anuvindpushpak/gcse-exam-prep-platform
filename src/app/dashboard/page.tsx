@@ -56,9 +56,10 @@ export default function StudentDashboardPage() {
           Sign in to access your Student Hub.
         </h1>
         <p className="text-base text-[#57554F] leading-relaxed">
-          Your personalised Grade 4 study pathway, syllabus mastery matrix, and
-          mock examination history are available to registered students. Sign in
-          below or enrol in the GCSE Mathematics Grade 4 Preparation Pack.
+          Your personalised study pathway, syllabus mastery matrix, and mock
+          examination history across UK, India, US, and Global Admissions
+          packages are available to registered students. Sign in below or browse
+          our exam packages.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
           <button
@@ -68,14 +69,13 @@ export default function StudentDashboardPage() {
           >
             Sign In to Your Account
           </button>
-          <button
-            type="button"
-            onClick={() => openCheckout("prod-gcse-maths-grade4-pack")}
+          <Link
+            href="/products"
             className="inline-flex items-center gap-2 rounded-full bg-[#0F4C3A] px-7 py-3.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0B382B] transition-colors"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            <span>Enrol in Grade 4 Pack · £39.99</span>
-          </button>
+            <span>Explore All Exam Packages</span>
+          </Link>
         </div>
       </div>
     );

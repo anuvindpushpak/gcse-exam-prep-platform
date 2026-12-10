@@ -35,12 +35,13 @@ export default function TermsOfServicePage() {
             1. Digital Examination Preparation Licence
           </h2>
           <p>
-            When you enrol in the Examora GCSE Mathematics Grade 4 Preparation
-            Pack (£39.99 one-time payment) or the Weekly Practice Membership
-            (£7.99/month), you receive a personal, non-transferable licence for
-            one named student and their linked parent/guardian to access all
-            included study guides, step-marked practice questions, and timed
-            mock examinations.
+            When you enrol in an Examora Complete Preparation Pack (£34.99–£49.99
+            one-time payment) or a Weekly Practice Membership (£7.99/month)
+            across our UK, India, United States, or Global Admissions packages,
+            you receive a personal, non-transferable licence for one named
+            student and their linked parent/guardian to access all included
+            study guides, step-marked practice questions, and timed mock
+            examinations.
           </p>
         </section>
 
@@ -51,8 +52,9 @@ export default function TermsOfServicePage() {
           <p>
             Examora practice papers, diagnostic assessments, and study resources
             are independently authored and symbolically verified to align with
-            Pearson Edexcel (1MA1), AQA (8300), and OCR (J560) Foundation Tier
-            specifications. Examora is an independent educational platform and
+            official examination specifications (Pearson Edexcel, AQA, OCR,
+            Cambridge IGCSE 0580, UPSC/GMAT/CAT/JEE/NEET, and Digital SAT/GRE).
+            Examora is an independent educational platform and
             is not affiliated with or endorsed by Pearson, AQA, or OCR.
           </p>
         </section>

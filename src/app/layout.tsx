@@ -3,9 +3,10 @@ import "./globals.css";
 import { PlatformProvider } from "@/components/providers/PlatformProvider";
 
 export const metadata: Metadata = {
-  title: "Examora — Structured Digital Examination Preparation",
+  title:
+    "Examora — Structured Digital Examination Preparation (UK, India, USA & Global)",
   description:
-    "A calm, structured digital examination preparation platform. Diagnose syllabus gaps, master topics with step-marked practice, and achieve your target examination grades.",
+    "A calm, structured digital examination preparation platform across UK (GCSE, A-Level, 11+), India (UPSC, GMAT, CAT, JEE/NEET), United States (Digital SAT, GMAT, GRE), and Global Admissions (Cambridge IGCSE 0580).",
 };
 
 export default function RootLayout({

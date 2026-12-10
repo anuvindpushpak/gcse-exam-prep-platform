@@ -802,12 +802,12 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* 3 Staggered Featured Spotlight Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* 4 Staggered Featured Spotlight Cards (UK, India, USA & Global) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
               {
                 id: "uk-gcse-english-lang",
-                region: "UK",
+                href: "/gcse-english",
                 tag: "United Kingdom · GCSE",
                 title: "GCSE English Language",
                 subtitle: "AO1–AO6 Reading & Writing",
@@ -817,7 +817,7 @@ export default function HomePage() {
               },
               {
                 id: "in-upsc-cse",
-                region: "INDIA",
+                href: "/upsc-cse",
                 tag: "India · Civil Services",
                 title: "UPSC Civil Services (CSE)",
                 subtitle: "Prelims GS + CSAT",
@@ -827,18 +827,28 @@ export default function HomePage() {
               },
               {
                 id: "us-gmat-focus",
-                region: "USA",
+                href: "/gmat-usa",
                 tag: "United States · Graduate",
-                title: "GMAT Focus Edition",
+                title: "GMAT USA (Focus Edition)",
                 subtitle: "Quant, Verbal & Data Insights",
                 summary:
-                  "Targeted error-reduction analytics and timed adaptive blocks for top MBA programmes.",
+                  "Targeted error-reduction analytics and 500+ non-repeating drills for top US MBA programmes.",
+                delay: "delay-300",
+              },
+              {
+                id: "gl-igcse-0580",
+                href: "/igcse-maths",
+                tag: "Global Admissions · IGCSE",
+                title: "Cambridge IGCSE Maths (0580)",
+                subtitle: "Core & Extended (Grades A*–C)",
+                summary:
+                  "Step-marked Paper 2 & Paper 4 drills across Number, Algebra, Circle Theorems & Vectors.",
                 delay: "delay-300",
               },
             ].map((card) => (
               <Link
                 key={card.id}
-                href={`/products?region=${card.region}`}
+                href={card.href}
                 className={`group rounded-3xl border border-[#E8E4DB] bg-white p-7 flex flex-col justify-between space-y-6 hover:border-[#0F4C3A] hover:-translate-y-1.5 hover:shadow-lg transition-all duration-500 ease-out ${
                   card.delay
                 } ${

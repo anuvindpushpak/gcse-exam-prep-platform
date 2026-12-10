@@ -42,8 +42,8 @@ export default function ParentDashboardPage() {
         </h1>
         <p className="text-base text-[#57554F] leading-relaxed">
           Please sign in with your linked Parent or Guardian account to view
-          your child&apos;s GCSE Grade 4 readiness score and topic mastery
-          telemetry.
+          your student&apos;s exam readiness score and topic mastery telemetry
+          across all enrolled UK, India, US, and Global Admissions packages.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
           <button

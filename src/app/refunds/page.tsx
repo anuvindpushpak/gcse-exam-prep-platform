@@ -36,11 +36,11 @@ export default function RefundPolicyPage() {
           </h2>
           <p>
             We want every parent and student to feel confident in their
-            preparation. If you purchase the{" "}
-            <strong>GCSE Mathematics Grade 4 Preparation Pack (£39.99)</strong>{" "}
+            preparation. If you purchase any{" "}
+            <strong>Examora Complete Preparation Pack (£34.99–£49.99)</strong>{" "}
             and decide within 14 days of purchase that it is not right for your
-            child, simply contact us for a full 100% refund—no complicated forms
-            required.
+            student, simply contact us for a full 100% refund—no complicated
+            forms required.
           </p>
         </section>
 

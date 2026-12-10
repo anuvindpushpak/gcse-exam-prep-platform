@@ -26,9 +26,10 @@ export function Footer() {
             </Link>
 
             <p className="text-sm text-[#57554F] leading-relaxed max-w-sm">
-              Structured, self-service examination preparation. We help students
-              diagnose knowledge gaps, practise with partial method credit, and
-              achieve target grades independently.
+              Structured, self-service examination preparation across the UK,
+              India, the United States, and Global Admissions. Diagnose
+              knowledge gaps, practise with 500+ non-repeating questions and
+              partial method credit, and reach your target scores.
             </p>
 
             <div className="inline-flex items-center gap-2 rounded-full border border-[#E8E4DB] bg-[#FAF9F5] px-3.5 py-1.5 text-xs text-[#3D3B37]">

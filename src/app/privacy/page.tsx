@@ -40,11 +40,12 @@ export default function PrivacyPolicyPage() {
             Commissioner&apos;s Office (ICO) Age-Appropriate Design Code
             (Children&apos;s Code). High-privacy settings are enabled by default
             for all student accounts. We collect only the minimum information
-            required to deliver personalised GCSE examination preparation:
+            required to deliver personalised examination preparation across our
+            UK, India, United States, and Global Admissions packages:
           </p>
           <ul className="list-disc pl-5 space-y-1 text-[#57554F]">
             <li>Student first name, optional last name, and email address.</li>
-            <li>Selected examination board (Edexcel, AQA, or OCR) and target grade.</li>
+            <li>Selected examination package, board, and target score.</li>
             <li>
               Question-level working steps, scores, and syllabus mastery
               telemetry.

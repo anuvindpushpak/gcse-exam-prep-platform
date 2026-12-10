@@ -56,9 +56,10 @@ export default function ContactPage() {
         </h1>
 
         <p className="text-base text-[#57554F] leading-relaxed">
-          Have a question about our UK or India exam preparation packs, weekly
-          practice memberships, diagnostic assessments, or school licences? Send
-          us a note below and our team will respond within one working day.
+          Have a question about our UK, India, United States, or Global
+          Admissions exam preparation packs, £7.99/mo weekly practice
+          memberships, diagnostic assessments, or school licences? Send us a
+          note below and our team will respond within one working day.
         </p>
       </div>
 
