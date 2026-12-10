@@ -25,6 +25,7 @@ import {
 } from "@/lib/db/store";
 import { buildStudentIntelligenceProfile } from "@/lib/engine/intelligence";
 import {
+  sendContactEnquiryEmail,
   sendEmailConfirmationCode,
   sendPurchaseReceiptEmail,
 } from "@/lib/integrations/email";
@@ -286,9 +287,16 @@ export async function POST(req: NextRequest) {
           role: body.role || "Parent / Guardian",
           message: body.message || "",
         });
+        const emailResult = await sendContactEnquiryEmail({
+          fullName: enquiry.fullName,
+          senderEmail: enquiry.email,
+          role: enquiry.role,
+          message: enquiry.message,
+        });
         return NextResponse.json({
           ...buildFullPayload(currentSessionUserId),
           latestEnquiry: enquiry,
+          contactEmailSent: emailResult.sentLiveEmail,
         });
       }
 
