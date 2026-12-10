@@ -7,7 +7,7 @@ export interface CourseBankSpec {
   tier: ExamTier;
   targetGrade: number;
   calculatorPolicy: "NON_CALCULATOR" | "CALCULATOR_ALLOWED";
-  mode: "MATH_FOUNDATION" | "MATH_HIGHER" | "SCIENCE" | "ENGLISH" | "ALEVEL" | "ELEVEN_PLUS" | "UPSC" | "GMAT" | "CAT" | "JEE_NEET";
+  mode: "MATH_FOUNDATION" | "MATH_HIGHER" | "SCIENCE" | "ENGLISH" | "ALEVEL" | "ELEVEN_PLUS" | "UPSC" | "GMAT" | "CAT" | "JEE_NEET" | "US_SAT" | "US_GRE";
 }
 
 export const ALL_COURSE_BANK_SPECS: CourseBankSpec[] = [
@@ -100,6 +100,33 @@ export const ALL_COURSE_BANK_SPECS: CourseBankSpec[] = [
     targetGrade: 9,
     calculatorPolicy: "NON_CALCULATOR",
     mode: "JEE_NEET",
+  },
+  {
+    courseKey: "us-gmat-focus",
+    idPrefix: "q-gen-ugmat",
+    topicIds: ["topic-us-gmat-quant1", "topic-us-gmat-quant2", "topic-us-gmat-prob", "topic-us-gmat-cr", "topic-us-gmat-rc", "topic-us-gmat-di"],
+    tier: "HIGHER",
+    targetGrade: 8,
+    calculatorPolicy: "NON_CALCULATOR",
+    mode: "GMAT",
+  },
+  {
+    courseKey: "us-digital-sat",
+    idPrefix: "q-gen-sat",
+    topicIds: ["topic-us-sat-alg", "topic-us-sat-adv", "topic-us-sat-geom", "topic-us-sat-data", "topic-us-sat-rw1", "topic-us-sat-rw2"],
+    tier: "FOUNDATION",
+    targetGrade: 8,
+    calculatorPolicy: "CALCULATOR_ALLOWED",
+    mode: "US_SAT",
+  },
+  {
+    courseKey: "us-gre-general",
+    idPrefix: "q-gen-gre",
+    topicIds: ["topic-us-gre-qc", "topic-us-gre-alg", "topic-us-gre-geom", "topic-us-gre-tc", "topic-us-gre-se", "topic-us-gre-rc"],
+    tier: "HIGHER",
+    targetGrade: 8,
+    calculatorPolicy: "CALCULATOR_ALLOWED",
+    mode: "US_GRE",
   },
 ];
 
@@ -678,6 +705,58 @@ function generateQuestionForCourse(
         `$\\%A = \\%T = ${pctA}\\% \\implies \\%C = 50\\% - ${pctA}\\% = ${pctC}\\%$.`,
         "In dsDNA, %A + %C = 50%.",
         "%"
+      );
+    }
+
+    case "US_SAT": {
+      if (index % 2 === 0) {
+        // Circle radius: (x - a)^2 + (y + b)^2 = c^2 -> radius = c
+        const r = a + 2;
+        return makeNumericVariant(
+          id,
+          spec,
+          topicId,
+          `Digital SAT Circle Radius (Set ${n})`,
+          `A circle in the $xy$-plane has equation $(x - ${a})^2 + (y + ${b})^2 = ${r * r}$. Find its **radius**.`,
+          String(r),
+          "Step 1: Identify r² on the right-hand side",
+          String(r * r),
+          `$r^2 = ${r * r} \\implies r = ${r}$.`,
+          "Take the square root of the right-hand side."
+        );
+      }
+      // Linear function f(x) = a*x + b; find f(c)
+      const fc = a * c + b;
+      return makeNumericVariant(
+        id,
+        spec,
+        topicId,
+        `Digital SAT Linear Function (Set ${n})`,
+        `If $f(x) = ${a}x + ${b}$, find $f(${c})$.`,
+        String(fc),
+        `Step 1: Multiply ${a} × ${c}`,
+        String(a * c),
+        `$f(${c}) = ${a}(${c}) + ${b} = ${a * c} + ${b} = ${fc}$.`,
+        "Substitute x directly."
+      );
+    }
+
+    case "US_GRE": {
+      // Difference of squares: (a+b)^2 - a^2 = b*(2a+b)
+      const x = a + b;
+      const y = a;
+      const diffSq = x * x - y * y;
+      return makeNumericVariant(
+        id,
+        spec,
+        topicId,
+        `GRE Difference of Squares (Set ${n})`,
+        `Evaluate $${x}^2 - ${y}^2$.`,
+        String(diffSq),
+        `Step 1: Compute (${x} - ${y})`,
+        String(x - y),
+        `$(${x} - ${y})(${x} + ${y}) = ${x - y} \\times ${x + y} = ${diffSq}$.`,
+        "Factor as (a - b)(a + b)."
       );
     }
   }

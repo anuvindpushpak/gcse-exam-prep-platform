@@ -240,8 +240,10 @@ export const GLOBAL_EXAM_CATALOGUE: ExamCatalogueEntry[] = [
       "Score competitively for M7 and Top-20 US MBA programmes through targeted error reduction.",
     description:
       "Diagnostic skill mapping across Quantitative Reasoning, Verbal Reasoning, and Data Insights, paired with timed adaptive practice blocks.",
-    availabilityStatus: "Planned Release",
-    isAvailable: false,
+    availabilityStatus: "Available Now",
+    isAvailable: true,
+    productHref: "/gmat-usa",
+    diagnosticHref: "/exam/gmat-usa-focus-baseline-diagnostic",
   },
   {
     id: "us-digital-sat",
@@ -255,8 +257,10 @@ export const GLOBAL_EXAM_CATALOGUE: ExamCatalogueEntry[] = [
       "Master adaptive Module 1 & Module 2 pacing for competitive US university admissions.",
     description:
       "Full symbolic algebra and geometry verification alongside College Board-aligned timed mock modules and parent readiness summaries.",
-    availabilityStatus: "Planned Release",
-    isAvailable: false,
+    availabilityStatus: "Available Now",
+    isAvailable: true,
+    productHref: "/digital-sat",
+    diagnosticHref: "/exam/digital-sat-baseline-diagnostic",
   },
   {
     id: "us-gre-general",
@@ -270,8 +274,10 @@ export const GLOBAL_EXAM_CATALOGUE: ExamCatalogueEntry[] = [
       "Strengthen quantitative comparison accuracy and graduate-level analytical precision.",
     description:
       "Structured baseline diagnostics and high-yield quantitative drills designed for MS, MPP, and PhD applicants.",
-    availabilityStatus: "Planned Release",
-    isAvailable: false,
+    availabilityStatus: "Available Now",
+    isAvailable: true,
+    productHref: "/gre-general",
+    diagnosticHref: "/exam/gre-general-baseline-diagnostic",
   },
 
   // GLOBAL ADMISSIONS

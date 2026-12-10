@@ -77,6 +77,14 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  href="/digital-sat"
+                  className="hover:text-[#0F4C3A] transition-colors"
+                >
+                  US Exams (Digital SAT, GMAT, GRE)
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/exam"
                   className="hover:text-[#0F4C3A] transition-colors"
                 >

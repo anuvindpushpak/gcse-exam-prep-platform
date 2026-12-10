@@ -59,9 +59,18 @@ export default function TopicLearningAndPracticePage({
   const isInGmatTopic = Boolean(currentTopic?.id.startsWith("topic-in-gmat-"));
   const isInCatTopic = Boolean(currentTopic?.id.startsWith("topic-in-cat-"));
   const isInJnTopic = Boolean(currentTopic?.id.startsWith("topic-in-jn-"));
+  const isUsGmatTopic = Boolean(currentTopic?.id.startsWith("topic-us-gmat-"));
+  const isUsSatTopic = Boolean(currentTopic?.id.startsWith("topic-us-sat-"));
+  const isUsGreTopic = Boolean(currentTopic?.id.startsWith("topic-us-gre-"));
   const isTopicUnlocked =
     Boolean(currentTopic?.isFreeSample) ||
-    (isInUpscTopic
+    (isUsGmatTopic
+      ? Boolean(entitlements.hasUsGmatPack)
+      : isUsSatTopic
+      ? Boolean(entitlements.hasUsSatPack)
+      : isUsGreTopic
+      ? Boolean(entitlements.hasUsGrePack)
+      : isInUpscTopic
       ? Boolean(entitlements.hasInUpscPack)
       : isInGmatTopic
       ? Boolean(entitlements.hasInGmatPack)
@@ -189,7 +198,13 @@ export default function TopicLearningAndPracticePage({
       <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-[#E8E4DB]">
         {topics
           .filter((t) =>
-            isInUpscTopic
+            isUsGmatTopic
+              ? t.id.startsWith("topic-us-gmat-")
+              : isUsSatTopic
+              ? t.id.startsWith("topic-us-sat-")
+              : isUsGreTopic
+              ? t.id.startsWith("topic-us-gre-")
+              : isInUpscTopic
               ? t.id.startsWith("topic-in-upsc-")
               : isInGmatTopic
               ? t.id.startsWith("topic-in-gmat-")
@@ -210,13 +225,20 @@ export default function TopicLearningAndPracticePage({
                 !t.id.startsWith("topic-al-") &&
                 !t.id.startsWith("topic-11p-") &&
                 !t.id.startsWith("topic-in-") &&
+                !t.id.startsWith("topic-us-") &&
                 t.tier === (currentTopic?.tier || "FOUNDATION")
           )
           .map((t, i) => {
             const active = t.id === currentTopic.id;
             const unlocked =
               t.isFreeSample ||
-              (t.id.startsWith("topic-in-upsc-")
+              (t.id.startsWith("topic-us-gmat-")
+                ? Boolean(entitlements.hasUsGmatPack)
+                : t.id.startsWith("topic-us-sat-")
+                ? Boolean(entitlements.hasUsSatPack)
+                : t.id.startsWith("topic-us-gre-")
+                ? Boolean(entitlements.hasUsGrePack)
+                : t.id.startsWith("topic-in-upsc-")
                 ? Boolean(entitlements.hasInUpscPack)
                 : t.id.startsWith("topic-in-gmat-")
                 ? Boolean(entitlements.hasInGmatPack)
@@ -545,7 +567,13 @@ export default function TopicLearningAndPracticePage({
                 </h3>
                 <p className="text-sm text-[#57554F]">
                   Question 1 is available as a free preview. Unlock the{" "}
-                  {isInUpscTopic
+                  {isUsGmatTopic
+                    ? "GMAT USA (Focus Edition) Complete Pack (£49.99)"
+                    : isUsSatTopic
+                    ? "Digital SAT Complete Preparation Pack (£44.99)"
+                    : isUsGreTopic
+                    ? "GRE General Test Complete Pack (£44.99)"
+                    : isInUpscTopic
                     ? "UPSC CSE Complete Pack (£44.99)"
                     : isInGmatTopic
                     ? "GMAT India (Focus Edition) Complete Pack (£49.99)"
@@ -570,7 +598,13 @@ export default function TopicLearningAndPracticePage({
                   type="button"
                   onClick={() =>
                     openCheckout(
-                      isInUpscTopic
+                      isUsGmatTopic
+                        ? "prod-us-gmat-pack"
+                        : isUsSatTopic
+                        ? "prod-us-sat-pack"
+                        : isUsGreTopic
+                        ? "prod-us-gre-pack"
+                        : isInUpscTopic
                         ? "prod-in-upsc-pack"
                         : isInGmatTopic
                         ? "prod-in-gmat-pack"
@@ -595,7 +629,13 @@ export default function TopicLearningAndPracticePage({
                 >
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>
-                    {isInUpscTopic
+                    {isUsGmatTopic
+                      ? "Unlock GMAT USA Pack · £49.99"
+                      : isUsSatTopic
+                      ? "Unlock Digital SAT Pack · £44.99"
+                      : isUsGreTopic
+                      ? "Unlock GRE General Pack · £44.99"
+                      : isInUpscTopic
                       ? "Unlock UPSC CSE Pack · £44.99"
                       : isInGmatTopic
                       ? "Unlock GMAT India Pack · £49.99"

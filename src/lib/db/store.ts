@@ -61,6 +61,13 @@ import {
   INDIA_TOPICS,
 } from "@/content/india";
 import {
+  USA_ASSESSMENTS,
+  USA_LEARNING_RESOURCES,
+  USA_PRODUCTS,
+  USA_QUESTIONS,
+  USA_TOPICS,
+} from "@/content/usa";
+import {
   ALL_COURSE_BANK_SPECS,
   ALL_GENERATED_500_QUESTIONS,
 } from "@/content/question-banks/expand-500";
@@ -199,6 +206,7 @@ function createInitialSeedState(): PlatformDatabaseState {
       ...ALEVEL_MATHS_TOPICS,
       ...ELEVEN_PLUS_TOPICS,
       ...INDIA_TOPICS,
+      ...USA_TOPICS,
     ],
     learningResources: [
       ...EDEXCEL_LEARNING_RESOURCES,
@@ -208,6 +216,7 @@ function createInitialSeedState(): PlatformDatabaseState {
       ...ALEVEL_MATHS_LEARNING_RESOURCES,
       ...ELEVEN_PLUS_LEARNING_RESOURCES,
       ...INDIA_LEARNING_RESOURCES,
+      ...USA_LEARNING_RESOURCES,
     ],
     questions: [
       ...EDEXCEL_FOUNDATION_QUESTIONS,
@@ -217,6 +226,7 @@ function createInitialSeedState(): PlatformDatabaseState {
       ...ALEVEL_MATHS_QUESTIONS,
       ...ELEVEN_PLUS_QUESTIONS,
       ...INDIA_QUESTIONS,
+      ...USA_QUESTIONS,
       ...ALL_GENERATED_500_QUESTIONS,
     ],
     assessmentTemplates: [
@@ -227,6 +237,7 @@ function createInitialSeedState(): PlatformDatabaseState {
       ...ALEVEL_MATHS_ASSESSMENTS,
       ...ELEVEN_PLUS_ASSESSMENTS,
       ...INDIA_ASSESSMENTS,
+      ...USA_ASSESSMENTS,
     ],
     attempts: [],
     products: [
@@ -242,6 +253,7 @@ function createInitialSeedState(): PlatformDatabaseState {
       ELEVEN_PLUS_PACK_PRODUCT_ITEM,
       ELEVEN_PLUS_WEEKLY_PRODUCT_ITEM,
       ...INDIA_PRODUCTS,
+      ...USA_PRODUCTS,
     ],
     purchases: [],
     coupons: DEFAULT_COUPONS.map((c) => ({ ...c })),
@@ -449,6 +461,15 @@ export function getStudentEntitlements(
   const hasInJeeNeetPack = studentPurchases.some(
     (p) => p.productId === "prod-in-jee-neet-pack"
   );
+  const hasUsGmatPack = studentPurchases.some(
+    (p) => p.productId === "prod-us-gmat-pack"
+  );
+  const hasUsSatPack = studentPurchases.some(
+    (p) => p.productId === "prod-us-sat-pack"
+  );
+  const hasUsGrePack = studentPurchases.some(
+    (p) => p.productId === "prod-us-gre-pack"
+  );
 
   const foundationWeekly = resolveWeeklySubState(
     state.purchases,
@@ -510,6 +531,24 @@ export function getStudentEntitlements(
     "prod-weekly-in-jee-neet-membership",
     now
   );
+  const usGmatWeekly = resolveWeeklySubState(
+    state.purchases,
+    studentId,
+    "prod-weekly-us-gmat-membership",
+    now
+  );
+  const usSatWeekly = resolveWeeklySubState(
+    state.purchases,
+    studentId,
+    "prod-weekly-us-sat-membership",
+    now
+  );
+  const usGreWeekly = resolveWeeklySubState(
+    state.purchases,
+    studentId,
+    "prod-weekly-us-gre-membership",
+    now
+  );
 
   return {
     hasFreeDiagnostic: true,
@@ -523,6 +562,9 @@ export function getStudentEntitlements(
     hasInGmatPack,
     hasInCatPack,
     hasInJeeNeetPack,
+    hasUsGmatPack,
+    hasUsSatPack,
+    hasUsGrePack,
     hasWeeklyMembership: foundationWeekly.hasAccess,
     weeklySubscriptionStatus: foundationWeekly.status,
     weeklyPeriodEnd: foundationWeekly.periodEnd,
@@ -553,6 +595,15 @@ export function getStudentEntitlements(
     hasInJeeNeetWeeklyMembership: inJeeNeetWeekly.hasAccess,
     inJeeNeetWeeklySubscriptionStatus: inJeeNeetWeekly.status,
     inJeeNeetWeeklyPeriodEnd: inJeeNeetWeekly.periodEnd,
+    hasUsGmatWeeklyMembership: usGmatWeekly.hasAccess,
+    usGmatWeeklySubscriptionStatus: usGmatWeekly.status,
+    usGmatWeeklyPeriodEnd: usGmatWeekly.periodEnd,
+    hasUsSatWeeklyMembership: usSatWeekly.hasAccess,
+    usSatWeeklySubscriptionStatus: usSatWeekly.status,
+    usSatWeeklyPeriodEnd: usSatWeekly.periodEnd,
+    hasUsGreWeeklyMembership: usGreWeekly.hasAccess,
+    usGreWeeklySubscriptionStatus: usGreWeekly.status,
+    usGreWeeklyPeriodEnd: usGreWeekly.periodEnd,
     purchasedProducts: studentPurchases,
   };
 }
@@ -786,7 +837,10 @@ export function recordProductPurchase(params: {
     params.productId === "prod-weekly-in-upsc-membership" ||
     params.productId === "prod-weekly-in-gmat-membership" ||
     params.productId === "prod-weekly-in-cat-membership" ||
-    params.productId === "prod-weekly-in-jee-neet-membership";
+    params.productId === "prod-weekly-in-jee-neet-membership" ||
+    params.productId === "prod-weekly-us-gmat-membership" ||
+    params.productId === "prod-weekly-us-sat-membership" ||
+    params.productId === "prod-weekly-us-gre-membership";
   if (existing) {
     if (isWeekly) {
       const nowIso = new Date().toISOString();
@@ -2019,6 +2073,36 @@ const INDIA_WEEKLY_CONFIGS: IndiaWeeklyConfig[] = [
     labelPrefix: "JEE/NEET",
     questionPool: Array.from({ length: 12 }, (_, i) => `q-in-jn-${i + 1}`),
   },
+  {
+    prefix: "weekly-us-gmat-auto",
+    productId: "prod-weekly-us-gmat-membership",
+    entitlementScope: "WEEKLY_US_GMAT_MEMBERSHIP",
+    hasAccess: (e) => Boolean(e.hasUsGmatWeeklyMembership),
+    titlePrefix: "GMAT USA Monday Sprint",
+    subtitleSubject: "GMAT USA (Focus Edition)",
+    labelPrefix: "GMAT USA",
+    questionPool: Array.from({ length: 12 }, (_, i) => `q-us-gmat-${i + 1}`),
+  },
+  {
+    prefix: "weekly-us-sat-auto",
+    productId: "prod-weekly-us-sat-membership",
+    entitlementScope: "WEEKLY_US_SAT_MEMBERSHIP",
+    hasAccess: (e) => Boolean(e.hasUsSatWeeklyMembership),
+    titlePrefix: "Digital SAT Monday Sprint",
+    subtitleSubject: "Digital SAT",
+    labelPrefix: "Digital SAT",
+    questionPool: Array.from({ length: 12 }, (_, i) => `q-us-sat-${i + 1}`),
+  },
+  {
+    prefix: "weekly-us-gre-auto",
+    productId: "prod-weekly-us-gre-membership",
+    entitlementScope: "WEEKLY_US_GRE_MEMBERSHIP",
+    hasAccess: (e) => Boolean(e.hasUsGreWeeklyMembership),
+    titlePrefix: "GRE Monday Sprint",
+    subtitleSubject: "GRE General Test",
+    labelPrefix: "GRE",
+    questionPool: Array.from({ length: 12 }, (_, i) => `q-us-gre-${i + 1}`),
+  },
 ];
 
 function createIndiaWeeklySprintForDate(
@@ -2038,6 +2122,9 @@ function createIndiaWeeklySprintForDate(
     WEEKLY_IN_GMAT_MEMBERSHIP: "in-gmat-focus",
     WEEKLY_IN_CAT_MEMBERSHIP: "in-cat-mba",
     WEEKLY_IN_JEE_NEET_MEMBERSHIP: "in-jee-neet",
+    WEEKLY_US_GMAT_MEMBERSHIP: "us-gmat-focus",
+    WEEKLY_US_SAT_MEMBERSHIP: "us-digital-sat",
+    WEEKLY_US_GRE_MEMBERSHIP: "us-gre-general",
   };
   const picked = pickNonRepeatingQuestionsForSubscriber(
     db,

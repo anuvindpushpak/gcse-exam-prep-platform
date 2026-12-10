@@ -294,7 +294,13 @@ function ProductsTrustShowcaseContent() {
                         <span>Available Now</span>
                       </span>
                       <span className="rounded-full border border-[#E8E4DB] bg-white px-3 py-1 text-xs font-medium text-[#3D3B37]">
-                        {activeExam.id === "in-upsc-cse"
+                        {activeExam.id === "us-gmat-focus"
+                          ? "£49.99 one-time · Quant, Verbal & Data Insights"
+                          : activeExam.id === "us-digital-sat"
+                          ? "£44.99 one-time · Math & Reading / Writing"
+                          : activeExam.id === "us-gre-general"
+                          ? "£44.99 one-time · Quantitative & Verbal Reasoning"
+                          : activeExam.id === "in-upsc-cse"
                           ? "£44.99 one-time · Prelims GS Paper I & CSAT"
                           : activeExam.id === "in-gmat-focus"
                           ? "£49.99 one-time · Quant, Verbal & Data Insights"
@@ -352,7 +358,13 @@ function ProductsTrustShowcaseContent() {
                         type="button"
                         onClick={() =>
                           openCheckout(
-                            activeExam.id === "in-upsc-cse"
+                            activeExam.id === "us-gmat-focus"
+                              ? "prod-us-gmat-pack"
+                              : activeExam.id === "us-digital-sat"
+                              ? "prod-us-sat-pack"
+                              : activeExam.id === "us-gre-general"
+                              ? "prod-us-gre-pack"
+                              : activeExam.id === "in-upsc-cse"
                               ? "prod-in-upsc-pack"
                               : activeExam.id === "in-gmat-focus"
                               ? "prod-in-gmat-pack"
@@ -382,12 +394,15 @@ function ProductsTrustShowcaseContent() {
                             ? "£34.99"
                             : activeExam.id === "uk-alevel-maths" ||
                               activeExam.id === "in-gmat-focus" ||
-                              activeExam.id === "in-jee-neet-foundation"
+                              activeExam.id === "in-jee-neet-foundation" ||
+                              activeExam.id === "us-gmat-focus"
                             ? "£49.99"
                             : activeExam.id === "uk-gcse-combined-science" ||
                               activeExam.id === "uk-gcse-maths-higher" ||
                               activeExam.id === "in-upsc-cse" ||
-                              activeExam.id === "in-cat-mba"
+                              activeExam.id === "in-cat-mba" ||
+                              activeExam.id === "us-digital-sat" ||
+                              activeExam.id === "us-gre-general"
                             ? "£44.99"
                             : "£39.99"}
                         </span>

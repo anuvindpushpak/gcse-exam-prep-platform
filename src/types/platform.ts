@@ -21,6 +21,9 @@ export type EntitlementScope =
   | "IN_GMAT_PACK"
   | "IN_CAT_PACK"
   | "IN_JEE_NEET_PACK"
+  | "US_GMAT_PACK"
+  | "US_SAT_PACK"
+  | "US_GRE_PACK"
   | "WEEKLY_MEMBERSHIP"
   | "WEEKLY_HIGHER_MEMBERSHIP"
   | "WEEKLY_SCIENCE_MEMBERSHIP"
@@ -30,7 +33,10 @@ export type EntitlementScope =
   | "WEEKLY_IN_UPSC_MEMBERSHIP"
   | "WEEKLY_IN_GMAT_MEMBERSHIP"
   | "WEEKLY_IN_CAT_MEMBERSHIP"
-  | "WEEKLY_IN_JEE_NEET_MEMBERSHIP";
+  | "WEEKLY_IN_JEE_NEET_MEMBERSHIP"
+  | "WEEKLY_US_GMAT_MEMBERSHIP"
+  | "WEEKLY_US_SAT_MEMBERSHIP"
+  | "WEEKLY_US_GRE_MEMBERSHIP";
 export type AssessmentMode = "DIAGNOSTIC" | "TOPIC_PRACTICE" | "TIMED_CHALLENGE" | "MOCK_EXAM" | "WEEKLY_CHALLENGE";
 export type MasteryStatus = "NOT_STARTED" | "NEEDS_FOCUS" | "DEVELOPING" | "SECURE_GRADE_4";
 
@@ -452,6 +458,9 @@ export interface StudentEntitlementState {
   hasInGmatPack?: boolean;
   hasInCatPack?: boolean;
   hasInJeeNeetPack?: boolean;
+  hasUsGmatPack?: boolean;
+  hasUsSatPack?: boolean;
+  hasUsGrePack?: boolean;
   hasWeeklyMembership: boolean;
   weeklySubscriptionStatus?: "ACTIVE" | "CANCELLED_IN_GRACE" | "EXPIRED" | "NONE";
   weeklyPeriodEnd?: string;
@@ -518,6 +527,27 @@ export interface StudentEntitlementState {
     | "EXPIRED"
     | "NONE";
   inJeeNeetWeeklyPeriodEnd?: string;
+  hasUsGmatWeeklyMembership?: boolean;
+  usGmatWeeklySubscriptionStatus?:
+    | "ACTIVE"
+    | "CANCELLED_IN_GRACE"
+    | "EXPIRED"
+    | "NONE";
+  usGmatWeeklyPeriodEnd?: string;
+  hasUsSatWeeklyMembership?: boolean;
+  usSatWeeklySubscriptionStatus?:
+    | "ACTIVE"
+    | "CANCELLED_IN_GRACE"
+    | "EXPIRED"
+    | "NONE";
+  usSatWeeklyPeriodEnd?: string;
+  hasUsGreWeeklyMembership?: boolean;
+  usGreWeeklySubscriptionStatus?:
+    | "ACTIVE"
+    | "CANCELLED_IN_GRACE"
+    | "EXPIRED"
+    | "NONE";
+  usGreWeeklyPeriodEnd?: string;
   purchasedProducts: PurchaseRecord[];
 }
 

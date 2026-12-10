@@ -160,6 +160,12 @@ function ExaminationSimulatorInner({ slug }: { slug: string }) {
       !entitlements.hasInCatPack) ||
     (template.requiresEntitlement === "IN_JEE_NEET_PACK" &&
       !entitlements.hasInJeeNeetPack) ||
+    (template.requiresEntitlement === "US_GMAT_PACK" &&
+      !entitlements.hasUsGmatPack) ||
+    (template.requiresEntitlement === "US_SAT_PACK" &&
+      !entitlements.hasUsSatPack) ||
+    (template.requiresEntitlement === "US_GRE_PACK" &&
+      !entitlements.hasUsGrePack) ||
     (template.requiresEntitlement === "WEEKLY_MEMBERSHIP" &&
       !entitlements.hasWeeklyMembership) ||
     (template.requiresEntitlement === "WEEKLY_HIGHER_MEMBERSHIP" &&
@@ -179,10 +185,28 @@ function ExaminationSimulatorInner({ slug }: { slug: string }) {
     (template.requiresEntitlement === "WEEKLY_IN_CAT_MEMBERSHIP" &&
       !entitlements.hasInCatWeeklyMembership) ||
     (template.requiresEntitlement === "WEEKLY_IN_JEE_NEET_MEMBERSHIP" &&
-      !entitlements.hasInJeeNeetWeeklyMembership);
+      !entitlements.hasInJeeNeetWeeklyMembership) ||
+    (template.requiresEntitlement === "WEEKLY_US_GMAT_MEMBERSHIP" &&
+      !entitlements.hasUsGmatWeeklyMembership) ||
+    (template.requiresEntitlement === "WEEKLY_US_SAT_MEMBERSHIP" &&
+      !entitlements.hasUsSatWeeklyMembership) ||
+    (template.requiresEntitlement === "WEEKLY_US_GRE_MEMBERSHIP" &&
+      !entitlements.hasUsGreWeeklyMembership);
 
   const lockProductId =
-    template.requiresEntitlement === "IN_UPSC_PACK"
+    template.requiresEntitlement === "US_GMAT_PACK"
+      ? "prod-us-gmat-pack"
+      : template.requiresEntitlement === "WEEKLY_US_GMAT_MEMBERSHIP"
+      ? "prod-weekly-us-gmat-membership"
+      : template.requiresEntitlement === "US_SAT_PACK"
+      ? "prod-us-sat-pack"
+      : template.requiresEntitlement === "WEEKLY_US_SAT_MEMBERSHIP"
+      ? "prod-weekly-us-sat-membership"
+      : template.requiresEntitlement === "US_GRE_PACK"
+      ? "prod-us-gre-pack"
+      : template.requiresEntitlement === "WEEKLY_US_GRE_MEMBERSHIP"
+      ? "prod-weekly-us-gre-membership"
+      : template.requiresEntitlement === "IN_UPSC_PACK"
       ? "prod-in-upsc-pack"
       : template.requiresEntitlement === "WEEKLY_IN_UPSC_MEMBERSHIP"
       ? "prod-weekly-in-upsc-membership"
@@ -223,7 +247,19 @@ function ExaminationSimulatorInner({ slug }: { slug: string }) {
       : "prod-gcse-maths-grade4-pack";
 
   const lockCtaLabel =
-    template.requiresEntitlement === "IN_UPSC_PACK"
+    template.requiresEntitlement === "US_GMAT_PACK"
+      ? "Unlock GMAT USA Pack · £49.99"
+      : template.requiresEntitlement === "WEEKLY_US_GMAT_MEMBERSHIP"
+      ? "Join Weekly GMAT USA Membership · £7.99/mo"
+      : template.requiresEntitlement === "US_SAT_PACK"
+      ? "Unlock Digital SAT Pack · £44.99"
+      : template.requiresEntitlement === "WEEKLY_US_SAT_MEMBERSHIP"
+      ? "Join Weekly Digital SAT Membership · £7.99/mo"
+      : template.requiresEntitlement === "US_GRE_PACK"
+      ? "Unlock GRE General Pack · £44.99"
+      : template.requiresEntitlement === "WEEKLY_US_GRE_MEMBERSHIP"
+      ? "Join Weekly GRE Membership · £7.99/mo"
+      : template.requiresEntitlement === "IN_UPSC_PACK"
       ? "Unlock UPSC CSE Pack · £44.99"
       : template.requiresEntitlement === "WEEKLY_IN_UPSC_MEMBERSHIP"
       ? "Join Weekly UPSC Membership · £7.99/mo"

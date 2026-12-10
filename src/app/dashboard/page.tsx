@@ -534,6 +534,12 @@ export default function StudentDashboardPage() {
                     mock.requiresEntitlement === "IN_CAT_PACK";
                   const isInJnMock =
                     mock.requiresEntitlement === "IN_JEE_NEET_PACK";
+                  const isUsGmatMock =
+                    mock.requiresEntitlement === "US_GMAT_PACK";
+                  const isUsSatMock =
+                    mock.requiresEntitlement === "US_SAT_PACK";
+                  const isUsGreMock =
+                    mock.requiresEntitlement === "US_GRE_PACK";
                   const isElevenPlusMock =
                     mock.requiresEntitlement === "ELEVEN_PLUS_PACK";
                   const isALevelMock =
@@ -544,7 +550,13 @@ export default function StudentDashboardPage() {
                     mock.requiresEntitlement === "SCIENCE_PACK";
                   const isHigherMock =
                     mock.requiresEntitlement === "HIGHER_PACK";
-                  const isLocked = isInUpscMock
+                  const isLocked = isUsGmatMock
+                    ? !entitlements.hasUsGmatPack
+                    : isUsSatMock
+                    ? !entitlements.hasUsSatPack
+                    : isUsGreMock
+                    ? !entitlements.hasUsGrePack
+                    : isInUpscMock
                     ? !entitlements.hasInUpscPack
                     : isInGmatMock
                     ? !entitlements.hasInGmatPack
@@ -575,7 +587,13 @@ export default function StudentDashboardPage() {
                       <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-3 text-xs text-[#6E6B64]">
                           <span className="font-mono font-semibold text-[#0F4C3A]">
-                            {isInUpscMock
+                            {isUsGmatMock
+                              ? `GMAT USA PAPER ${mock.paperNumber}`
+                              : isUsSatMock
+                              ? `DIGITAL SAT MODULE ${mock.paperNumber}`
+                              : isUsGreMock
+                              ? `GRE SECTION ${mock.paperNumber}`
+                              : isInUpscMock
                               ? `UPSC PAPER ${mock.paperNumber} · PRELIMS`
                               : isInGmatMock
                               ? `GMAT FOCUS PAPER ${mock.paperNumber}`
@@ -618,7 +636,13 @@ export default function StudentDashboardPage() {
                             type="button"
                             onClick={() =>
                               openCheckout(
-                                isInUpscMock
+                                isUsGmatMock
+                                  ? "prod-us-gmat-pack"
+                                  : isUsSatMock
+                                  ? "prod-us-sat-pack"
+                                  : isUsGreMock
+                                  ? "prod-us-gre-pack"
+                                  : isInUpscMock
                                   ? "prod-in-upsc-pack"
                                   : isInGmatMock
                                   ? "prod-in-gmat-pack"
@@ -776,7 +800,19 @@ export default function StudentDashboardPage() {
                     wc.requiresEntitlement === "WEEKLY_IN_CAT_MEMBERSHIP";
                   const isInJnSprint =
                     wc.requiresEntitlement === "WEEKLY_IN_JEE_NEET_MEMBERSHIP";
-                  const isLocked = isInUpscSprint
+                  const isUsGmatSprint =
+                    wc.requiresEntitlement === "WEEKLY_US_GMAT_MEMBERSHIP";
+                  const isUsSatSprint =
+                    wc.requiresEntitlement === "WEEKLY_US_SAT_MEMBERSHIP";
+                  const isUsGreSprint =
+                    wc.requiresEntitlement === "WEEKLY_US_GRE_MEMBERSHIP";
+                  const isLocked = isUsGmatSprint
+                    ? !entitlements.hasUsGmatWeeklyMembership
+                    : isUsSatSprint
+                    ? !entitlements.hasUsSatWeeklyMembership
+                    : isUsGreSprint
+                    ? !entitlements.hasUsGreWeeklyMembership
+                    : isInUpscSprint
                     ? !entitlements.hasInUpscWeeklyMembership
                     : isInGmatSprint
                     ? !entitlements.hasInGmatWeeklyMembership
@@ -830,7 +866,13 @@ export default function StudentDashboardPage() {
                             type="button"
                             onClick={() =>
                               openCheckout(
-                                isInUpscSprint
+                                isUsGmatSprint
+                                  ? "prod-weekly-us-gmat-membership"
+                                  : isUsSatSprint
+                                  ? "prod-weekly-us-sat-membership"
+                                  : isUsGreSprint
+                                  ? "prod-weekly-us-gre-membership"
+                                  : isInUpscSprint
                                   ? "prod-weekly-in-upsc-membership"
                                   : isInGmatSprint
                                   ? "prod-weekly-in-gmat-membership"
@@ -855,7 +897,13 @@ export default function StudentDashboardPage() {
                           >
                             <Lock className="h-3.5 w-3.5" />
                             <span>
-                              {isInUpscSprint
+                              {isUsGmatSprint
+                                ? "Unlock Weekly GMAT USA Membership · £7.99/mo"
+                                : isUsSatSprint
+                                ? "Unlock Weekly Digital SAT Membership · £7.99/mo"
+                                : isUsGreSprint
+                                ? "Unlock Weekly GRE Membership · £7.99/mo"
+                                : isInUpscSprint
                                 ? "Unlock Weekly UPSC Membership · £7.99/mo"
                                 : isInGmatSprint
                                 ? "Unlock Weekly GMAT Membership · £7.99/mo"
