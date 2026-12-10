@@ -47,7 +47,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/gcse-maths"
-                  className="hover:text-[#0F4C3A] font-medium text-[#141413] transition-colors"
+                  className="hover:text-[#0F4C3A] transition-colors"
                 >
                   GCSE (Maths, Science &amp; English)
                 </Link>
