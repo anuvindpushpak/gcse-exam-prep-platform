@@ -198,7 +198,7 @@ export function CheckoutModal({
     const url =
       typeof window !== "undefined"
         ? `${window.location.origin}/parent?unlock=${selectedProduct.id}&invite=${parentInviteCode}`
-        : `https://examora.co.uk/parent?invite=${parentInviteCode}`;
+        : `https://examora-excellence.com/parent?invite=${parentInviteCode}`;
     if (typeof navigator !== "undefined" && navigator.clipboard) {
       navigator.clipboard.writeText(url);
     }

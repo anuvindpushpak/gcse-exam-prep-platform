@@ -14,7 +14,7 @@ export async function sendEmailConfirmationCode(params: {
 }): Promise<{ sentLiveEmail: boolean }> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const fromAddress =
-    process.env.EMAIL_FROM?.trim() || "Examora <no-reply@examora.co.uk>";
+    process.env.EMAIL_FROM?.trim() || "Examora <no-reply@examora-excellence.com>";
 
   if (!apiKey) {
     return { sentLiveEmail: false };
@@ -70,7 +70,7 @@ export async function sendPurchaseReceiptEmail(params: {
 }): Promise<{ sentLiveEmail: boolean }> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const fromAddress =
-    process.env.EMAIL_FROM?.trim() || "Examora <no-reply@examora.co.uk>";
+    process.env.EMAIL_FROM?.trim() || "Examora <no-reply@examora-excellence.com>";
 
   if (!apiKey) {
     return { sentLiveEmail: false };
