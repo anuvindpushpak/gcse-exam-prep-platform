@@ -300,6 +300,8 @@ function ProductsTrustShowcaseContent() {
                           ? "£44.99 one-time · Math & Reading / Writing"
                           : activeExam.id === "us-gre-general"
                           ? "£44.99 one-time · Quantitative & Verbal Reasoning"
+                          : activeExam.id === "gl-igcse-0580"
+                          ? "£44.99 one-time · Core & Extended (Grades A*–C)"
                           : activeExam.id === "in-upsc-cse"
                           ? "£44.99 one-time · Prelims GS Paper I & CSAT"
                           : activeExam.id === "in-gmat-focus"
@@ -364,6 +366,8 @@ function ProductsTrustShowcaseContent() {
                               ? "prod-us-sat-pack"
                               : activeExam.id === "us-gre-general"
                               ? "prod-us-gre-pack"
+                              : activeExam.id === "gl-igcse-0580"
+                              ? "prod-gl-igcse-pack"
                               : activeExam.id === "in-upsc-cse"
                               ? "prod-in-upsc-pack"
                               : activeExam.id === "in-gmat-focus"
@@ -402,7 +406,8 @@ function ProductsTrustShowcaseContent() {
                               activeExam.id === "in-upsc-cse" ||
                               activeExam.id === "in-cat-mba" ||
                               activeExam.id === "us-digital-sat" ||
-                              activeExam.id === "us-gre-general"
+                              activeExam.id === "us-gre-general" ||
+                              activeExam.id === "gl-igcse-0580"
                             ? "£44.99"
                             : "£39.99"}
                         </span>

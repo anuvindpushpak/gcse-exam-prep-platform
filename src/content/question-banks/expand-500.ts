@@ -7,7 +7,7 @@ export interface CourseBankSpec {
   tier: ExamTier;
   targetGrade: number;
   calculatorPolicy: "NON_CALCULATOR" | "CALCULATOR_ALLOWED";
-  mode: "MATH_FOUNDATION" | "MATH_HIGHER" | "SCIENCE" | "ENGLISH" | "ALEVEL" | "ELEVEN_PLUS" | "UPSC" | "GMAT" | "CAT" | "JEE_NEET" | "US_SAT" | "US_GRE";
+  mode: "MATH_FOUNDATION" | "MATH_HIGHER" | "SCIENCE" | "ENGLISH" | "ALEVEL" | "ELEVEN_PLUS" | "UPSC" | "GMAT" | "CAT" | "JEE_NEET" | "US_SAT" | "US_GRE" | "GL_IGCSE";
 }
 
 export const ALL_COURSE_BANK_SPECS: CourseBankSpec[] = [
@@ -127,6 +127,22 @@ export const ALL_COURSE_BANK_SPECS: CourseBankSpec[] = [
     targetGrade: 8,
     calculatorPolicy: "CALCULATOR_ALLOWED",
     mode: "US_GRE",
+  },
+  {
+    courseKey: "gl-igcse-0580",
+    idPrefix: "q-gen-igcse",
+    topicIds: [
+      "topic-gl-igcse-number",
+      "topic-gl-igcse-algebra",
+      "topic-gl-igcse-coord",
+      "topic-gl-igcse-geom",
+      "topic-gl-igcse-trig",
+      "topic-gl-igcse-prob",
+    ],
+    tier: "HIGHER",
+    targetGrade: 8,
+    calculatorPolicy: "CALCULATOR_ALLOWED",
+    mode: "GL_IGCSE",
   },
 ];
 
@@ -757,6 +773,43 @@ function generateQuestionForCourse(
         String(x - y),
         `$(${x} - ${y})(${x} + ${y}) = ${x - y} \\times ${x + y} = ${diffSq}$.`,
         "Factor as (a - b)(a + b)."
+      );
+    }
+
+    case "GL_IGCSE": {
+      if (index % 2 === 0) {
+        // Similar solids: scale factor k = (index % 4) + 2, small volume = a
+        const k = (index % 4) + 2;
+        const smallV = a + 2;
+        const largeV = smallV * k * k * k;
+        return makeNumericVariant(
+          id,
+          spec,
+          topicId,
+          `IGCSE Similar Solids Volume (Set ${n})`,
+          `Two similar solids have a linear scale factor of $${k}$. If the smaller solid has volume $${smallV}\\text{ cm}^3$, find the volume of the larger solid in $\\text{cm}^3$.`,
+          String(largeV),
+          `Step 1: Compute the volume scale factor k³`,
+          String(k * k * k),
+          `$k^3 = ${k}^3 = ${k * k * k}$, so larger volume $= ${smallV} \\times ${k * k * k} = ${largeV}\\text{ cm}^3$.`,
+          "Multiply volume by k³, not k."
+        );
+      }
+      // Composite function: f(x) = a*x + b, g(x) = x + c, find f(g(d))
+      const d = (index % 5) + 1;
+      const gd = d + c;
+      const fgd = a * gd + b;
+      return makeNumericVariant(
+        id,
+        spec,
+        topicId,
+        `IGCSE Composite Functions (Set ${n})`,
+        `Given $f(x) = ${a}x + ${b}$ and $g(x) = x + ${c}$, evaluate $fg(${d})$.`,
+        String(fgd),
+        `Step 1: Compute g(${d})`,
+        String(gd),
+        `$g(${d}) = ${d} + ${c} = ${gd}$, so $f(${gd}) = ${a}(${gd}) + ${b} = ${fgd}$.`,
+        "Evaluate the inner function g first."
       );
     }
   }

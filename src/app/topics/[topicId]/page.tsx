@@ -62,9 +62,12 @@ export default function TopicLearningAndPracticePage({
   const isUsGmatTopic = Boolean(currentTopic?.id.startsWith("topic-us-gmat-"));
   const isUsSatTopic = Boolean(currentTopic?.id.startsWith("topic-us-sat-"));
   const isUsGreTopic = Boolean(currentTopic?.id.startsWith("topic-us-gre-"));
+  const isGlIgcseTopic = Boolean(currentTopic?.id.startsWith("topic-gl-igcse-"));
   const isTopicUnlocked =
     Boolean(currentTopic?.isFreeSample) ||
-    (isUsGmatTopic
+    (isGlIgcseTopic
+      ? Boolean(entitlements.hasGlIgcsePack)
+      : isUsGmatTopic
       ? Boolean(entitlements.hasUsGmatPack)
       : isUsSatTopic
       ? Boolean(entitlements.hasUsSatPack)
@@ -198,7 +201,9 @@ export default function TopicLearningAndPracticePage({
       <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-[#E8E4DB]">
         {topics
           .filter((t) =>
-            isUsGmatTopic
+            isGlIgcseTopic
+              ? t.id.startsWith("topic-gl-igcse-")
+              : isUsGmatTopic
               ? t.id.startsWith("topic-us-gmat-")
               : isUsSatTopic
               ? t.id.startsWith("topic-us-sat-")
@@ -226,13 +231,16 @@ export default function TopicLearningAndPracticePage({
                 !t.id.startsWith("topic-11p-") &&
                 !t.id.startsWith("topic-in-") &&
                 !t.id.startsWith("topic-us-") &&
+                !t.id.startsWith("topic-gl-") &&
                 t.tier === (currentTopic?.tier || "FOUNDATION")
           )
           .map((t, i) => {
             const active = t.id === currentTopic.id;
             const unlocked =
               t.isFreeSample ||
-              (t.id.startsWith("topic-us-gmat-")
+              (t.id.startsWith("topic-gl-igcse-")
+                ? Boolean(entitlements.hasGlIgcsePack)
+                : t.id.startsWith("topic-us-gmat-")
                 ? Boolean(entitlements.hasUsGmatPack)
                 : t.id.startsWith("topic-us-sat-")
                 ? Boolean(entitlements.hasUsSatPack)
@@ -567,7 +575,9 @@ export default function TopicLearningAndPracticePage({
                 </h3>
                 <p className="text-sm text-[#57554F]">
                   Question 1 is available as a free preview. Unlock the{" "}
-                  {isUsGmatTopic
+                  {isGlIgcseTopic
+                    ? "Cambridge IGCSE Maths (0580) Complete Pack (£44.99)"
+                    : isUsGmatTopic
                     ? "GMAT USA (Focus Edition) Complete Pack (£49.99)"
                     : isUsSatTopic
                     ? "Digital SAT Complete Preparation Pack (£44.99)"
@@ -598,7 +608,9 @@ export default function TopicLearningAndPracticePage({
                   type="button"
                   onClick={() =>
                     openCheckout(
-                      isUsGmatTopic
+                      isGlIgcseTopic
+                        ? "prod-gl-igcse-pack"
+                        : isUsGmatTopic
                         ? "prod-us-gmat-pack"
                         : isUsSatTopic
                         ? "prod-us-sat-pack"
@@ -629,7 +641,9 @@ export default function TopicLearningAndPracticePage({
                 >
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>
-                    {isUsGmatTopic
+                    {isGlIgcseTopic
+                    ? "Cambridge IGCSE Maths (0580) Complete Pack (£44.99)"
+                    : isUsGmatTopic
                       ? "Unlock GMAT USA Pack · £49.99"
                       : isUsSatTopic
                       ? "Unlock Digital SAT Pack · £44.99"

@@ -35,6 +35,7 @@ interface CheckoutModalProps {
   hasUsGmatPack?: boolean;
   hasUsSatPack?: boolean;
   hasUsGrePack?: boolean;
+  hasGlIgcsePack?: boolean;
   hasWeeklyMembership: boolean;
   hasHigherWeeklyMembership?: boolean;
   hasScienceWeeklyMembership?: boolean;
@@ -48,6 +49,7 @@ interface CheckoutModalProps {
   hasUsGmatWeeklyMembership?: boolean;
   hasUsSatWeeklyMembership?: boolean;
   hasUsGreWeeklyMembership?: boolean;
+  hasGlIgcseWeeklyMembership?: boolean;
   onPurchaseSuccess: (
     productId: string,
     buyerEmail: string,
@@ -79,6 +81,7 @@ export function CheckoutModal({
   hasUsGmatPack = false,
   hasUsSatPack = false,
   hasUsGrePack = false,
+  hasGlIgcsePack = false,
   hasWeeklyMembership,
   hasHigherWeeklyMembership = false,
   hasScienceWeeklyMembership = false,
@@ -92,6 +95,7 @@ export function CheckoutModal({
   hasUsGmatWeeklyMembership = false,
   hasUsSatWeeklyMembership = false,
   hasUsGreWeeklyMembership = false,
+  hasGlIgcseWeeklyMembership = false,
   onPurchaseSuccess,
 }: CheckoutModalProps) {
   const [selectedId, setSelectedId] = useState(initialProductId);
@@ -259,6 +263,7 @@ export function CheckoutModal({
                 (prod.id === "prod-us-gmat-pack" && hasUsGmatPack) ||
                 (prod.id === "prod-us-sat-pack" && hasUsSatPack) ||
                 (prod.id === "prod-us-gre-pack" && hasUsGrePack) ||
+                (prod.id === "prod-gl-igcse-pack" && hasGlIgcsePack) ||
                 (prod.id === "prod-weekly-maths-membership" &&
                   hasWeeklyMembership) ||
                 (prod.id === "prod-weekly-maths-higher-membership" &&
@@ -284,7 +289,9 @@ export function CheckoutModal({
                 (prod.id === "prod-weekly-us-sat-membership" &&
                   hasUsSatWeeklyMembership) ||
                 (prod.id === "prod-weekly-us-gre-membership" &&
-                  hasUsGreWeeklyMembership);
+                  hasUsGreWeeklyMembership) ||
+                (prod.id === "prod-weekly-gl-igcse-membership" &&
+                  hasGlIgcseWeeklyMembership);
 
               return (
                 <div

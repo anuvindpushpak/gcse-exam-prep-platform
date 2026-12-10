@@ -85,6 +85,14 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  href="/igcse-maths"
+                  className="hover:text-[#0F4C3A] transition-colors"
+                >
+                  Global Admissions (IGCSE 0580)
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/exam"
                   className="hover:text-[#0F4C3A] transition-colors"
                 >

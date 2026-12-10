@@ -166,6 +166,8 @@ function ExaminationSimulatorInner({ slug }: { slug: string }) {
       !entitlements.hasUsSatPack) ||
     (template.requiresEntitlement === "US_GRE_PACK" &&
       !entitlements.hasUsGrePack) ||
+    (template.requiresEntitlement === "GL_IGCSE_PACK" &&
+      !entitlements.hasGlIgcsePack) ||
     (template.requiresEntitlement === "WEEKLY_MEMBERSHIP" &&
       !entitlements.hasWeeklyMembership) ||
     (template.requiresEntitlement === "WEEKLY_HIGHER_MEMBERSHIP" &&
@@ -191,7 +193,9 @@ function ExaminationSimulatorInner({ slug }: { slug: string }) {
     (template.requiresEntitlement === "WEEKLY_US_SAT_MEMBERSHIP" &&
       !entitlements.hasUsSatWeeklyMembership) ||
     (template.requiresEntitlement === "WEEKLY_US_GRE_MEMBERSHIP" &&
-      !entitlements.hasUsGreWeeklyMembership);
+      !entitlements.hasUsGreWeeklyMembership) ||
+    (template.requiresEntitlement === "WEEKLY_GL_IGCSE_MEMBERSHIP" &&
+      !entitlements.hasGlIgcseWeeklyMembership);
 
   const lockProductId =
     template.requiresEntitlement === "US_GMAT_PACK"
@@ -206,6 +210,10 @@ function ExaminationSimulatorInner({ slug }: { slug: string }) {
       ? "prod-us-gre-pack"
       : template.requiresEntitlement === "WEEKLY_US_GRE_MEMBERSHIP"
       ? "prod-weekly-us-gre-membership"
+      : template.requiresEntitlement === "GL_IGCSE_PACK"
+      ? "prod-gl-igcse-pack"
+      : template.requiresEntitlement === "WEEKLY_GL_IGCSE_MEMBERSHIP"
+      ? "prod-weekly-gl-igcse-membership"
       : template.requiresEntitlement === "IN_UPSC_PACK"
       ? "prod-in-upsc-pack"
       : template.requiresEntitlement === "WEEKLY_IN_UPSC_MEMBERSHIP"
@@ -259,6 +267,10 @@ function ExaminationSimulatorInner({ slug }: { slug: string }) {
       ? "Unlock GRE General Pack · £44.99"
       : template.requiresEntitlement === "WEEKLY_US_GRE_MEMBERSHIP"
       ? "Join Weekly GRE Membership · £7.99/mo"
+      : template.requiresEntitlement === "GL_IGCSE_PACK"
+      ? "Unlock Cambridge IGCSE 0580 Pack · £44.99"
+      : template.requiresEntitlement === "WEEKLY_GL_IGCSE_MEMBERSHIP"
+      ? "Join Weekly IGCSE 0580 Membership · £7.99/mo"
       : template.requiresEntitlement === "IN_UPSC_PACK"
       ? "Unlock UPSC CSE Pack · £44.99"
       : template.requiresEntitlement === "WEEKLY_IN_UPSC_MEMBERSHIP"

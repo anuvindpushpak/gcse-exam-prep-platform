@@ -540,6 +540,8 @@ export default function StudentDashboardPage() {
                     mock.requiresEntitlement === "US_SAT_PACK";
                   const isUsGreMock =
                     mock.requiresEntitlement === "US_GRE_PACK";
+                  const isGlIgcseMock =
+                    mock.requiresEntitlement === "GL_IGCSE_PACK";
                   const isElevenPlusMock =
                     mock.requiresEntitlement === "ELEVEN_PLUS_PACK";
                   const isALevelMock =
@@ -556,6 +558,8 @@ export default function StudentDashboardPage() {
                     ? !entitlements.hasUsSatPack
                     : isUsGreMock
                     ? !entitlements.hasUsGrePack
+                    : isGlIgcseMock
+                    ? !entitlements.hasGlIgcsePack
                     : isInUpscMock
                     ? !entitlements.hasInUpscPack
                     : isInGmatMock
@@ -642,6 +646,8 @@ export default function StudentDashboardPage() {
                                   ? "prod-us-sat-pack"
                                   : isUsGreMock
                                   ? "prod-us-gre-pack"
+                                  : isGlIgcseMock
+                                  ? "prod-gl-igcse-pack"
                                   : isInUpscMock
                                   ? "prod-in-upsc-pack"
                                   : isInGmatMock
@@ -806,12 +812,16 @@ export default function StudentDashboardPage() {
                     wc.requiresEntitlement === "WEEKLY_US_SAT_MEMBERSHIP";
                   const isUsGreSprint =
                     wc.requiresEntitlement === "WEEKLY_US_GRE_MEMBERSHIP";
+                  const isGlIgcseSprint =
+                    wc.requiresEntitlement === "WEEKLY_GL_IGCSE_MEMBERSHIP";
                   const isLocked = isUsGmatSprint
                     ? !entitlements.hasUsGmatWeeklyMembership
                     : isUsSatSprint
                     ? !entitlements.hasUsSatWeeklyMembership
                     : isUsGreSprint
                     ? !entitlements.hasUsGreWeeklyMembership
+                    : isGlIgcseSprint
+                    ? !entitlements.hasGlIgcseWeeklyMembership
                     : isInUpscSprint
                     ? !entitlements.hasInUpscWeeklyMembership
                     : isInGmatSprint
@@ -872,6 +882,8 @@ export default function StudentDashboardPage() {
                                   ? "prod-weekly-us-sat-membership"
                                   : isUsGreSprint
                                   ? "prod-weekly-us-gre-membership"
+                                  : isGlIgcseSprint
+                                  ? "prod-weekly-gl-igcse-membership"
                                   : isInUpscSprint
                                   ? "prod-weekly-in-upsc-membership"
                                   : isInGmatSprint

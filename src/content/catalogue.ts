@@ -293,7 +293,9 @@ export const GLOBAL_EXAM_CATALOGUE: ExamCatalogueEntry[] = [
       "Achieve top international qualification bands with step-marked Paper 2 & Paper 4 drills.",
     description:
       "Tailored specification pathways for Cambridge IGCSE Mathematics (0580) with full symbolic equivalence marking and guardian progress dashboards.",
-    availabilityStatus: "Planned Release",
-    isAvailable: false,
+    availabilityStatus: "Available Now",
+    isAvailable: true,
+    productHref: "/igcse-maths",
+    diagnosticHref: "/exam/cambridge-igcse-0580-baseline-diagnostic",
   },
 ];

@@ -58,6 +58,7 @@ export default function ExamRoomSelectionPage() {
   const hasUsGmatPack = Boolean(isAuthenticated && entitlements.hasUsGmatPack);
   const hasUsSatPack = Boolean(isAuthenticated && entitlements.hasUsSatPack);
   const hasUsGrePack = Boolean(isAuthenticated && entitlements.hasUsGrePack);
+  const hasGlIgcsePack = Boolean(isAuthenticated && entitlements.hasGlIgcsePack);
   const hasWeeklyAccess = isAuthenticated && entitlements.hasWeeklyMembership;
   const hasHigherWeeklyAccess = Boolean(
     isAuthenticated && entitlements.hasHigherWeeklyMembership
@@ -95,6 +96,9 @@ export default function ExamRoomSelectionPage() {
   const hasUsGreWeeklyAccess = Boolean(
     isAuthenticated && entitlements.hasUsGreWeeklyMembership
   );
+  const hasGlIgcseWeeklyAccess = Boolean(
+    isAuthenticated && entitlements.hasGlIgcseWeeklyMembership
+  );
 
   const diagnosticTemplate =
     assessmentTemplates.find((t) => t.id === "diag-edexcel-foundation") ||
@@ -121,6 +125,9 @@ export default function ExamRoomSelectionPage() {
   const usDiagnostics = assessmentTemplates.filter((t) =>
     t.id.startsWith("diag-us-")
   );
+  const globalDiagnostics = assessmentTemplates.filter((t) =>
+    t.id.startsWith("diag-gl-")
+  );
 
   const mockTemplates = assessmentTemplates.filter(
     (t) => t.mode === "MOCK_EXAM"
@@ -134,6 +141,7 @@ export default function ExamRoomSelectionPage() {
     if (m.requiresEntitlement === "US_GMAT_PACK") return !hasUsGmatPack;
     if (m.requiresEntitlement === "US_SAT_PACK") return !hasUsSatPack;
     if (m.requiresEntitlement === "US_GRE_PACK") return !hasUsGrePack;
+    if (m.requiresEntitlement === "GL_IGCSE_PACK") return !hasGlIgcsePack;
     if (m.requiresEntitlement === "ELEVEN_PLUS_PACK") {
       return !hasElevenPlusPack;
     }
@@ -179,7 +187,8 @@ export default function ExamRoomSelectionPage() {
         (m.requiresEntitlement === "IN_JEE_NEET_PACK" && hasInJeeNeetPack) ||
         (m.requiresEntitlement === "US_GMAT_PACK" && hasUsGmatPack) ||
         (m.requiresEntitlement === "US_SAT_PACK" && hasUsSatPack) ||
-        (m.requiresEntitlement === "US_GRE_PACK" && hasUsGrePack)
+        (m.requiresEntitlement === "US_GRE_PACK" && hasUsGrePack) ||
+        (m.requiresEntitlement === "GL_IGCSE_PACK" && hasGlIgcsePack)
       ) {
         list.push(m);
       }
@@ -210,7 +219,9 @@ export default function ExamRoomSelectionPage() {
         (w.requiresEntitlement === "WEEKLY_US_SAT_MEMBERSHIP" &&
           hasUsSatWeeklyAccess) ||
         (w.requiresEntitlement === "WEEKLY_US_GRE_MEMBERSHIP" &&
-          hasUsGreWeeklyAccess)
+          hasUsGreWeeklyAccess) ||
+        (w.requiresEntitlement === "WEEKLY_GL_IGCSE_MEMBERSHIP" &&
+          hasGlIgcseWeeklyAccess)
       ) {
         list.push(w);
       }
@@ -233,6 +244,7 @@ export default function ExamRoomSelectionPage() {
     hasUsGmatPack,
     hasUsSatPack,
     hasUsGrePack,
+    hasGlIgcsePack,
     hasWeeklyAccess,
     hasHigherWeeklyAccess,
     hasScienceWeeklyAccess,
@@ -246,6 +258,7 @@ export default function ExamRoomSelectionPage() {
     hasUsGmatWeeklyAccess,
     hasUsSatWeeklyAccess,
     hasUsGreWeeklyAccess,
+    hasGlIgcseWeeklyAccess,
   ]);
 
   return (
@@ -674,6 +687,38 @@ export default function ExamRoomSelectionPage() {
               </div>
             ))}
 
+            {/* Global Admissions Baseline Diagnostics (Free for All Visitors) */}
+            {globalDiagnostics.map((diag) => (
+              <div
+                key={diag.id}
+                className="rounded-3xl border border-[#E8E4DB] bg-white p-7 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-6"
+              >
+                <div className="space-y-2 max-w-2xl">
+                  <div className="flex items-center gap-2.5 text-xs">
+                    <span className="rounded-full bg-[#E6F0EC] px-3 py-0.5 font-semibold text-[#0F4C3A]">
+                      FREE · Global Admissions
+                    </span>
+                    <span className="text-[#6E6B64]">
+                      {diag.questionIds.length} Questions ·{" "}
+                      {diag.timeLimitMinutes} mins
+                    </span>
+                  </div>
+                  <h3 className="font-serif text-xl font-medium text-[#141413]">
+                    {diag.title}
+                  </h3>
+                  <p className="text-sm text-[#57554F]">{diag.subtitle}</p>
+                </div>
+
+                <Link
+                  href={`/exam/${diag.slug}`}
+                  className="shrink-0 inline-flex items-center gap-2 rounded-full bg-[#141413] px-6 py-3 text-xs font-semibold text-white hover:bg-[#0F4C3A] transition-colors"
+                >
+                  <span>Start Diagnostic</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            ))}
+
             {/* If Signed In with Any Pack or Weekly Membership, Show Unlocked Mocks & Sprints Grid Right Here */}
             {(hasFullPack ||
               hasHigherPack ||
@@ -688,6 +733,7 @@ export default function ExamRoomSelectionPage() {
               hasUsGmatPack ||
               hasUsSatPack ||
               hasUsGrePack ||
+              hasGlIgcsePack ||
               hasWeeklyAccess ||
               hasHigherWeeklyAccess ||
               hasScienceWeeklyAccess ||
@@ -700,7 +746,8 @@ export default function ExamRoomSelectionPage() {
               hasInJeeNeetWeeklyAccess ||
               hasUsGmatWeeklyAccess ||
               hasUsSatWeeklyAccess ||
-              hasUsGreWeeklyAccess) &&
+              hasUsGreWeeklyAccess ||
+              hasGlIgcseWeeklyAccess) &&
               unlockedTemplates.length > 1 && (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {unlockedTemplates
@@ -854,7 +901,9 @@ export default function ExamRoomSelectionPage() {
                       (pack.entitlementScope === "US_SAT_PACK" &&
                         hasUsSatPack) ||
                       (pack.entitlementScope === "US_GRE_PACK" &&
-                        hasUsGrePack));
+                        hasUsGrePack) ||
+                      (pack.entitlementScope === "GL_IGCSE_PACK" &&
+                        hasGlIgcsePack));
 
                   return (
                     <div

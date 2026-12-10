@@ -68,6 +68,13 @@ import {
   USA_TOPICS,
 } from "@/content/usa";
 import {
+  GLOBAL_ASSESSMENTS,
+  GLOBAL_LEARNING_RESOURCES,
+  GLOBAL_PRODUCTS,
+  GLOBAL_QUESTIONS,
+  GLOBAL_TOPICS,
+} from "@/content/global";
+import {
   ALL_COURSE_BANK_SPECS,
   ALL_GENERATED_500_QUESTIONS,
 } from "@/content/question-banks/expand-500";
@@ -207,6 +214,7 @@ function createInitialSeedState(): PlatformDatabaseState {
       ...ELEVEN_PLUS_TOPICS,
       ...INDIA_TOPICS,
       ...USA_TOPICS,
+      ...GLOBAL_TOPICS,
     ],
     learningResources: [
       ...EDEXCEL_LEARNING_RESOURCES,
@@ -217,6 +225,7 @@ function createInitialSeedState(): PlatformDatabaseState {
       ...ELEVEN_PLUS_LEARNING_RESOURCES,
       ...INDIA_LEARNING_RESOURCES,
       ...USA_LEARNING_RESOURCES,
+      ...GLOBAL_LEARNING_RESOURCES,
     ],
     questions: [
       ...EDEXCEL_FOUNDATION_QUESTIONS,
@@ -227,6 +236,7 @@ function createInitialSeedState(): PlatformDatabaseState {
       ...ELEVEN_PLUS_QUESTIONS,
       ...INDIA_QUESTIONS,
       ...USA_QUESTIONS,
+      ...GLOBAL_QUESTIONS,
       ...ALL_GENERATED_500_QUESTIONS,
     ],
     assessmentTemplates: [
@@ -238,6 +248,7 @@ function createInitialSeedState(): PlatformDatabaseState {
       ...ELEVEN_PLUS_ASSESSMENTS,
       ...INDIA_ASSESSMENTS,
       ...USA_ASSESSMENTS,
+      ...GLOBAL_ASSESSMENTS,
     ],
     attempts: [],
     products: [
@@ -254,6 +265,7 @@ function createInitialSeedState(): PlatformDatabaseState {
       ELEVEN_PLUS_WEEKLY_PRODUCT_ITEM,
       ...INDIA_PRODUCTS,
       ...USA_PRODUCTS,
+      ...GLOBAL_PRODUCTS,
     ],
     purchases: [],
     coupons: DEFAULT_COUPONS.map((c) => ({ ...c })),
@@ -470,6 +482,9 @@ export function getStudentEntitlements(
   const hasUsGrePack = studentPurchases.some(
     (p) => p.productId === "prod-us-gre-pack"
   );
+  const hasGlIgcsePack = studentPurchases.some(
+    (p) => p.productId === "prod-gl-igcse-pack"
+  );
 
   const foundationWeekly = resolveWeeklySubState(
     state.purchases,
@@ -549,6 +564,12 @@ export function getStudentEntitlements(
     "prod-weekly-us-gre-membership",
     now
   );
+  const glIgcseWeekly = resolveWeeklySubState(
+    state.purchases,
+    studentId,
+    "prod-weekly-gl-igcse-membership",
+    now
+  );
 
   return {
     hasFreeDiagnostic: true,
@@ -565,6 +586,7 @@ export function getStudentEntitlements(
     hasUsGmatPack,
     hasUsSatPack,
     hasUsGrePack,
+    hasGlIgcsePack,
     hasWeeklyMembership: foundationWeekly.hasAccess,
     weeklySubscriptionStatus: foundationWeekly.status,
     weeklyPeriodEnd: foundationWeekly.periodEnd,
@@ -604,6 +626,9 @@ export function getStudentEntitlements(
     hasUsGreWeeklyMembership: usGreWeekly.hasAccess,
     usGreWeeklySubscriptionStatus: usGreWeekly.status,
     usGreWeeklyPeriodEnd: usGreWeekly.periodEnd,
+    hasGlIgcseWeeklyMembership: glIgcseWeekly.hasAccess,
+    glIgcseWeeklySubscriptionStatus: glIgcseWeekly.status,
+    glIgcseWeeklyPeriodEnd: glIgcseWeekly.periodEnd,
     purchasedProducts: studentPurchases,
   };
 }
@@ -2103,6 +2128,16 @@ const INDIA_WEEKLY_CONFIGS: IndiaWeeklyConfig[] = [
     labelPrefix: "GRE",
     questionPool: Array.from({ length: 12 }, (_, i) => `q-us-gre-${i + 1}`),
   },
+  {
+    prefix: "weekly-gl-igcse-auto",
+    productId: "prod-weekly-gl-igcse-membership",
+    entitlementScope: "WEEKLY_GL_IGCSE_MEMBERSHIP",
+    hasAccess: (e) => Boolean(e.hasGlIgcseWeeklyMembership),
+    titlePrefix: "Cambridge IGCSE 0580 Monday Sprint",
+    subtitleSubject: "Cambridge IGCSE Maths (0580)",
+    labelPrefix: "IGCSE 0580",
+    questionPool: Array.from({ length: 12 }, (_, i) => `q-gl-igcse-${i + 1}`),
+  },
 ];
 
 function createIndiaWeeklySprintForDate(
@@ -2125,6 +2160,7 @@ function createIndiaWeeklySprintForDate(
     WEEKLY_US_GMAT_MEMBERSHIP: "us-gmat-focus",
     WEEKLY_US_SAT_MEMBERSHIP: "us-digital-sat",
     WEEKLY_US_GRE_MEMBERSHIP: "us-gre-general",
+    WEEKLY_GL_IGCSE_MEMBERSHIP: "gl-igcse-0580",
   };
   const picked = pickNonRepeatingQuestionsForSubscriber(
     db,
