@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 import { PlatformProvider } from "@/components/providers/PlatformProvider";
+
+const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
 
 export const metadata: Metadata = {
   title:
@@ -29,6 +32,22 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans bg-[#FAF9F5] text-[#141413] antialiased selection:bg-[#0F4C3A]/15 selection:text-[#0F4C3A]">
+        {GA_MEASUREMENT_ID && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+              strategy="afterInteractive"
+            />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', '${GA_MEASUREMENT_ID}');
+              `}
+            </Script>
+          </>
+        )}
         <PlatformProvider>{children}</PlatformProvider>
       </body>
     </html>
