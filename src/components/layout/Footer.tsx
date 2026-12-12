@@ -12,9 +12,11 @@ export function Footer() {
           {/* Column 1: Brand & Mission (6 cols) */}
           <div className="md:col-span-6 space-y-4">
             <Link href="/" className="inline-flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0F4C3A] text-[#FAF9F5] font-serif text-lg font-medium">
-                E
-              </div>
+              <img
+                src="/images/examora-logo.jpg"
+                alt="Examora"
+                className="h-9 w-9 rounded-full object-cover border border-[#0F4C3A]/20"
+              />
               <div className="flex flex-col">
                 <span className="font-serif text-xl font-semibold tracking-tight text-[#141413] leading-none">
                   Examora

@@ -145,9 +145,11 @@ export function AuthModal({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#E8E4DB] px-7 py-5 bg-white">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0F4C3A] text-white font-serif text-base font-medium">
-              E
-            </div>
+            <img
+              src="/images/examora-logo.jpg"
+              alt="Examora"
+              className="h-9 w-9 rounded-full object-cover border border-[#0F4C3A]/20"
+            />
             <div>
               <h2
                 id="auth-modal-title"

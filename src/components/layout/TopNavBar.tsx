@@ -118,9 +118,11 @@ export function TopNavBar({
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 py-4">
         {/* Placeholder Business Logo: Examora */}
         <Link href="/" className="flex items-center gap-3 group">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[#0F4C3A]/20 bg-[#0F4C3A] text-[#FAF9F5] font-serif text-lg font-medium tracking-tight transition-transform group-hover:scale-105">
-            E
-          </div>
+          <img
+            src="/images/examora-logo.jpg"
+            alt="Examora"
+            className="h-9 w-9 rounded-full object-cover border border-[#0F4C3A]/20 transition-transform group-hover:scale-105"
+          />
           <div className="flex flex-col">
             <span className="font-serif text-xl font-semibold tracking-tight text-[#141413] leading-none">
               Examora
