@@ -53,7 +53,7 @@ function resolveSessionUserId(req?: NextRequest, explicitUserId?: string): strin
   if (cookieVal && db.users.some((u) => u.id === cookieVal)) {
     return cookieVal;
   }
-  return db.activeUserId || "";
+  return "";
 }
 
 function buildFullPayload(sessionUserId: string) {

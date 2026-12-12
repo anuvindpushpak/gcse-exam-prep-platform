@@ -46,6 +46,42 @@ export default function StudentDashboardPage() {
     Record<string, ReturnType<typeof gradeQuestionResponse>>
   >({});
 
+  // Extract unique missed or partially credited questions across all attempts for the Mistake Bank
+  const mistakeItems = React.useMemo(() => {
+    const map = new Map<
+      string,
+      {
+        questionId: string;
+        attemptTitle: string;
+        previousWorking?: string;
+        previousAnswer: string;
+        marksAwarded: number;
+        maxMarks: number;
+        feedbackSummary: string;
+      }
+    >();
+
+    for (const att of attempts || []) {
+      for (const resp of Object.values(att.responses || {})) {
+        if (resp.grading && resp.grading.marksAwarded < resp.grading.maxMarks) {
+          const stepsJoined = Object.values(resp.studentSteps || {})
+            .filter(Boolean)
+            .join("; ");
+          map.set(resp.questionId, {
+            questionId: resp.questionId,
+            attemptTitle: att.templateTitle,
+            previousWorking: stepsJoined || undefined,
+            previousAnswer: resp.studentFinalAnswer,
+            marksAwarded: resp.grading.marksAwarded,
+            maxMarks: resp.grading.maxMarks,
+            feedbackSummary: resp.grading.overallFeedback,
+          });
+        }
+      }
+    }
+    return Array.from(map.values());
+  }, [attempts]);
+
   if (!isAuthenticated) {
     return (
       <div className="mx-auto max-w-2xl px-6 py-20 text-center space-y-6">
@@ -103,42 +139,6 @@ export default function StudentDashboardPage() {
   const passBenchmark = activeSpec?.grade4PassPercentage || 62;
 
   const readiness = intelligenceProfile?.overallReadinessScore || 0;
-
-  // Extract unique missed or partially credited questions across all attempts for the Mistake Bank
-  const mistakeItems = React.useMemo(() => {
-    const map = new Map<
-      string,
-      {
-        questionId: string;
-        attemptTitle: string;
-        previousWorking?: string;
-        previousAnswer: string;
-        marksAwarded: number;
-        maxMarks: number;
-        feedbackSummary: string;
-      }
-    >();
-
-    for (const att of attempts) {
-      for (const resp of Object.values(att.responses || {})) {
-        if (resp.grading && resp.grading.marksAwarded < resp.grading.maxMarks) {
-          const stepsJoined = Object.values(resp.studentSteps || {})
-            .filter(Boolean)
-            .join("; ");
-          map.set(resp.questionId, {
-            questionId: resp.questionId,
-            attemptTitle: att.templateTitle,
-            previousWorking: stepsJoined || undefined,
-            previousAnswer: resp.studentFinalAnswer,
-            marksAwarded: resp.grading.marksAwarded,
-            maxMarks: resp.grading.maxMarks,
-            feedbackSummary: resp.grading.overallFeedback,
-          });
-        }
-      }
-    }
-    return Array.from(map.values());
-  }, [attempts]);
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-12 sm:py-16 space-y-12">
