@@ -90,11 +90,15 @@ export function TopNavBar({
     { href: "/admin", matchPrefix: "/admin", label: "Curator Studio" },
   ];
 
+  const isFounderOrAdmin =
+    activeUser?.role === "ADMIN" ||
+    activeUser?.email?.toLowerCase() === "anuvindpushpak@gmail.com";
+
   const navLinks = !isLoggedIn
     ? visitorNavLinks
     : activeUser?.role === "PARENT"
     ? parentNavLinks
-    : activeUser?.role === "ADMIN"
+    : isFounderOrAdmin
     ? adminNavLinks
     : studentNavLinks;
 

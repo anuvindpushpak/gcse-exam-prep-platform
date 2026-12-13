@@ -16,6 +16,7 @@ import {
   ExamBoardSpecification,
   LearningResource,
   ProductCatalogItem,
+  PurchaseRecord,
   QuestionItem,
   StudentEntitlementState,
   StudentIntelligenceProfile,
@@ -37,6 +38,7 @@ export interface PlatformContextValue {
   nextMondayDropDate?: string;
   attempts: AssessmentAttempt[];
   products: ProductCatalogItem[];
+  allPurchases?: PurchaseRecord[];
   coupons: CouponRule[];
   enquiries: ContactEnquiryRecord[];
   entitlements: StudentEntitlementState;
@@ -140,6 +142,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     nextMondayDropDate?: string;
     attempts: AssessmentAttempt[];
     products: ProductCatalogItem[];
+    allPurchases?: PurchaseRecord[];
     coupons: CouponRule[];
     enquiries: ContactEnquiryRecord[];
     entitlements: StudentEntitlementState;

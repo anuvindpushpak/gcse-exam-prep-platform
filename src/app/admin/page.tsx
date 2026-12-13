@@ -4,10 +4,15 @@ import React, { useState } from "react";
 import {
   CheckCircle2,
   Cpu,
+  CreditCard,
   FileCheck2,
+  Lock,
+  Package,
   Sparkles,
   Tag,
   Trash2,
+  TrendingUp,
+  Users,
 } from "lucide-react";
 import { MathText } from "@/components/math/MathText";
 import { usePlatform } from "@/components/providers/PlatformProvider";
@@ -15,11 +20,13 @@ import { usePlatform } from "@/components/providers/PlatformProvider";
 export default function AdminAndAiGovernancePage() {
   const {
     isAuthenticated,
+    activeUser,
     users,
     specifications,
     topics,
     questions,
     products,
+    allPurchases = [],
     coupons,
     enquiries,
     integrationStatus,
@@ -49,11 +56,11 @@ export default function AdminAndAiGovernancePage() {
           <Cpu className="h-5 w-5" />
         </div>
         <h1 className="font-serif text-3xl sm:text-4xl font-medium text-[#141413]">
-          Curator & AI Governance Studio
+          Curator &amp; Founder Studio
         </h1>
         <p className="text-base text-[#57554F] leading-relaxed">
-          Specialist authentication is required to access the curriculum CMS and
-          symbolic validation review queue.
+          Please sign in with the founder or curator account to inspect
+          subscriptions, revenue analytics, and curriculum governance.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
           <button
@@ -61,9 +68,30 @@ export default function AdminAndAiGovernancePage() {
             onClick={() => openAuth("SIGN_IN")}
             className="rounded-full bg-[#0F4C3A] px-7 py-3.5 text-xs font-semibold text-white hover:bg-[#0B382B] transition-colors"
           >
-            Sign In to Curator Studio
+            Sign In to Founder / Curator Studio
           </button>
         </div>
+      </div>
+    );
+  }
+
+  const isFounderOrAdmin =
+    activeUser?.role === "ADMIN" ||
+    activeUser?.email?.toLowerCase() === "anuvindpushpak@gmail.com";
+
+  if (!isFounderOrAdmin) {
+    return (
+      <div className="mx-auto max-w-2xl px-6 py-20 text-center space-y-5">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#E8E4DB] bg-white text-[#9A5B13]">
+          <Lock className="h-5 w-5" />
+        </div>
+        <h1 className="font-serif text-3xl font-medium text-[#141413]">
+          Founder &amp; Curator Access Only
+        </h1>
+        <p className="text-base text-[#57554F] leading-relaxed">
+          This private console is restricted to Examora founders and approved
+          curriculum curators.
+        </p>
       </div>
     );
   }
@@ -95,6 +123,55 @@ export default function AdminAndAiGovernancePage() {
     statusFilter === "ALL"
       ? questions
       : questions.filter((q) => q.lifecycleStatus === statusFilter);
+
+  const productMap = new Map(products.map((p) => [p.id, p]));
+  const userMap = new Map(users.map((u) => [u.id, u]));
+
+  const formatMinorCurrency = (
+    amountMinor: number,
+    currency: "GBP" | "INR" | "USD" = "GBP"
+  ) => {
+    const major = (amountMinor / 100).toFixed(2);
+    if (currency === "INR") return `₹${major}`;
+    if (currency === "USD") return `$${major}`;
+    return `£${major}`;
+  };
+
+  const completedPurchases = allPurchases.filter((p) => p.status === "COMPLETED");
+  const payingCustomerIds = new Set(
+    completedPurchases.map((p) => p.buyerUserId || p.buyerEmail)
+  );
+  const activeSubscriptions = completedPurchases.filter(
+    (p) => productMap.get(p.productId)?.type === "SUBSCRIPTION"
+  );
+  const revenueByCurrency = completedPurchases.reduce<Record<"GBP" | "INR" | "USD", number>>(
+    (acc, p) => {
+      const currency = productMap.get(p.productId)?.currency ?? "GBP";
+      acc[currency] = (acc[currency] || 0) + p.amountPence;
+      return acc;
+    },
+    { GBP: 0, INR: 0, USD: 0 }
+  );
+
+  const packageBreakdown = products
+    .map((product) => {
+      const productPurchases = allPurchases.filter((p) => p.productId === product.id);
+      const completed = productPurchases.filter((p) => p.status === "COMPLETED");
+      const cancelled = productPurchases.filter((p) => p.status === "CANCELLED");
+      const revenueMinor = completed.reduce((sum, p) => sum + p.amountPence, 0);
+      return {
+        product,
+        buyersCount: completed.length,
+        cancelledCount: cancelled.length,
+        revenueMinor,
+        currency: product.currency ?? "GBP",
+      };
+    })
+    .sort((a, b) => b.buyersCount - a.buyersCount || b.revenueMinor - a.revenueMinor);
+
+  const sortedPurchases = [...allPurchases].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  );
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 space-y-12">
@@ -134,6 +211,225 @@ export default function AdminAndAiGovernancePage() {
           </div>
         </div>
       </div>
+
+      {/* Private Founder Subscriptions & Revenue Overview */}
+      <section className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-widest text-[#0F4C3A]">
+              Private Founder Dashboard
+            </span>
+            <h2 className="font-serif text-2xl font-semibold text-[#141413]">
+              Subscriptions, Customers &amp; Revenue
+            </h2>
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DDE7E2] bg-[#EFF5F2] px-3 py-1 text-xs font-medium text-[#0F4C3A]">
+            <Lock className="h-3.5 w-3.5" />
+            Visible only to {activeUser?.email}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="rounded-2xl border border-[#E8E4DB] bg-white p-5 space-y-1.5 shadow-sm">
+            <div className="flex items-center justify-between text-xs text-[#78756E]">
+              <span>Registered Users</span>
+              <Users className="h-4 w-4 text-[#0F4C3A]" />
+            </div>
+            <div className="font-serif text-3xl font-semibold text-[#141413]">
+              {users.length}
+            </div>
+            <div className="text-xs text-[#575550]">
+              Students, parents &amp; curators
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-[#E8E4DB] bg-white p-5 space-y-1.5 shadow-sm">
+            <div className="flex items-center justify-between text-xs text-[#78756E]">
+              <span>Paying Customers</span>
+              <CreditCard className="h-4 w-4 text-[#0F4C3A]" />
+            </div>
+            <div className="font-serif text-3xl font-semibold text-[#141413]">
+              {payingCustomerIds.size}
+            </div>
+            <div className="text-xs text-[#575550]">
+              {completedPurchases.length} completed order
+              {completedPurchases.length === 1 ? "" : "s"}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-[#E8E4DB] bg-white p-5 space-y-1.5 shadow-sm">
+            <div className="flex items-center justify-between text-xs text-[#78756E]">
+              <span>Active Weekly Subs</span>
+              <Package className="h-4 w-4 text-[#0F4C3A]" />
+            </div>
+            <div className="font-serif text-3xl font-semibold text-[#0F4C3A]">
+              {activeSubscriptions.length}
+            </div>
+            <div className="text-xs text-[#575550]">
+              Recurring weekly memberships
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-[#E8E4DB] bg-white p-5 space-y-1.5 shadow-sm">
+            <div className="flex items-center justify-between text-xs text-[#78756E]">
+              <span>Collected Revenue</span>
+              <TrendingUp className="h-4 w-4 text-[#0F4C3A]" />
+            </div>
+            <div className="space-y-0.5 pt-0.5">
+              <div className="font-serif text-xl font-semibold text-[#141413]">
+                {formatMinorCurrency(revenueByCurrency.GBP, "GBP")}
+                <span className="ml-1.5 text-xs font-sans font-normal text-[#78756E]">
+                  GBP
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-3 text-xs text-[#575550]">
+                <span>{formatMinorCurrency(revenueByCurrency.INR, "INR")} INR</span>
+                <span>{formatMinorCurrency(revenueByCurrency.USD, "USD")} USD</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Per-Package Breakdown */}
+        <div className="rounded-2xl border border-[#E8E4DB] bg-white p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-serif text-xl font-semibold text-[#141413]">
+              Package &amp; Subscription Breakdown ({products.length} Packages)
+            </h3>
+            <span className="text-xs text-[#78756E]">
+              Sorted by active buyers
+            </span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-[#E8E4DB] text-[#78756E]">
+                  <th className="py-2.5 pr-4 font-semibold">Package</th>
+                  <th className="py-2.5 pr-4 font-semibold">Type</th>
+                  <th className="py-2.5 pr-4 font-semibold">Price</th>
+                  <th className="py-2.5 pr-4 font-semibold">Active Buyers</th>
+                  <th className="py-2.5 pr-4 font-semibold">Cancelled</th>
+                  <th className="py-2.5 font-semibold text-right">Revenue</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F2EFE8]">
+                {packageBreakdown.map(
+                  ({ product, buyersCount, cancelledCount, revenueMinor, currency }) => (
+                    <tr
+                      key={product.id}
+                      className={buyersCount > 0 ? "bg-[#FAF9F5]/60" : ""}
+                    >
+                      <td className="py-2.5 pr-4 font-medium text-[#141413]">
+                        {product.name}
+                      </td>
+                      <td className="py-2.5 pr-4 text-[#575550]">
+                        {product.type === "SUBSCRIPTION"
+                          ? "Weekly Subscription"
+                          : "One-Time Pack"}
+                      </td>
+                      <td className="py-2.5 pr-4 text-[#575550]">
+                        {product.priceFormatted}
+                      </td>
+                      <td className="py-2.5 pr-4 font-semibold text-[#0F4C3A]">
+                        {buyersCount}
+                      </td>
+                      <td className="py-2.5 pr-4 text-[#78756E]">
+                        {cancelledCount}
+                      </td>
+                      <td className="py-2.5 font-semibold text-[#141413] text-right">
+                        {formatMinorCurrency(revenueMinor, currency)}
+                      </td>
+                    </tr>
+                  )
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Customer Purchases & Subscriptions Log */}
+        <div className="rounded-2xl border border-[#E8E4DB] bg-white p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-serif text-xl font-semibold text-[#141413]">
+              Customer Purchases &amp; Subscriptions Log ({sortedPurchases.length})
+            </h3>
+            <span className="text-xs text-[#78756E]">Most recent first</span>
+          </div>
+          {sortedPurchases.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-[#E8E4DB] bg-[#FAF9F5] p-6 text-center text-xs text-[#575550]">
+              No customer purchases recorded yet. Completed Stripe checkouts and
+              weekly subscriptions will appear here automatically.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="border-b border-[#E8E4DB] text-[#78756E]">
+                    <th className="py-2.5 pr-4 font-semibold">Date</th>
+                    <th className="py-2.5 pr-4 font-semibold">Customer</th>
+                    <th className="py-2.5 pr-4 font-semibold">Package</th>
+                    <th className="py-2.5 pr-4 font-semibold">Type</th>
+                    <th className="py-2.5 pr-4 font-semibold">Status</th>
+                    <th className="py-2.5 font-semibold text-right">Amount Paid</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F2EFE8]">
+                  {sortedPurchases.map((purchase) => {
+                    const buyer = userMap.get(purchase.buyerUserId);
+                    const product = productMap.get(purchase.productId);
+                    const currency = product?.currency ?? "GBP";
+                    const customerName = buyer
+                      ? `${buyer.firstName}${buyer.lastName ? ` ${buyer.lastName}` : ""}`
+                      : "Customer";
+                    return (
+                      <tr key={purchase.id}>
+                        <td className="py-2.5 pr-4 text-[#575550] whitespace-nowrap">
+                          {new Date(purchase.createdAt).toLocaleDateString()}
+                        </td>
+                        <td className="py-2.5 pr-4">
+                          <div className="font-medium text-[#141413]">
+                            {customerName}
+                          </div>
+                          <div className="text-[11px] text-[#78756E]">
+                            {purchase.buyerEmail}
+                          </div>
+                        </td>
+                        <td className="py-2.5 pr-4 font-medium text-[#141413]">
+                          {purchase.productName}
+                        </td>
+                        <td className="py-2.5 pr-4 text-[#575550]">
+                          {product?.type === "SUBSCRIPTION"
+                            ? "Weekly Sub"
+                            : "One-Time"}
+                        </td>
+                        <td className="py-2.5 pr-4">
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                              purchase.status === "COMPLETED"
+                                ? "bg-[#EFF5F2] text-[#0F4C3A]"
+                                : "bg-[#FBF4EA] text-[#9A5B13]"
+                            }`}
+                          >
+                            {purchase.status}
+                          </span>
+                        </td>
+                        <td className="py-2.5 font-semibold text-[#141413] text-right whitespace-nowrap">
+                          {formatMinorCurrency(purchase.amountPence, currency)}
+                          {purchase.couponCode && (
+                            <span className="ml-1.5 text-[10px] font-normal text-[#0F4C3A]">
+                              ({purchase.couponCode})
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </section>
 
       {/* Interactive AI Question Generator + Symbolic Validator */}
       <div className="rounded-3xl border border-[#E8E4DB] bg-white p-8 shadow-sm space-y-6">

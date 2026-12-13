@@ -96,6 +96,10 @@ function buildFullPayload(sessionUserId: string) {
     entitlements
   );
 
+  const isFounderOrAdmin =
+    activeUser?.role === "ADMIN" ||
+    activeUser?.email?.toLowerCase() === "anuvindpushpak@gmail.com";
+
   // Include shared templates plus this subscriber's auto-generated Monday sprints
   const visibleTemplates = db.assessmentTemplates.filter(
     (t) => !t.ownerStudentId || t.ownerStudentId === targetStudentId
@@ -113,6 +117,7 @@ function buildFullPayload(sessionUserId: string) {
     nextMondayDropDate: getNextMondayIso(new Date()),
     attempts: db.attempts.filter((a) => a.studentId === targetStudentId),
     products: db.products,
+    allPurchases: isFounderOrAdmin ? db.purchases : undefined,
     coupons: db.coupons,
     enquiries: db.enquiries,
     entitlements,
