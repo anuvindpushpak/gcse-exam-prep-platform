@@ -118,6 +118,7 @@ function buildFullPayload(sessionUserId: string) {
     attempts: db.attempts.filter((a) => a.studentId === targetStudentId),
     products: db.products,
     allPurchases: isFounderOrAdmin ? db.purchases : undefined,
+    allAttempts: isFounderOrAdmin ? db.attempts : undefined,
     coupons: db.coupons,
     enquiries: db.enquiries,
     entitlements,

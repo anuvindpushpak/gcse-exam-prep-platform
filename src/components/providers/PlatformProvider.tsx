@@ -37,6 +37,7 @@ export interface PlatformContextValue {
   assessmentTemplates: AssessmentTemplate[];
   nextMondayDropDate?: string;
   attempts: AssessmentAttempt[];
+  allAttempts?: AssessmentAttempt[];
   products: ProductCatalogItem[];
   allPurchases?: PurchaseRecord[];
   coupons: CouponRule[];
@@ -141,6 +142,7 @@ export function PlatformProvider({ children }: { children: React.ReactNode }) {
     assessmentTemplates: AssessmentTemplate[];
     nextMondayDropDate?: string;
     attempts: AssessmentAttempt[];
+    allAttempts?: AssessmentAttempt[];
     products: ProductCatalogItem[];
     allPurchases?: PurchaseRecord[];
     coupons: CouponRule[];

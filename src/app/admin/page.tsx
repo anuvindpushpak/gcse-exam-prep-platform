@@ -27,6 +27,7 @@ export default function AdminAndAiGovernancePage() {
     questions,
     products,
     allPurchases = [],
+    allAttempts = [],
     coupons,
     enquiries,
     integrationStatus,
@@ -43,6 +44,10 @@ export default function AdminAndAiGovernancePage() {
   const [targetGrade, setTargetGrade] = useState(4);
   const [generating, setGenerating] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
+  const [leadFilter, setLeadFilter] = useState<
+    "ALL" | "FREE_DIAGNOSTIC_LEADS" | "NO_PURCHASE_YET" | "PAYING_CUSTOMERS"
+  >("ALL");
+  const [copiedEmails, setCopiedEmails] = useState(false);
 
   const [newCouponCode, setNewCouponCode] = useState("");
   const [newCouponDiscount, setNewCouponDiscount] = useState(100);
@@ -172,6 +177,61 @@ export default function AdminAndAiGovernancePage() {
   const sortedPurchases = [...allPurchases].sort(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
   );
+
+  const userDirectory = [...users]
+    .sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    )
+    .map((u) => {
+      const userPurchases = allPurchases.filter(
+        (p) =>
+          p.buyerUserId === u.id ||
+          p.beneficiaryStudentId === u.id ||
+          p.buyerEmail.toLowerCase() === u.email.toLowerCase()
+      );
+      const completedUserPurchases = userPurchases.filter(
+        (p) => p.status === "COMPLETED"
+      );
+      const userAttempts = allAttempts.filter((a) => a.studentId === u.id);
+      const diagnosticAttempts = userAttempts.filter(
+        (a) => a.mode === "DIAGNOSTIC"
+      );
+      const segment =
+        completedUserPurchases.length > 0
+          ? ("PAYING_CUSTOMERS" as const)
+          : diagnosticAttempts.length > 0
+          ? ("FREE_DIAGNOSTIC_LEADS" as const)
+          : ("NO_PURCHASE_YET" as const);
+      return {
+        user: u,
+        userPurchases,
+        completedUserPurchases,
+        userAttempts,
+        diagnosticAttempts,
+        segment,
+      };
+    });
+
+  const filteredLeadDirectory = userDirectory.filter((entry) => {
+    if (leadFilter === "ALL") return true;
+    if (leadFilter === "NO_PURCHASE_YET") {
+      return entry.completedUserPurchases.length === 0;
+    }
+    return entry.segment === leadFilter;
+  });
+
+  const handleCopyFilteredEmails = async () => {
+    const emails = filteredLeadDirectory.map((e) => e.user.email).join(", ");
+    if (!emails) return;
+    try {
+      await navigator.clipboard.writeText(emails);
+      setCopiedEmails(true);
+      setTimeout(() => setCopiedEmails(false), 2500);
+    } catch {
+      // Fallback ignored if clipboard permission unavailable
+    }
+  };
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 space-y-12">
@@ -428,6 +488,176 @@ export default function AdminAndAiGovernancePage() {
               </table>
             </div>
           )}
+        </div>
+        {/* Signed-Up Leads & Cross-Sell Directory */}
+        <div className="rounded-2xl border border-[#E8E4DB] bg-white p-6 space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h3 className="font-serif text-xl font-semibold text-[#141413]">
+                Signed-Up Users, Free Diagnostics &amp; Cross-Sell Leads (
+                {filteredLeadDirectory.length})
+              </h3>
+              <p className="text-xs text-[#78756E]">
+                Every registered email, packages unlocked, and free diagnostics
+                attempted — filter by segment to cross-sell.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {(
+                [
+                  ["ALL", "All Users"],
+                  ["FREE_DIAGNOSTIC_LEADS", "Free Diagnostic Only"],
+                  ["NO_PURCHASE_YET", "All Unpaid Leads"],
+                  ["PAYING_CUSTOMERS", "Paying Customers"],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setLeadFilter(key)}
+                  className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    leadFilter === key
+                      ? "bg-[#141413] text-white"
+                      : "bg-[#FAF9F5] border border-[#E8E4DB] text-[#575550] hover:bg-[#F3F1EA]"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={handleCopyFilteredEmails}
+                disabled={filteredLeadDirectory.length === 0}
+                className="rounded-full bg-[#0F4C3A] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0B382B] disabled:opacity-40 transition-colors"
+              >
+                {copiedEmails ? "Copied Emails!" : "Copy Emails"}
+              </button>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-[#E8E4DB] text-[#78756E]">
+                  <th className="py-2.5 pr-4 font-semibold">Signed Up</th>
+                  <th className="py-2.5 pr-4 font-semibold">User &amp; Email</th>
+                  <th className="py-2.5 pr-4 font-semibold">Role</th>
+                  <th className="py-2.5 pr-4 font-semibold">
+                    Packages Signed Up For
+                  </th>
+                  <th className="py-2.5 pr-4 font-semibold">
+                    Free Diagnostics &amp; Activity
+                  </th>
+                  <th className="py-2.5 font-semibold text-right">
+                    Cross-Sell Segment
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F2EFE8]">
+                {filteredLeadDirectory.map(
+                  ({
+                    user,
+                    userPurchases,
+                    userAttempts,
+                    diagnosticAttempts,
+                    segment,
+                  }) => (
+                    <tr key={user.id}>
+                      <td className="py-2.5 pr-4 text-[#575550] whitespace-nowrap">
+                        {new Date(user.createdAt).toLocaleDateString()}
+                      </td>
+                      <td className="py-2.5 pr-4">
+                        <div className="font-medium text-[#141413]">
+                          {user.firstName}
+                          {user.lastName ? ` ${user.lastName}` : ""}
+                        </div>
+                        <div className="text-[11px] text-[#0F4C3A] font-medium select-all">
+                          {user.email}
+                        </div>
+                      </td>
+                      <td className="py-2.5 pr-4">
+                        <span className="rounded-full border border-[#E8E4DB] bg-[#FAF9F5] px-2 py-0.5 text-[10px] font-semibold text-[#575550]">
+                          {user.role}
+                        </span>
+                      </td>
+                      <td className="py-2.5 pr-4">
+                        {userPurchases.length === 0 ? (
+                          <span className="text-[#78756E]">No paid packages</span>
+                        ) : (
+                          <div className="flex flex-wrap gap-1.5">
+                            {userPurchases.map((p) => (
+                              <span
+                                key={p.id}
+                                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                  p.status === "COMPLETED"
+                                    ? "bg-[#EFF5F2] text-[#0F4C3A]"
+                                    : "bg-[#FBF4EA] text-[#9A5B13]"
+                                }`}
+                              >
+                                {p.productName}
+                                {p.status === "CANCELLED" ? " (Cancelled)" : ""}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-2.5 pr-4">
+                        {userAttempts.length === 0 ? (
+                          <span className="text-[#78756E]">
+                            No diagnostic taken yet
+                          </span>
+                        ) : (
+                          <div className="space-y-1">
+                            {diagnosticAttempts.map((a) => (
+                              <div
+                                key={a.id}
+                                className="text-[11px] text-[#141413]"
+                              >
+                                <span className="font-semibold text-[#0F4C3A]">
+                                  Free Diagnostic:
+                                </span>{" "}
+                                {a.templateTitle} ({a.percentageScore}%)
+                              </div>
+                            ))}
+                            {userAttempts.length > diagnosticAttempts.length && (
+                              <div className="text-[11px] text-[#575550]">
+                                +{" "}
+                                {userAttempts.length -
+                                  diagnosticAttempts.length}{" "}
+                                practice/mock attempt
+                                {userAttempts.length -
+                                  diagnosticAttempts.length ===
+                                1
+                                  ? ""
+                                  : "s"}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-2.5 text-right whitespace-nowrap">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                            segment === "PAYING_CUSTOMERS"
+                              ? "bg-[#EFF5F2] text-[#0F4C3A]"
+                              : segment === "FREE_DIAGNOSTIC_LEADS"
+                              ? "bg-[#FBF4EA] text-[#9A5B13]"
+                              : "bg-[#F3F1EA] text-[#575550]"
+                          }`}
+                        >
+                          {segment === "PAYING_CUSTOMERS"
+                            ? "Paying Customer"
+                            : segment === "FREE_DIAGNOSTIC_LEADS"
+                            ? "Free Diagnostic Lead"
+                            : "Signed Up Only"}
+                        </span>
+                      </td>
+                    </tr>
+                  )
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
