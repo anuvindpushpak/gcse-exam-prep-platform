@@ -163,26 +163,132 @@ export default function HomePage() {
 
   return (
     <div className="bg-[#FAF9F5] text-[#141413]">
-      {/* Section 1: Full-Width Scroll-Animated Hero Showcasing Successful Students */}
+      {/* Section 1A: Mobile & Tablet Conversion-First Hero (< lg) */}
+      <section className="lg:hidden bg-[#FAF9F5] px-4 pt-4 pb-10 sm:px-6 sm:pt-6 sm:pb-12">
+        <div className="mx-auto max-w-2xl space-y-6">
+          {/* Unobstructed Student Success Hero Visual */}
+          <div className="relative overflow-hidden rounded-3xl border border-[#E8E4DB] bg-white p-1.5 shadow-md">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[1.25rem]">
+              <img
+                src="/images/hero-students-success.jpg"
+                alt="Smiling, confident students celebrating mock exam readiness on Examora"
+                className="h-full w-full object-cover object-[65%_25%]"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(20,20,19,0) 60%, rgba(20,20,19,0.28) 100%)",
+                }}
+              />
+              <div className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-sm px-3 py-1 text-[11px] font-semibold text-[#0F4C3A] shadow-sm">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#0F4C3A]" />
+                <span>500+ Questions · M1/A1 Marking</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Crisp, High-Contrast Copy & CTAs on Cream Canvas */}
+          <div className="space-y-4">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#DDE7E2] bg-white px-3.5 py-1.5 text-[11px] font-semibold text-[#0F4C3A] shadow-xs">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0F4C3A]" />
+              <span>
+                Unlock Your Potential · GCSE · A-Level · 11+ · SAT · JEE &amp;
+                UPSC
+              </span>
+            </div>
+
+            <h1 className="font-serif text-[2.1rem] sm:text-4xl font-medium tracking-tight text-[#141413] leading-[1.08]">
+              Turn revision stress into{" "}
+              <span className="italic font-normal text-[#0F4C3A]">
+                top exam grades.
+              </span>
+            </h1>
+
+            <p className="text-[15px] sm:text-base text-[#3D3B37] leading-relaxed">
+              500+ exam questions, timed mocks with instant{" "}
+              <strong className="font-semibold text-[#141413]">
+                M1/A1 marking
+              </strong>
+              , and a live Parent Readiness Dashboard.
+            </p>
+
+            <div className="flex flex-col sm:flex-row gap-3 pt-1">
+              <Link
+                href="/exam"
+                className="inline-flex w-full sm:flex-1 items-center justify-center gap-2.5 rounded-full bg-[#0F4C3A] px-6 py-3.5 text-sm font-semibold text-white shadow-md hover:bg-[#0B382B] transition-all"
+              >
+                <span>Start Free Diagnostic</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+
+              <Link
+                href="/products"
+                className="inline-flex w-full sm:flex-1 items-center justify-center gap-2 rounded-full border border-[#D8D3C8] bg-white px-6 py-3.5 text-sm font-semibold text-[#141413] hover:border-[#0F4C3A] transition-all"
+              >
+                <span>Explore Packages</span>
+              </Link>
+            </div>
+          </div>
+
+          {/* Clean Value Summary Card */}
+          <div className="rounded-2xl border border-[#E8E4DB] bg-white p-4 shadow-xs space-y-3.5">
+            <div className="grid grid-cols-3 gap-2 text-center divide-x divide-[#EFECE4]">
+              <div className="px-1">
+                <div className="font-serif text-sm sm:text-base font-semibold text-[#141413]">
+                  Free Check
+                </div>
+                <div className="text-[10px] sm:text-xs text-[#57554F] mt-0.5">
+                  Predicted grade
+                </div>
+              </div>
+              <div className="px-1">
+                <div className="font-serif text-sm sm:text-base font-semibold text-[#141413]">
+                  500+ Qs
+                </div>
+                <div className="text-[10px] sm:text-xs text-[#57554F] mt-0.5">
+                  M1/A1 marking
+                </div>
+              </div>
+              <div className="px-1">
+                <div className="font-serif text-sm sm:text-base font-semibold text-[#0F4C3A]">
+                  From £7.99
+                </div>
+                <div className="text-[10px] sm:text-xs text-[#57554F] mt-0.5">
+                  Weekly sprints
+                </div>
+              </div>
+            </div>
+
+            <Link
+              href="/gcse-maths"
+              className="flex w-full items-center justify-between rounded-xl bg-[#141413] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0F4C3A] transition-colors"
+            >
+              <span>Flagship · GCSE Maths Foundation</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 1B: Desktop Full-Width Scroll-Animated Hero (lg+) */}
       <section
         ref={heroContainerRef}
-        className="relative w-full lg:min-h-[135vh]"
+        className="hidden lg:block relative w-full min-h-[135vh]"
       >
-        <div className="relative lg:sticky lg:top-[72px] min-h-[580px] sm:min-h-[640px] lg:h-[calc(100vh-72px)] lg:min-h-[620px] w-full overflow-hidden">
+        <div className="sticky top-[72px] h-[calc(100vh-72px)] min-h-[620px] w-full overflow-hidden">
           <img
             src="/images/hero-students-success.jpg"
             alt="Smiling, confident students celebrating mock exam readiness on Examora"
-            className="absolute inset-0 h-full w-full object-cover object-[72%_center] sm:object-[65%_center] lg:object-center will-change-transform"
+            className="absolute inset-0 h-full w-full object-cover object-center will-change-transform"
             style={{
               transform: `translate3d(0, ${imageTranslateY}px, 0) scale(${imageScale})`,
               transition: "transform 80ms cubic-bezier(0.22, 1, 0.36, 1)",
             }}
           />
 
-          {/* Stronger readability veil on mobile/tablet; directional editorial fade on desktop */}
-          <div className="absolute inset-0 bg-[#FAF9F5]/78 md:bg-[#FAF9F5]/55 lg:bg-transparent" />
           <div
-            className="absolute inset-0 hidden lg:block"
+            className="absolute inset-0"
             style={{
               background:
                 "linear-gradient(95deg, rgba(250,249,245,0.96) 0%, rgba(250,249,245,0.88) 42%, rgba(250,249,245,0.18) 100%)",
@@ -192,19 +298,19 @@ export default function HomePage() {
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(180deg, rgba(250,249,245,0.22) 0%, rgba(250,249,245,0.06) 55%, rgba(250,249,245,0.75) 100%)",
+                "linear-gradient(180deg, rgba(250,249,245,0.18) 0%, rgba(250,249,245,0.04) 60%, rgba(250,249,245,0.68) 100%)",
             }}
           />
 
-          <div className="relative z-10 mx-auto flex h-full max-w-6xl flex-col justify-between gap-8 px-5 py-8 sm:px-6 sm:py-12 lg:py-14">
+          <div className="relative z-10 mx-auto flex h-full max-w-6xl flex-col justify-between px-6 py-14">
             <div
-              className="my-auto max-w-xl space-y-5 sm:space-y-6 will-change-transform"
+              className="my-auto max-w-xl space-y-6 will-change-transform"
               style={{
                 transform: `translate3d(0, ${contentTranslateY}px, 0)`,
                 transition: "transform 80ms cubic-bezier(0.22, 1, 0.36, 1)",
               }}
             >
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#DDE7E2] bg-white/95 backdrop-blur-sm px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold text-[#0F4C3A] shadow-sm">
+              <div className="inline-flex items-center gap-2.5 rounded-full border border-[#DDE7E2] bg-white/95 backdrop-blur-sm px-4 py-1.5 text-xs font-semibold text-[#0F4C3A] shadow-sm">
                 <span className="h-2 w-2 shrink-0 rounded-full bg-[#0F4C3A]" />
                 <span>
                   Unlock Your Potential · GCSE · A-Level · 11+ · SAT · JEE &amp;
@@ -212,14 +318,14 @@ export default function HomePage() {
                 </span>
               </div>
 
-              <h1 className="font-serif text-[2.15rem] sm:text-5xl lg:text-[3.75rem] font-medium tracking-tight text-[#141413] leading-[1.08]">
+              <h1 className="font-serif text-[3.75rem] font-medium tracking-tight text-[#141413] leading-[1.06]">
                 Turn revision stress into{" "}
                 <span className="italic font-normal text-[#0F4C3A]">
                   top exam grades.
                 </span>
               </h1>
 
-              <p className="text-sm sm:text-lg text-[#3D3B37] leading-relaxed max-w-lg">
+              <p className="text-lg text-[#3D3B37] leading-relaxed max-w-lg">
                 500+ exam questions, timed mocks with instant{" "}
                 <strong className="font-semibold text-[#141413]">
                   M1/A1 marking
@@ -227,10 +333,10 @@ export default function HomePage() {
                 , and a live Parent Readiness Dashboard.
               </p>
 
-              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 pt-1">
+              <div className="flex flex-wrap items-center gap-4 pt-1">
                 <Link
                   href="/exam"
-                  className="inline-flex w-full sm:w-auto items-center justify-center gap-3 rounded-full bg-[#0F4C3A] px-7 py-3.5 sm:py-4 text-sm font-semibold text-white shadow-md hover:bg-[#0B382B] transition-all"
+                  className="inline-flex items-center justify-center gap-3 rounded-full bg-[#0F4C3A] px-7 py-4 text-sm font-semibold text-white shadow-md hover:bg-[#0B382B] transition-all"
                 >
                   <span>Start Free Diagnostic</span>
                   <ArrowRight className="h-4 w-4" />
@@ -238,17 +344,17 @@ export default function HomePage() {
 
                 <Link
                   href="/products"
-                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-[#141413]/25 bg-white/90 backdrop-blur-sm px-6 py-3.5 sm:py-4 text-sm font-semibold text-[#141413] hover:border-[#0F4C3A] hover:bg-white transition-all"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#141413]/25 bg-white/90 backdrop-blur-sm px-6 py-4 text-sm font-semibold text-[#141413] hover:border-[#0F4C3A] hover:bg-white transition-all"
                 >
                   <span>Explore Packages</span>
                 </Link>
               </div>
             </div>
 
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 lg:gap-5 rounded-2xl border border-white/70 bg-white/90 backdrop-blur-md px-5 py-4 sm:px-6 shadow-sm">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6 lg:gap-10">
+            <div className="flex items-center justify-between gap-5 rounded-2xl border border-white/70 bg-white/85 backdrop-blur-md px-6 py-4 shadow-sm">
+              <div className="grid grid-cols-3 gap-10">
                 <div>
-                  <div className="font-serif text-base sm:text-lg font-medium text-[#141413]">
+                  <div className="font-serif text-lg font-medium text-[#141413]">
                     Free Diagnostic
                   </div>
                   <div className="text-[11px] text-[#57554F]">
@@ -256,7 +362,7 @@ export default function HomePage() {
                   </div>
                 </div>
                 <div>
-                  <div className="font-serif text-base sm:text-lg font-medium text-[#141413]">
+                  <div className="font-serif text-lg font-medium text-[#141413]">
                     500+ Questions
                   </div>
                   <div className="text-[11px] text-[#57554F]">
@@ -264,7 +370,7 @@ export default function HomePage() {
                   </div>
                 </div>
                 <div>
-                  <div className="font-serif text-base sm:text-lg font-medium text-[#141413]">
+                  <div className="font-serif text-lg font-medium text-[#141413]">
                     From £7.99/mo
                   </div>
                   <div className="text-[11px] text-[#57554F]">
@@ -273,9 +379,9 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between lg:justify-end gap-4 border-t lg:border-t-0 pt-3 lg:pt-0 border-[#E8E4DB]">
+              <div className="flex items-center justify-end gap-4">
                 <div
-                  className="hidden lg:inline-flex items-center gap-1.5 text-xs font-medium text-[#57554F] transition-opacity duration-200"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#57554F] transition-opacity duration-200"
                   style={{ opacity: scrollHintOpacity }}
                 >
                   <span>Scroll</span>
@@ -284,7 +390,7 @@ export default function HomePage() {
 
                 <Link
                   href="/gcse-maths"
-                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#141413] px-4 py-2.5 sm:py-2 text-xs font-semibold text-white hover:bg-[#0F4C3A] transition-colors"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#141413] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F4C3A] transition-colors"
                 >
                   <span>Flagship · GCSE Maths</span>
                   <ArrowRight className="h-3.5 w-3.5" />
