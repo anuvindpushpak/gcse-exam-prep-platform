@@ -141,9 +141,9 @@ export default function HomePage() {
   }, []);
 
   // Scroll-driven cinematic motion for the full-width hero image & text overlay
-  const imageScale = 1.0 + progress * 0.16;
-  const imageTranslateY = (0.5 - progress) * 32;
-  const contentTranslateY = -progress * 18;
+  const imageScale = 1.0 + progress * 0.14;
+  const imageTranslateY = (0.5 - progress) * 28;
+  const contentTranslateY = -progress * 16;
   const scrollHintOpacity = Math.max(0, 1 - progress * 3.5);
 
   // Mind Map Coordinates (in SVG 0..1000 x 0..500 space, matching % CSS positions)
@@ -163,111 +163,119 @@ export default function HomePage() {
 
   return (
     <div className="bg-[#FAF9F5] text-[#141413]">
-      {/* Section 1: Full-Width Scroll-Animated Hero with Text Overlay */}
-      <section ref={heroContainerRef} className="relative min-h-[155vh] w-full">
-        <div className="sticky top-[72px] h-[calc(100vh-72px)] min-h-[600px] w-full overflow-hidden">
+      {/* Section 1: Full-Width Scroll-Animated Hero Showcasing Successful Students */}
+      <section
+        ref={heroContainerRef}
+        className="relative w-full lg:min-h-[135vh]"
+      >
+        <div className="relative lg:sticky lg:top-[72px] min-h-[580px] sm:min-h-[640px] lg:h-[calc(100vh-72px)] lg:min-h-[620px] w-full overflow-hidden">
           <img
-            src="/images/hero-geometry.jpg"
-            alt="Architectural mathematical instruments on warm travertine stone"
-            className="absolute inset-0 h-full w-full object-cover will-change-transform"
+            src="/images/hero-students-success.jpg"
+            alt="Smiling, confident students celebrating mock exam readiness on Examora"
+            className="absolute inset-0 h-full w-full object-cover object-[72%_center] sm:object-[65%_center] lg:object-center will-change-transform"
             style={{
               transform: `translate3d(0, ${imageTranslateY}px, 0) scale(${imageScale})`,
               transition: "transform 80ms cubic-bezier(0.22, 1, 0.36, 1)",
             }}
           />
 
+          {/* Stronger readability veil on mobile/tablet; directional editorial fade on desktop */}
+          <div className="absolute inset-0 bg-[#FAF9F5]/78 md:bg-[#FAF9F5]/55 lg:bg-transparent" />
           <div
-            className="absolute inset-0"
+            className="absolute inset-0 hidden lg:block"
             style={{
               background:
-                "linear-gradient(95deg, rgba(250,249,245,0.95) 0%, rgba(250,249,245,0.86) 46%, rgba(250,249,245,0.32) 100%)",
+                "linear-gradient(95deg, rgba(250,249,245,0.96) 0%, rgba(250,249,245,0.88) 42%, rgba(250,249,245,0.18) 100%)",
             }}
           />
           <div
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(180deg, rgba(250,249,245,0.22) 0%, rgba(250,249,245,0.05) 60%, rgba(250,249,245,0.65) 100%)",
+                "linear-gradient(180deg, rgba(250,249,245,0.22) 0%, rgba(250,249,245,0.06) 55%, rgba(250,249,245,0.75) 100%)",
             }}
           />
 
-          <div className="relative z-10 mx-auto flex h-full max-w-6xl flex-col justify-between px-6 py-10 sm:py-14">
+          <div className="relative z-10 mx-auto flex h-full max-w-6xl flex-col justify-between gap-8 px-5 py-8 sm:px-6 sm:py-12 lg:py-14">
             <div
-              className="my-auto max-w-2xl space-y-7 will-change-transform"
+              className="my-auto max-w-xl space-y-5 sm:space-y-6 will-change-transform"
               style={{
                 transform: `translate3d(0, ${contentTranslateY}px, 0)`,
                 transition: "transform 80ms cubic-bezier(0.22, 1, 0.36, 1)",
               }}
             >
-              <div className="inline-flex items-center gap-2.5 rounded-full border border-[#E8E4DB] bg-white/90 backdrop-blur-sm px-4 py-1.5 text-xs font-medium text-[#3D3B37] shadow-sm">
-                <span className="h-2 w-2 rounded-full bg-[#0F4C3A]" />
-                <span>Examora · Examination Excellence</span>
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#DDE7E2] bg-white/95 backdrop-blur-sm px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold text-[#0F4C3A] shadow-sm">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-[#0F4C3A]" />
+                <span>
+                  Unlock Your Potential · GCSE · A-Level · 11+ · SAT · JEE &amp;
+                  UPSC
+                </span>
               </div>
 
-              <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.75rem] font-medium tracking-tight text-[#141413] leading-[1.06]">
-                Structured preparation for{" "}
+              <h1 className="font-serif text-[2.15rem] sm:text-5xl lg:text-[3.75rem] font-medium tracking-tight text-[#141413] leading-[1.08]">
+                Turn revision stress into{" "}
                 <span className="italic font-normal text-[#0F4C3A]">
-                  confident examination grades.
+                  top exam grades.
                 </span>
               </h1>
 
-              <p className="text-base sm:text-lg text-[#3D3B37] leading-relaxed max-w-xl">
-                Examora replaces unstructured revision with a calm, measurable
-                academic system trusted by parents, educators, and ambitious
-                students. Pinpoint exact syllabus gaps, earn method credit on
-                every step, and walk into the exam hall knowing your target
-                grade is secure.
+              <p className="text-sm sm:text-lg text-[#3D3B37] leading-relaxed max-w-lg">
+                500+ exam questions, timed mocks with instant{" "}
+                <strong className="font-semibold text-[#141413]">
+                  M1/A1 marking
+                </strong>
+                , and a live Parent Readiness Dashboard.
               </p>
 
-              <div className="flex flex-wrap items-center gap-4 pt-1">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 pt-1">
                 <Link
-                  href="/products"
-                  className="inline-flex items-center justify-center gap-3 rounded-full bg-[#0F4C3A] px-7 py-4 text-sm font-semibold text-white shadow-sm hover:bg-[#0B382B] transition-all"
+                  href="/exam"
+                  className="inline-flex w-full sm:w-auto items-center justify-center gap-3 rounded-full bg-[#0F4C3A] px-7 py-3.5 sm:py-4 text-sm font-semibold text-white shadow-md hover:bg-[#0B382B] transition-all"
                 >
-                  <span>Explore Preparation Catalogue</span>
+                  <span>Start Free Diagnostic</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
 
                 <Link
-                  href="/exam"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#141413]/25 bg-white/90 backdrop-blur-sm px-6 py-4 text-sm font-semibold text-[#141413] hover:border-[#141413] hover:bg-white transition-all"
+                  href="/products"
+                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-[#141413]/25 bg-white/90 backdrop-blur-sm px-6 py-3.5 sm:py-4 text-sm font-semibold text-[#141413] hover:border-[#0F4C3A] hover:bg-white transition-all"
                 >
-                  <span>Take Free Diagnostic</span>
+                  <span>Explore Packages</span>
                 </Link>
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 rounded-2xl border border-white/70 bg-white/85 backdrop-blur-md px-6 py-4 shadow-sm">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-10">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 lg:gap-5 rounded-2xl border border-white/70 bg-white/90 backdrop-blur-md px-5 py-4 sm:px-6 shadow-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6 lg:gap-10">
                 <div>
-                  <div className="font-serif text-base sm:text-lg font-medium text-[#141413] whitespace-nowrap">
-                    Pinpoint Gaps
+                  <div className="font-serif text-base sm:text-lg font-medium text-[#141413]">
+                    Free Diagnostic
                   </div>
                   <div className="text-[11px] text-[#57554F]">
-                    Baseline diagnostic clarity
+                    Instant predicted grade
                   </div>
                 </div>
                 <div>
-                  <div className="font-serif text-base sm:text-lg font-medium text-[#141413] whitespace-nowrap">
-                    Method Marks
+                  <div className="font-serif text-base sm:text-lg font-medium text-[#141413]">
+                    500+ Questions
                   </div>
                   <div className="text-[11px] text-[#57554F]">
-                    Step-by-step M1 + A1 grading
+                    Timed mocks + M1/A1 marking
                   </div>
                 </div>
                 <div>
-                  <div className="font-serif text-base sm:text-lg font-medium text-[#141413] whitespace-nowrap">
-                    Secure Grades
+                  <div className="font-serif text-base sm:text-lg font-medium text-[#141413]">
+                    From £7.99/mo
                   </div>
                   <div className="text-[11px] text-[#57554F]">
-                    Readiness before exam day
+                    Less than 1 hr of tutoring
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between sm:justify-end gap-4 border-t sm:border-t-0 pt-3 sm:pt-0 border-[#E8E4DB]">
+              <div className="flex items-center justify-between lg:justify-end gap-4 border-t lg:border-t-0 pt-3 lg:pt-0 border-[#E8E4DB]">
                 <div
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#57554F] transition-opacity duration-200"
+                  className="hidden lg:inline-flex items-center gap-1.5 text-xs font-medium text-[#57554F] transition-opacity duration-200"
                   style={{ opacity: scrollHintOpacity }}
                 >
                   <span>Scroll</span>
@@ -276,7 +284,7 @@ export default function HomePage() {
 
                 <Link
                   href="/gcse-maths"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#141413] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0F4C3A] transition-colors"
+                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#141413] px-4 py-2.5 sm:py-2 text-xs font-semibold text-white hover:bg-[#0F4C3A] transition-colors"
                 >
                   <span>Flagship · GCSE Maths</span>
                   <ArrowRight className="h-3.5 w-3.5" />
